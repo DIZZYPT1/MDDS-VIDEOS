@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a1628">
+  <title>CTSIB Advanced | The Zero Øut Method™</title>
+  <meta name="description" content="Clinical Test of Sensory Interaction on Balance — Advanced Protocol by The Zero Øut Method™">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0a1628;--bg2:#132040;--bg3:#1c2e52;--bg4:#243d6b;
+      --blue:#2196F3;--teal:#00bcd4;--green:#4caf50;
+      --red:#f44336;--orange:#ff9800;
+      --txt:#e4eeff;--txt2:#7fa8d4;--txt3:#3d5a7a;
+      --border:rgba(255,255,255,0.07);
+      --r:16px;--rs:10px;
+      --font:'Inter',sans-serif;--mono:'Roboto Mono',monospace;
+    }
+    html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--txt);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+    .screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;opacity:0;pointer-events:none;transition:opacity .25s ease;padding:max(env(safe-area-inset-top),20px) 20px max(env(safe-area-inset-bottom),24px)}
+    .screen.active{opacity:1;pointer-events:all}
+    h2{font-size:1.45rem;font-weight:700}
+    h3{font-size:1.1rem;font-weight:600}
+    p{line-height:1.6;color:var(--txt2)}
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:18px 20px;border:none;border-radius:var(--r);font-family:var(--font);font-size:1.05rem;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .15s}
+    .btn:active{transform:scale(.97)}
+    .btn-primary{background:linear-gradient(135deg,#1e88e5,#00bcd4);color:#fff;box-shadow:0 4px 20px rgba(33,150,243,.35)}
+    .btn-secondary{background:var(--bg3);color:var(--txt);border:1px solid var(--border)}
+    .btn-danger{background:linear-gradient(135deg,#e53935,#b71c1c);color:#fff;box-shadow:0 4px 24px rgba(244,67,54,.5);font-size:1.5rem;font-weight:900;padding:28px 20px;border-radius:var(--r);animation:pulsered 1.8s infinite}
+    .btn-sm{padding:11px 18px;font-size:.9rem;border-radius:var(--rs)}
+    .btn-auto{width:auto;padding:11px 18px;font-size:.9rem;border-radius:var(--rs)}
+    @keyframes pulsered{0%,100%{box-shadow:0 4px 24px rgba(244,67,54,.5)}50%{box-shadow:0 4px 44px rgba(244,67,54,.85)}}
+    .card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+    .card-accent{background:linear-gradient(135deg,rgba(33,150,243,.12),rgba(0,188,212,.08));border:1px solid rgba(33,150,243,.25)}
+    .form-group{display:flex;flex-direction:column;gap:5px}
+    .lbl{font-size:.78rem;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px}
+    .inp{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:13px 15px;color:var(--txt);font-family:var(--font);font-size:1rem;width:100%;-webkit-appearance:none}
+    .inp:focus{outline:none;border-color:var(--blue)}
+    .inp::placeholder{color:var(--txt3)}
+    select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237fa8d4' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+    input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(--bg3);border-radius:3px;outline:none}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--blue);box-shadow:0 2px 10px rgba(33,150,243,.5);cursor:pointer}
+    .badge{display:inline-flex;align-items:center;padding:4px 11px;border-radius:20px;font-size:.78rem;font-weight:600;white-space:nowrap}
+    .b-blue{background:rgba(33,150,243,.18);color:#64b5f6}
+    .b-green{background:rgba(76,175,80,.18);color:#81c784}
+    .b-red{background:rgba(244,67,54,.18);color:#e57373}
+    .b-orange{background:rgba(255,152,0,.18);color:#ffb74d}
+    .b-teal{background:rgba(0,188,212,.18);color:#4dd0e1}
+    .col{display:flex;flex-direction:column}
+    .row{display:flex;flex-direction:row}
+    .g4{gap:4px}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g14{gap:14px}.g16{gap:16px}.g20{gap:20px}
+    .mt-a{margin-top:auto}.tc{text-align:center}
+    .timer-big{font-family:var(--mono);font-size:6rem;font-weight:600;line-height:1;text-align:center}
+    .timer-big.red{color:var(--red);text-shadow:0 0 20px rgba(244,67,54,.4)}
+    .sway-num{font-family:var(--mono);font-size:2.8rem;font-weight:700;text-align:center;transition:color .3s}
+    .prog-track{background:var(--bg3);border-radius:4px;height:8px;overflow:hidden}
+    .prog-fill{height:100%;border-radius:4px;transition:width .15s,background .3s}
+    .count-big{font-size:9rem;font-weight:900;text-align:center;font-family:var(--mono);color:var(--teal);text-shadow:0 0 50px rgba(0,188,212,.5);animation:cpulse 1s ease infinite}
+    @keyframes cpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+    .logo-icon{width:84px;height:84px;background:linear-gradient(135deg,#1e88e5,#00bcd4);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;box-shadow:0 8px 32px rgba(33,150,243,.4)}
+    .logo-title{font-size:1.9rem;font-weight:900;background:linear-gradient(135deg,#fff,var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .logo-sub{font-size:.82rem;color:var(--txt3);font-weight:500;letter-spacing:.5px}
+    .cond-chip{display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(135deg,#1e88e5,#00bcd4);font-weight:900;color:#fff;box-shadow:0 4px 16px rgba(33,150,243,.4)}
+    .inst-box{background:rgba(33,150,243,.09);border:1px solid rgba(33,150,243,.22);border-radius:var(--r);padding:20px;text-align:center}
+    .inst-icon{font-size:2.8rem;margin-bottom:8px}
+    .inst-text{font-size:1rem;line-height:1.55;color:var(--txt);font-weight:500}
+    .surf-firm{background:rgba(33,150,243,.14);color:#64b5f6;padding:6px 14px;border-radius:20px;font-size:.82rem;font-weight:600}
+    .surf-foam{background:rgba(255,152,0,.14);color:#ffb74d;padding:6px 14px;border-radius:20px;font-size:.82rem;font-weight:600}
+    .toggle-group{display:flex;gap:8px}
+    .tgl{flex:1;padding:13px;border:1px solid var(--border);border-radius:var(--rs);background:var(--bg3);color:var(--txt2);font-weight:600;font-size:.95rem;cursor:pointer;text-align:center;transition:all .2s}
+    .tgl.on{background:rgba(33,150,243,.18);border-color:var(--blue);color:var(--blue)}
+    .vr-steps{list-style:none}
+    .vr-steps li{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+    .vr-steps li:last-child{border-bottom:none}
+    .step-num{min-width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0;margin-top:2px}
+    .metro-dots{display:flex;gap:6px;justify-content:center}
+    .metro-dot{width:11px;height:11px;border-radius:50%;background:var(--txt3);transition:all .08s}
+    .metro-dot.on{background:var(--teal);transform:scale(1.6);box-shadow:0 0 8px var(--teal)}
+    .metro-dir{text-align:center;font-weight:700;font-size:1.15rem;color:var(--teal);margin-top:8px;font-family:var(--mono)}
+    .rec-dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+    .score-big{font-size:5rem;font-weight:900;font-family:var(--mono);line-height:1}
+    .s-good{color:var(--teal)}.s-warn{color:var(--orange)}.s-bad{color:var(--red)}.s-fa{color:var(--red);font-size:3rem}
+    .rtable{width:100%;border-collapse:collapse}
+    .rtable th,.rtable td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--border);font-size:.85rem}
+    .rtable th{color:var(--txt2);font-weight:600;font-size:.75rem;text-transform:uppercase}
+    .fa-c{color:var(--red);font-weight:700}
+    .sh{color:var(--teal);font-weight:600}.sm{color:var(--orange);font-weight:600}.sl{color:var(--red);font-weight:600}
+    .fall-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:12px}
+    #midpoint-banner{display:none}
+    #midpoint-banner.show{display:block;animation:flashbg .8s ease}
+    @keyframes flashbg{0%{background:var(--bg2)}15%{background:rgba(255,152,0,.25)}100%{background:var(--bg2)}}
+    #screen-welcome{justify-content:center;align-items:center;gap:40px;background:radial-gradient(ellipse 70% 60% at 50% 30%,rgba(33,150,243,.13) 0%,transparent 70%)}
+    #screen-countdown{justify-content:center;align-items:center;gap:20px}
+    #screen-rest{justify-content:center;align-items:center;gap:16px;text-align:center}
+    #opto-canvas{width:100%;aspect-ratio:1/1;border-radius:var(--r);background:#000;display:block}
+    #opto-canvas-rec{border-radius:var(--r);background:#000;display:none}
+    .hist-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px;display:flex;flex-direction:column;gap:4px}
+    ::-webkit-scrollbar{width:3px}
+    ::-webkit-scrollbar-thumb{background:var(--txt3);border-radius:2px}
+  </style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="screen-welcome" class="screen active">
+  <div class="col g8 tc">
+    <div class="logo-icon" style="align-self:center">⚖️</div>
+    <div class="logo-title">CTSIB Advanced</div>
+    <div class="logo-sub">THE ZERO ØUT METHOD™ · BALANCE ASSESSMENT</div>
+  </div>
+  <div class="col g12" style="width:100%;max-width:400px">
+    <button class="btn btn-primary" onclick="goto('screen-Client')" style="padding:18px">New Assessment</button>
+    <button class="btn btn-secondary" onclick="openHistory()">View History</button>
+  </div>
+  <div style="text-align:center; padding: 24px 0 10px; color: rgba(255,255,255,0.3); font-size: 0.75rem;">&copy; 2026 Zero Out Method&trade;. All Rights Reserved.</div>
+  <small class="tc" style="color:var(--txt3)">v1.0 · Clinical use only · iPhone Safari + HTTPS required</small>
+</div>
+
+<!-- Client INFO -->
+<div id="screen-Client" class="screen">
+  <div class="col g20" style="padding-top:16px">
+    <div>
+      <button class="btn btn-secondary btn-auto" onclick="goto('screen-welcome')" style="margin-bottom:14px">← Back</button>
+      <h2>Client Information</h2>
+      <p style="margin-top:4px;font-size:.9rem">De-identified record — code links to Client in your system.</p>
+    </div>
+    <div class="card col g14">
+      <div class="form-group">
+        <label class="lbl">Client Code</label>
+        <div class="row g8">
+          <input type="text" id="p-code" class="inp" style="flex:1;font-family:var(--mono)" placeholder="Auto-generated" readonly>
+          <button class="btn btn-secondary btn-auto" onclick="genCode()">Generate</button>
+        </div>
+      </div>
+      <div class="row g8">
+        <div class="form-group" style="flex:1"><label class="lbl">First Name</label><input type="text" id="p-fname" class="inp" placeholder="First"></div>
+        <div class="form-group" style="width:76px"><label class="lbl">Last Init.</label><input type="text" id="p-linit" class="inp" placeholder="A" maxlength="1" style="text-transform:uppercase"></div>
+      </div>
+      <div class="row g8">
+        <div class="form-group" style="flex:1"><label class="lbl">Date of Birth</label><input type="date" id="p-dob" class="inp"></div>
+        <div class="form-group" style="flex:1"><label class="lbl">Gender</label>
+          <select id="p-gender" class="inp"><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="nonbinary">Non-binary</option><option value="other">Other</option></select>
+        </div>
+      </div>
+      <div class="row g8">
+        <div class="form-group" style="flex:1"><label class="lbl">Height (inches)</label><input type="number" id="p-height" class="inp" placeholder="66" min="48" max="96"></div>
+        <div class="form-group" style="flex:1"><label class="lbl">Weight (lbs)</label><input type="number" id="p-weight" class="inp" placeholder="Optional"></div>
+      </div>
+      <div class="form-group"><label class="lbl">Diagnosis / Condition</label><input type="text" id="p-dx" class="inp" placeholder="e.g. BPPV, concussion, vestibular neuritis"></div>
+      <button class="btn btn-primary" onclick="saveClient()">Continue to Setup →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div id="screen-setup" class="screen">
+  <div class="col g20" style="padding-top:16px">
+    <div>
+      <button class="btn btn-secondary btn-auto" onclick="goto('screen-Client')" style="margin-bottom:14px">← Back</button>
+      <h2>Test Configuration</h2>
+    </div>
+    <div class="card col g14">
+      <h3>Head Movement Speed (C2 &amp; C5)</h3>
+      <div class="tc" style="font-size:2.2rem;font-weight:700;font-family:var(--mono);color:var(--teal)"><span id="speed-val">60</span> BPM</div>
+      <input type="range" id="speed-slider" min="30" max="100" step="10" value="60" oninput="updateSpeed()">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <small>Gentle (30 BPM)</small>
+        <div id="speed-lbl" class="badge b-blue">Moderate</div>
+        <small>Fast (100 BPM)</small>
+      </div>
+      <p style="font-size:.82rem">Metronome pace for eyes-closed head-movement trials. 40° range each direction.</p>
+    </div>
+    <div class="card col g12">
+      <h3>Optokinetic Direction (C3 &amp; C6)</h3>
+      <div class="toggle-group">
+        <div class="tgl on" id="tgl-cw" onclick="setOpto('CW')">↻ Clockwise</div>
+        <div class="tgl" id="tgl-ccw" onclick="setOpto('CCW')">↺ Counter-CW</div>
+      </div>
+    </div>
+    <div class="card col g12">
+      <h3>Dominant Foot (Kicking Foot)</h3>
+      <div class="toggle-group">
+        <div class="tgl on" id="tgl-foot-r" onclick="setFoot('R')">Right Foot</div>
+        <div class="tgl" id="tgl-foot-l" onclick="setFoot('L')">Left Foot</div>
+      </div>
+      <p style="font-size:.82rem;margin:0;margin-top:4px;color:var(--txt2)">Determines placement for tandem stances.</p>
+    </div>
+    <div class="card col g12">
+      <h3>Surface / Difficulty (C4, C5, C6)</h3>
+      <div class="toggle-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="tgl on" id="tgl-st-foam-std" onclick="setStance('foam-std')" style="font-size:0.85rem">🟪 Foam: Shoulder Width</div>
+        <div class="tgl" id="tgl-st-foam-tgr" onclick="setStance('foam-tgr')" style="font-size:0.85rem">🟪 Foam: Feet Together</div>
+        <div class="tgl" id="tgl-st-partial" onclick="setStance('partial')" style="font-size:0.85rem">🦶 No Foam: Partial Tandem</div>
+        <div class="tgl" id="tgl-st-full" onclick="setStance('full')" style="font-size:0.85rem">🦶 No Foam: Full Tandem</div>
+      </div>
+    </div>
+    <div class="card card-accent col g8">
+      <div style="font-size:1.6rem">🥽</div>
+      <h3>VR Holder Required for C3 &amp; C6</h3>
+      <p style="font-size:.85rem">Have a cardboard VR holder ready. Phone slides in, Client wears it on head. Measures vestibular sway from head position.</p>
+    </div>
+    
+    <button class="btn btn-secondary" onclick="goto('screen-sop')" style="padding:16px;">📖 View Tutorial &amp; SOP</button>
+    
+    <label class="row" style="align-items:start;gap:12px;background:rgba(255,50,50,0.1);border:2px solid var(--red);padding:14px;border-radius:12px;cursor:pointer">
+      <input type="checkbox" id="safety-check" onchange="document.getElementById('init-btn').disabled = !this.checked" style="width:24px;height:24px;margin-top:2px;accent-color:var(--red)">
+      <div style="font-size:0.85rem;line-height:1.4">
+        <strong style="color:var(--red);font-size:1rem;display:block;margin-bottom:4px">⚠️ SAFETY & LIABILITY WARNING</strong>
+        You must perform this test in the corner of a room with a sturdy chair placed directly in front of you. A spotter should be present if possible. This test deliberately induces disorientation and carries a risk of falling. By checking this box, you accept full responsibility for your safety.
+      </div>
+    </label>
+    
+    <div class="row g10" style="margin-top:16px;">
+      <button class="btn btn-primary" onclick="initSession()" style="flex:1" id="init-btn" disabled>Enable Sensors &amp; Begin</button>
+    </div>
+    <div style="text-align:center; padding: 24px 0 10px; color: rgba(255,255,255,0.3); font-size: 0.75rem;">&copy; 2026 Zero Out Method&trade;. All Rights Reserved.</div>
+  </div>
+</div>
+
+<!-- SOP / TUTORIAL -->
+<div id="screen-sop" class="screen">
+  <div class="col g16" style="flex:1">
+    <h2 class="tc">📖 Standard Operating Procedure</h2>
+    <video id="tutorial-video" controls style="width:100%;border-radius:12px;background:#000;border:1px solid rgba(255,255,255,0.1);">
+      <source src="tutorial.mp4" type="video/mp4">
+      Your browser does not support HTML5 video.
+    </video>
+    <div class="card" style="font-size:0.9rem; line-height:1.5; overflow-y:auto; max-height:45vh; text-align:left;">
+      <h3 style="color:var(--teal)">1. Environmental &amp; Safety Setup</h3>
+      <ul style="margin-top:8px;padding-left:20px;margin-bottom:12px">
+        <li><strong>Location:</strong> Conduct the test in the corner of a room.</li>
+        <li><strong>Safety:</strong> Place a sturdy chair immediately in front of the client.</li>
+        <li><strong>Supervision:</strong> A spotter/coach must be present due to fall risks.</li>
+      </ul>
+      <h3 style="color:var(--teal)">2. Hardware Preparation</h3>
+      <ul style="margin-top:8px;padding-left:20px;margin-bottom:12px">
+        <li>Use an iPhone (or modern Android) with a standard hard case.</li>
+        <li>Turn device volume up to hear audio cues.</li>
+        <li>Have a Cardboard VR holder ready for Visual Conflict conditions (C3, C6).</li>
+      </ul>
+      <h3 style="color:var(--teal)">3. Pre-Test Calibration</h3>
+      <ul style="margin-top:8px;padding-left:20px;margin-bottom:12px">
+        <li>Select the client's <strong>Dominant/Kicking foot</strong> (Right or Left). <em>The Kicking foot is ALWAYS placed in the back.</em></li>
+        <li>Select the Surface/Difficulty setting. The app will automatically build the correct testing sequence.</li>
+      </ul>
+      <h3 style="color:var(--teal)">4. Execution Protocol</h3>
+      <ul style="margin-top:8px;padding-left:20px;margin-bottom:12px">
+        <li><strong>Firm/Foam (No VR):</strong> Place the phone completely flat against the client's sternum (chest).</li>
+        <li><strong>Visual Conflict (VR):</strong> Slide the phone into the VR headset. The client must stare straight ahead at the center of the spinning spiral.</li>
+      </ul>
+      <h3 style="color:var(--red)">5. Fall Protocol</h3>
+      <ul style="margin-top:8px;padding-left:20px;">
+        <li>If the client loses balance, steps out of position, or opens their eyes during a closed-eye trial, the trial is immediately failed.</li>
+        <li>Tap the <strong>⚠️ FALL / FAIL</strong> button on screen to record the exact time of the fall.</li>
+      </ul>
+    </div>
+    <div class="mt-a">
+      <button class="btn btn-primary" onclick="goto('screen-setup')">➔ Back to Setup</button>
+    </div>
+  </div>
+</div>
+
+<!-- SENSOR PERMISSION -->
+<div id="screen-permission" class="screen">
+  <div class="col g20" style="flex:1;justify-content:center;padding-top:20px">
+    <div class="tc col g12"><div style="font-size:3.5rem">📱</div><h2>Enable Motion Sensors</h2>
+      <p>Tap below and select <strong>"Allow"</strong> — the app uses the iPhone gyroscope to measure sway.</p>
+    </div>
+    <div class="card col g8">
+      <div style="font-size:1.4rem">🎯</div><h3>Sternum Placement (C1, C2, C4, C5)</h3>
+      <p style="font-size:.85rem">Client holds phone flat on sternum, face-up, both hands crossed over it. Arms stay still. (During <strong>C2 & C5</strong>, client wears VR goggles in darkness with <strong>eyes OPEN</strong>).</p>
+    </div>
+    <div id="sensor-status" class="badge b-orange" style="align-self:center;font-size:.9rem">Sensors not yet enabled</div>
+    <button class="btn btn-primary" id="perm-btn" onclick="requestSensors()">🔓 Enable Motion Sensors</button>
+    <small class="tc">Android/non-iOS: sensors activate automatically.</small>
+  </div>
+</div>
+
+<!-- CONDITION BRIEF -->
+<div id="screen-cond-brief" class="screen">
+  <div class="col g20" style="flex:1;justify-content:center;padding-top:20px">
+    <div class="tc col g12">
+      <div class="cond-chip" id="cb-chip" style="width:78px;height:78px;font-size:1.4rem;align-self:center">C1</div>
+      <h2 id="cb-name">Firm Surface — Eyes Open</h2>
+      <div id="cb-surf" class="surf-firm" style="align-self:center">🟦 Firm Surface</div>
+    </div>
+    <div class="inst-box">
+      <div class="inst-icon" id="cb-icon">👁️</div>
+      <div class="inst-text" id="cb-inst">Client keeps eyes open throughout.</div>
+    </div>
+    <div class="card col g6">
+      <div style="font-size:1.2rem" id="cb-pl-icon">📱</div>
+      <p style="font-size:.85rem" id="cb-pl-text">Place phone flat on Client's sternum, face-up.</p>
+    </div>
+    <div class="mt-a col g8">
+      <small id="cb-trial-count" class="tc">4 trials · 20 seconds each</small>
+      <button class="btn btn-primary" onclick="startFirstTrial()">Begin Condition →</button>
+      <button class="btn btn-danger btn-sm" onclick="failRemainingTest()" style="background:var(--red);color:white;border:none;margin-top:8px;">🛑 Abort Test (Fail Remaining)</button>
+      <button class="btn btn-secondary btn-sm" onclick="skipCond()">Skip this condition</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRIAL BRIEF -->
+<div id="screen-trial-brief" class="screen">
+  <div class="col g20" style="flex:1;justify-content:center;padding-top:20px">
+    <div class="tc">
+      <div id="tb-prog" class="badge b-blue" style="margin-bottom:12px">C1 · Trial 1 of 4</div>
+      <h2 id="tb-title">Head Straight</h2>
+    </div>
+    <div class="inst-box">
+      <div class="inst-icon" id="tb-icon">🧍</div>
+      <div class="inst-text" id="tb-inst">Hold head still and look straight ahead.</div>
+    </div>
+    <div id="mp-info" class="card" style="display:none">
+      <p style="font-size:.9rem"><span style="color:var(--orange);font-weight:700">⚡ At 10 seconds:</span> <span id="mp-cue-text">Turn head LEFT</span></p>
+    </div>
+    <div id="metro-info" class="card" style="display:none">
+      <p style="font-size:.9rem"><span style="color:var(--teal);font-weight:700">🎵 Metronome:</span> Move head at each beep — <span id="metro-info-text">60°/sec</span></p>
+    </div>
+    <div class="mt-a col g8">
+      <button class="btn btn-primary" onclick="startCountdown()">Client Ready — Start Trial ▶</button>
+      <button class="btn btn-danger btn-sm" onclick="failRemainingTest()" style="background:var(--red);color:white;border:none;">🛑 Abort Test (Fail Remaining)</button>
+    </div>
+  </div>
+</div>
+
+<!-- COUNTDOWN -->
+<div id="screen-countdown" class="screen">
+  <div class="count-big" id="countdown-num">3</div>
+  <p style="font-size:1.1rem;text-align:center">Get ready…</p>
+</div>
+
+<!-- RECORDING -->
+<div id="screen-recording" class="screen">
+  <div class="col g14" style="flex:1">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <span id="rec-label" class="badge b-blue">C1 · T1</span>
+      <div class="row g6" style="align-items:center"><div class="rec-dot"></div><span style="font-size:.82rem;color:var(--red);font-weight:700">REC</span></div>
+    </div>
+    <div class="tc">
+      <div class="timer-big" id="rec-timer">20</div>
+      <div class="prog-track" style="margin-top:6px">
+        <div class="prog-fill" id="rec-prog" style="background:linear-gradient(90deg,var(--teal),var(--blue));width:100%"></div>
+      </div>
+    </div>
+    <div id="midpoint-banner" class="card card-accent tc">
+      <div style="font-size:1.5rem">⚡</div>
+      <div id="mp-banner-txt" style="font-weight:800;font-size:1.1rem;color:var(--orange)">Turn head LEFT now!</div>
+    </div>
+    <div class="card col g8">
+      <small class="tc" style="text-transform:uppercase;letter-spacing:.5px;color:var(--txt2)">Sway Velocity</small>
+      <div class="sway-num" id="sway-num" style="color:var(--teal)">0.0 °/s</div>
+      <div class="prog-track"><div class="prog-fill" id="sway-bar" style="width:0%;background:var(--teal)"></div></div>
+      <div class="row" style="justify-content:space-between"><small>Stable (0°/s)</small><small>Max (12.5°/s)</small></div>
+    </div>
+    <div id="metro-viz" class="card" style="display:none">
+      <small class="tc" style="text-transform:uppercase;letter-spacing:.5px;color:var(--txt2);display:block;margin-bottom:8px">Head Movement Pace</small>
+      <div class="metro-dots" id="metro-dots">
+        <div class="metro-dot"></div><div class="metro-dot"></div><div class="metro-dot"></div><div class="metro-dot"></div><div class="metro-dot"></div>
+      </div>
+      <div class="metro-dir" id="metro-dir">→ RIGHT</div>
+    </div>
+    <canvas id="opto-canvas-rec" style="display:none;width:100%;max-height:180px;aspect-ratio:1/1;border-radius:var(--r);background:#000"></canvas>
+    <div class="mt-a row g10">
+      <button class="btn btn-secondary" id="rec-pause-btn" onclick="togglePause()" style="flex:1">⏸️ PAUSE</button>
+      <button class="btn btn-danger" id="rec-fall-btn" onclick="recordFall()" style="flex:1">⚠️ FALL</button>
+    </div>
+  </div>
+</div>
+
+<!-- OPTOKINETIC SETUP -->
+<div id="screen-opto" class="screen">
+  <div class="col g16" style="flex:1;padding-top:16px">
+    <div class="tc">
+      <div id="opto-label" class="badge b-teal" style="margin-bottom:8px">C3 · T1</div>
+      <h2>Optokinetic Stimulus</h2>
+      <p style="margin-top:4px;font-size:.85rem">Place phone in VR holder on Client's head, then tap Start.</p>
+    </div>
+    <ol class="vr-steps card">
+      <li><div class="step-num">1</div><span style="font-size:.9rem;color:var(--txt)">Place phone <strong>face-up in VR holder</strong></span></li>
+      <li><div class="step-num">2</div><span style="font-size:.9rem;color:var(--txt)">Client puts on holder — look at the spiral center</span></li>
+      <li><div class="step-num">3</div><span style="font-size:.9rem;color:var(--txt)">Tap <strong>Start</strong> — 5-second audio countdown, then records</span></li>
+      <li><div class="step-num">4</div><span style="font-size:.9rem;color:var(--txt)">If Client falls: retrieve phone and tap <strong>FALL</strong></span></li>
+    </ol>
+    <canvas id="opto-canvas"></canvas>
+    <div id="opto-count-box" style="display:none;text-align:center">
+      <div style="font-size:3rem;font-weight:900;color:var(--teal);font-family:var(--mono)" id="opto-count-num">5</div>
+      <p>Recording starts in…</p>
+    </div>
+    <div class="mt-a col g8">
+      <button class="btn btn-primary" id="opto-start-btn" onclick="startOptoCountdown()">Place in Holder &amp; Start →</button>
+      <button class="btn btn-danger btn-sm" onclick="failRemainingTest()" style="background:var(--red);color:white;border:none;margin-top:8px;">🛑 Abort Test (Fail Remaining)</button>
+      <button class="btn btn-secondary btn-sm" onclick="skipCond()" style="margin-top:8px;">Skip this condition</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRIAL RESULT -->
+<div id="screen-result" class="screen">
+  <div class="col g20" style="flex:1;justify-content:center;padding-top:24px">
+    <div class="tc">
+      <div id="res-prog" class="badge b-blue" style="margin-bottom:12px">C1 · Trial 1 of 4</div>
+      <h3 id="res-trial-name">Head Straight</h3>
+    </div>
+    <div class="card tc col g6">
+      <small style="color:var(--txt2)">Equilibrium Score</small>
+      <div class="score-big" id="res-eq">--</div>
+      <div style="font-size:.85rem;color:var(--txt2)" id="res-sv"></div>
+    </div>
+    <div id="fall-info" class="card tc col g6" style="display:none">
+      <div style="font-size:1.3rem">⚠️</div>
+      <div style="font-weight:800;color:var(--red)" id="fall-time-txt">FA @ 12.4 seconds</div>
+      <p style="font-size:.82rem">Scored as 0. Fall latency recorded for longitudinal tracking.</p>
+    </div>
+    <div class="mt-a col g8">
+      <button class="btn btn-primary" id="next-btn" onclick="nextTrial()">Next Trial →</button>
+      <button class="btn btn-danger btn-sm" onclick="failRemainingTest()" style="background:var(--red);color:white;border:none;">🛑 Abort Test (Fail Remaining)</button>
+    </div>
+  </div>
+</div>
+
+<!-- REST -->
+<div id="screen-rest" class="screen">
+  <div style="font-size:3rem">😮‍💨</div>
+  <h2>Rest</h2>
+  <div class="timer-big" id="rest-timer" style="font-size:5rem">15</div>
+  <p>seconds remaining</p>
+  <button class="btn btn-secondary" style="max-width:220px;margin-top:8px" onclick="skipRest()">Skip Rest →</button>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen">
+  <div class="col g20" style="padding-top:16px">
+    <div class="card row" style="justify-content:space-between;align-items:center">
+      <div class="col g4">
+        <div style="font-weight:700;font-size:1.1rem" id="r-name">—</div>
+        <div style="font-size:.82rem;color:var(--txt2)" id="r-info">—</div>
+      </div>
+      <div class="col g4" style="align-items:flex-end">
+        <div style="font-size:.78rem;color:var(--txt3)" id="r-date">—</div>
+        <div id="r-composite" class="badge b-teal">Composite: —</div>
+      </div>
+    </div>
+    <div id="mismatch-container" style="width:100%"></div>
+    <div class="card col g12"><h3>Equilibrium Score</h3><div style="position:relative;height:220px"><canvas id="eq-chart"></canvas></div></div>
+    <div class="card col g12">
+      <h3>Sensory Score</h3>
+      <div style="position:relative;height:180px"><canvas id="sensory-chart"></canvas></div>
+      <small style="color:var(--txt3)">SOM = Somatosensory ((C2+C3)/2/C1*100) · VIS = Visual ((C1+C4)/2/C1*100) · VEST = Vestibular ((C5+C6)/2/C1*100)</small>
+    </div>
+    <div class="card col g12"><h3>Trial Scores</h3><div id="score-table"></div></div>
+    <div class="card col g12" id="fall-track-card" style="display:none"><h3>⚠️ Fall Latency Tracking</h3><div id="fall-track-body"></div></div>
+    <div class="card col g8" id="sensory-text-card"><h3>Sensory Analysis</h3><div id="sensory-analysis-text" class="col g6"></div></div>
+    <div class="col g10">
+      <button class="btn btn-primary" onclick="exportPDF()">📄 Export PDF Report</button>
+      <button class="btn btn-secondary" onclick="newAssessment()">New Assessment</button>
+    </div>
+    <div style="text-align:center; padding: 24px 0 10px; color: rgba(255,255,255,0.3); font-size: 0.75rem;">&copy; 2026 Zero Out Method&trade;. All Rights Reserved.</div>
+    <div style="height:40px"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="screen-history" class="screen">
+  <div class="col g20" style="padding-top:16px">
+    <div>
+      <button class="btn btn-secondary btn-auto" onclick="goto('screen-welcome')" style="margin-bottom:14px">← Back</button>
+      <h2>Client History</h2>
+    </div>
+    <div id="hist-list" class="col g12"><p class="tc" style="margin-top:40px;color:var(--txt3)">No sessions on this device yet.</p></div>
+  </div>
+</div>
+
+<script>
+// ── CONDITIONS ───────────────────────────────────────────────
+const CONDITIONS=[
+  {id:1,name:'C1',label:'Firm Surface — Eyes Open',surface:'firm',vision:'open',placement:'sternum',trials:[
+    {label:'Head Straight',inst:'Hold head still. Look straight ahead.',icon:'🧍',midpoint:false,metro:false},
+    {label:'Head Yaw L↔R',inst:'Start: head turned RIGHT 40°. At the 10s beep — turn head LEFT 40°.',icon:'↔️',midpoint:true,mpCue:'Turn head LEFT now!',metro:false},
+    {label:'Head Pitch Up↔Dn',inst:'Start: head tilted UP 40°. At the 10s beep — bring head DOWN 40°.',icon:'⬆️',midpoint:true,mpCue:'Head DOWN now!',metro:false},
+    {label:'Head Tilt L↔R',inst:'Start: head tilted RIGHT. At the 10s beep — tilt head LEFT.',icon:'🔄',midpoint:true,mpCue:'Tilt head LEFT now!',metro:false},
+  ]},
+  {id:2,name:'C2',label:'Firm Surface — VR Goggles Darkness (Eyes Open)',surface:'firm',vision:'closed',placement:'sternum',trials:[
+    {label:'VR Darkness, Still',inst:'Wear VR goggles. Keep eyes OPEN in pitch-black darkness. Hold head still.',icon:'🥽',midpoint:false,metro:false},
+    {label:'VR Darkness, Yaw',inst:'Wear VR goggles. Keep eyes OPEN in pitch black. Move head side-to-side at the metronome pace.',icon:'↔️',midpoint:false,metro:true,metroAxis:'yaw'},
+    {label:'VR Darkness, Pitch',inst:'Wear VR goggles. Keep eyes OPEN in pitch black. Nod head up-and-down at the metronome pace.',icon:'⬆️',midpoint:false,metro:true,metroAxis:'pitch'},
+  ]},
+  {id:3,name:'C3',label:'Firm Surface — Optokinetic',surface:'firm',vision:'vr',placement:'vr',trials:[
+    {label:'Optokinetic Straight',inst:'Focus on center of spiral. Stay still.',icon:'🌀',midpoint:false,metro:false,vrPause:false},
+    {label:'Optokinetic Yaw L↔R',inst:'Start: head right 40°. At pause — turn head left 40°.',icon:'🌀',midpoint:false,metro:false,vrPause:true,vrCue:'Turn head left.'},
+    {label:'Optokinetic Pitch Up↔Dn',inst:'Start: head up 40°. At pause — bring head down 40°.',icon:'🌀',midpoint:false,metro:false,vrPause:true,vrCue:'Bring head down.'},
+    {label:'Optokinetic Roll L↔R',inst:'Start: head tilted right. At pause — tilt head left.',icon:'🌀',midpoint:false,metro:false,vrPause:true,vrCue:'Tilt head left.'},
+  ]},
+  {id:4,name:'C4',label:'Foam Surface — Eyes Open',surface:'foam',vision:'open',placement:'sternum',trials:[
+    {label:'Head Straight',inst:'Hold head still. Look straight ahead.',icon:'🧍',midpoint:false,metro:false},
+    {label:'Head Yaw L↔R',inst:'Start: head turned RIGHT 40°. At the 10s beep — turn head LEFT 40°.',icon:'↔️',midpoint:true,mpCue:'Turn head LEFT now!',metro:false},
+    {label:'Head Pitch Up↔Dn',inst:'Start: head tilted UP 40°. At the 10s beep — bring head DOWN 40°.',icon:'⬆️',midpoint:true,mpCue:'Head DOWN now!',metro:false},
+    {label:'Head Tilt L↔R',inst:'Start: head tilted RIGHT. At the 10s beep — tilt head LEFT.',icon:'🔄',midpoint:true,mpCue:'Tilt head LEFT now!',metro:false},
+  ]},
+  {id:5,name:'C5',label:'Foam Surface — VR Goggles Darkness (Eyes Open)',surface:'foam',vision:'closed',placement:'sternum',trials:[
+    {label:'VR Darkness, Still',inst:'Wear VR goggles. Keep eyes OPEN in pitch-black darkness. Hold head still.',icon:'🥽',midpoint:false,metro:false},
+    {label:'VR Darkness, Yaw',inst:'Wear VR goggles. Keep eyes OPEN in pitch black. Move head side-to-side at the metronome pace.',icon:'↔️',midpoint:false,metro:true,metroAxis:'yaw'},
+    {label:'VR Darkness, Pitch',inst:'Wear VR goggles. Keep eyes OPEN in pitch black. Nod head up-and-down at the metronome pace.',icon:'⬆️',midpoint:false,metro:true,metroAxis:'pitch'},
+  ]},
+  {id:6,name:'C6',label:'Foam Surface — Optokinetic',surface:'foam',vision:'vr',placement:'vr',trials:[
+    {label:'Optokinetic Straight',inst:'Focus on center of spiral. Stay still.',icon:'🌀',midpoint:false,metro:false,vrPause:false},
+    {label:'Optokinetic Yaw L↔R',inst:'Start: head right 40°. At pause — turn head left 40°.',icon:'🌀',midpoint:false,metro:false,vrPause:true,vrCue:'Turn head left.'},
+    {label:'Optokinetic Pitch Up↔Dn',inst:'Start: head up 40°. At pause — bring head down 40°.',icon:'🌀',midpoint:false,metro:false,vrPause:true,vrCue:'Bring head down.'},
+    {label:'Optokinetic Roll L↔R',inst:'Start: head tilted right. At pause — tilt head left.',icon:'🌀',midpoint:false,metro:false,vrPause:true,vrCue:'Tilt head left.'},
+  ]},
+];
+const SOT_DB=[
+  {maxAge:5,n:{C1:74,C2:62,C3:58,C4:35,C5:14,C6:11,comp:38,SOM:84,VIS:54,VEST:31}},
+  {maxAge:8,n:{C1:82,C2:75,C3:72,C4:51,C5:29,C6:24,comp:50,SOM:84,VIS:54,VEST:31}},
+  {maxAge:11,n:{C1:85,C2:80,C3:78,C4:61,C5:41,C6:36,comp:59,SOM:97,VIS:85,VEST:68}},
+  {maxAge:13,n:{C1:88,C2:83,C3:81,C4:67,C5:49,C6:44,comp:65,SOM:97,VIS:85,VEST:68}},
+  {maxAge:15,n:{C1:90,C2:86,C3:85,C4:72,C5:56,C6:52,comp:70,SOM:97,VIS:85,VEST:68}},
+  {maxAge:59,n:{C1:90,C2:86,C3:85,C4:72,C5:56,C6:52,comp:70,SOM:97,VIS:85,VEST:68}},
+  {maxAge:69,n:{C1:89,C2:84,C3:82,C4:65,C5:46,C6:41,comp:66,SOM:95,VIS:65,VEST:47}},
+  {maxAge:79,n:{C1:87,C2:81,C3:79,C4:57,C5:34,C6:28,comp:60,SOM:95,VIS:65,VEST:47}},
+  {maxAge:89,n:{C1:83,C2:76,C3:74,C4:44,C5:26,C6:21,comp:51,SOM:95,VIS:65,VEST:47}},
+  {maxAge:999,n:{C1:79,C2:70,C3:67,C4:35,C5:18,C6:14,comp:44,SOM:95,VIS:65,VEST:47}}
+];
+function getNorms(){
+  if(!S.client||!S.client.dob)return SOT_DB[5].n;
+  const age=(new Date()-new Date(S.client.dob))/(1000*60*60*24*365.25);
+  return SOT_DB.find(b=>age<=b.maxAge)?.n||SOT_DB[5].n;
+}
+
+// ── STATE ────────────────────────────────────────────────────
+const S={
+  client:null,setup:{speed:60,optoDir:'CW',stance:'foam-std',foot:'R'},
+  execIdx:0,condIdx:0,trialIdx:0,session:null,execOrder:[],
+  rec:{active:false,t0:null,samples:[],fallTime:null,timerIv:null,metroIv:null,restIv:null,restCb:null,mpFired:false,isVR:false,paused:false,vrPauseDone:false},
+  optoRaf:null,optoRot:0,spiralBitmap:null,eqChart:null,sensChart:null,
+};
+
+// ── NAV ──────────────────────────────────────────────────────
+function goto(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+// ── Client ──────────────────────────────────────────────────
+function genCode(){document.getElementById('p-code').value=Math.floor(10000+Math.random()*90000);}
+function saveClient(){
+  const fname=document.getElementById('p-fname').value.trim();
+  if(!fname){alert('Please enter Client first name.');return;}
+  if(!document.getElementById('p-code').value)genCode();
+  S.client={code:document.getElementById('p-code').value,fname,linit:document.getElementById('p-linit').value.toUpperCase(),
+    dob:document.getElementById('p-dob').value,gender:document.getElementById('p-gender').value,
+    height:parseFloat(document.getElementById('p-height').value)||null,
+    weight:parseFloat(document.getElementById('p-weight').value)||null,
+    dx:document.getElementById('p-dx').value.trim()};
+  goto('screen-setup');
+}
+
+// ── SETUP ────────────────────────────────────────────────────
+function updateSpeed(){
+  const v=+document.getElementById('speed-slider').value;
+  document.getElementById('speed-val').textContent=v; S.setup.speed=v;
+  const map=[[30,'Gentle','b-green'],[50,'Moderate','b-blue'],[70,'Brisk','b-orange'],[90,'Fast','b-red']];
+  const l=map.reduce((a,b)=>Math.abs(b[0]-v)<Math.abs(a[0]-v)?b:a);
+  const el=document.getElementById('speed-lbl');el.textContent=l[1];el.className='badge '+l[2];
+}
+function setOpto(d){S.setup.optoDir=d;document.getElementById('tgl-cw').classList.toggle('on',d==='CW');document.getElementById('tgl-ccw').classList.toggle('on',d==='CCW');}
+function setFoot(f){S.setup.foot=f;document.getElementById('tgl-foot-r').classList.toggle('on',f==='R');document.getElementById('tgl-foot-l').classList.toggle('on',f==='L');}
+function setStance(s){
+  S.setup.stance=s;
+  ['foam-std','foam-tgr','partial','full'].forEach(id=>{
+    document.getElementById('tgl-st-'+id).classList.toggle('on',s===id);
+  });
+}
+
+// ── AUDIO ────────────────────────────────────────────────────
+const AUDIO_CACHE = {};
+
+function speak(txt, mp3File = null){
+  if (mp3File) {
+    if (!AUDIO_CACHE[mp3File]) {
+      AUDIO_CACHE[mp3File] = new Audio(mp3File);
+    }
+    const audio = AUDIO_CACHE[mp3File];
+    audio.onerror = () => { playTTS(txt); };
+    audio.currentTime = 0;
+    audio.play().catch(e => { playTTS(txt); });
+  } else {
+    playTTS(txt);
+  }
+}
+
+function playTTS(txt){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);
+  u.rate=1.1;window.speechSynthesis.speak(u);
+}
+
+// ── SESSION ──────────────────────────────────────────────────
+function initSession(){
+  S.session={date:new Date().toISOString(),setup:{...S.setup},conditions:CONDITIONS.map(c=>({id:c.id,name:c.name,trials:[]}))};
+  S.execOrder = S.setup.stance.startsWith('foam') ? [0, 1, 2, 3, 4, 5] : [0, 3, 1, 4, 2, 5];
+  S.execIdx=0;S.condIdx=S.execOrder[0];S.trialIdx=0;goto('screen-permission');
+}
+
+// ── SENSORS ──────────────────────────────────────────────────
+function requestSensors(){
+  if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+    DeviceMotionEvent.requestPermission().then(r=>{
+      if(r==='granted')sensorsOK();
+      else alert('Motion sensor access denied. Gyroscope access is required.');
+    }).catch(e=>alert('Permission error: '+e.message));
+  }else sensorsOK();
+}
+function sensorsOK(){
+  document.getElementById('sensor-status').textContent='✅ Sensors enabled';
+  document.getElementById('sensor-status').className='badge b-green';
+  const btn=document.getElementById('perm-btn');
+  btn.textContent='✅ Sensors Active — Begin Test →';btn.onclick=showCondBrief;
+}
+
+// ── CONDITION ────────────────────────────────────────────────
+function showCondBrief(){
+  const c=CONDITIONS[S.condIdx];
+  document.getElementById('cb-chip').textContent=c.name;
+  document.getElementById('cb-name').textContent=c.label;
+  const foam=c.surface==='foam',vr=c.placement==='vr';
+  const sb=document.getElementById('cb-surf');
+  
+  let stn = S.setup.stance;
+  let foot = S.setup.foot; // 'R' or 'L'
+  let kick = foot==='R'?'Right':'Left';
+  let bal = foot==='R'?'Left':'Right';
+  
+  if(foam && !stn.startsWith('foam')){
+    let title = stn==='partial' ? 'Semi-Tandem Stance' : 'Full Tandem Stance';
+    sb.innerHTML = `🦶 ${title} <span style="font-size:0.75rem;font-weight:400;display:block;margin-top:2px;opacity:0.9">${bal} foot forward, ${kick} foot back</span>`;
+    sb.className = 'surf-foam';
+  } else {
+    let extra = '';
+    if(foam){ extra = (stn==='foam-std') ? ' (Shoulder Width)' : ' (Feet Together)'; }
+    sb.textContent=foam?`🟧 Foam Surface${extra}`:'🟦 Firm Surface';sb.className=foam?'surf-foam':'surf-firm';
+  }
+  const vis={open:['👁️','Client keeps eyes open in normal lighting.'],closed:['🥽','Wear VR Goggles in pitch black darkness. Keep eyes OPEN throughout (Do NOT close eyes).'],vr:['🌀','Optokinetic spiral via VR holder — measures head sway.']};
+  const[icon,inst]=vis[c.vision];
+  document.getElementById('cb-icon').textContent=icon;document.getElementById('cb-inst').textContent=inst;
+  
+  if(vr){
+    document.getElementById('cb-pl-icon').textContent='🥽';
+    document.getElementById('cb-pl-text').textContent='Place phone in VR cardboard holder on Client\'s head.';
+  } else {
+    document.getElementById('cb-pl-icon').textContent='📱';
+    if(foam && !stn.startsWith('foam')){
+      let frontBg = 'var(--teal)';
+      let backBg = '#444';
+      let topFoot = `<div style="width:40px; height:90px; background:${frontBg}; border-radius:20px 20px 12px 12px; display:flex; justify-content:center; align-items:center; color:white; font-weight:bold; font-size:16px; box-shadow:0 4px 6px rgba(0,0,0,0.5); z-index:2; position:relative;">${bal[0]}</div>`;
+      let bottomFoot = `<div style="width:40px; height:90px; background:${backBg}; border-radius:20px 20px 12px 12px; display:flex; justify-content:center; align-items:center; color:white; font-weight:bold; font-size:16px; box-shadow:0 4px 6px rgba(0,0,0,0.5); z-index:1; position:relative;">${kick[0]}</div>`;
+      
+      let spacing = stn === 'partial' ? '-45px' : '4px';
+      let shiftVal = stn === 'partial' ? (foot === 'R' ? '28px' : '-28px') : '0px';
+      
+      let visualHtml = `
+      <div style="display:flex; flex-direction:column; align-items:center; margin: 16px 0; background:rgba(0,0,0,0.2); padding:20px; border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
+        ${topFoot}
+        <div style="margin-top:${spacing}; margin-left:${shiftVal};">${bottomFoot}</div>
+        <small style="margin-top:16px; color:var(--txt2); font-weight:600;">(Top-Down View)</small>
+      </div>`;
+      
+      let instr = stn==='partial' ? 'halfway in front of' : 'directly in front of (heel-to-toe)';
+      document.getElementById('cb-pl-text').innerHTML=`${visualHtml}<p style="margin:0; text-align:center;">Place ${bal} foot ${instr} ${kick} foot. Phone flat on Client\'s sternum.</p>`;
+      speak(`Please get into the ${stn==='partial'?'semi-tandem':'full tandem'} position. Place your ${bal} foot ${instr} your ${kick} foot.`);
+    } else {
+      let stanceText = '';
+      if(foam) stanceText = (stn==='foam-std') ? ' Stand shoulder-width apart.' : ' Stand with feet together.';
+      document.getElementById('cb-pl-text').textContent=(foam?'Place foam pad on floor.'+stanceText:'')+' Phone flat on Client\'s sternum, face-up.';
+    }
+  }
+  document.getElementById('cb-trial-count').textContent=`${c.trials.length} trials · 20 seconds each`;
+  goto('screen-cond-brief');
+}
+function startFirstTrial(){S.trialIdx=0;showTrialBrief();}
+
+// ── TRIAL BRIEF ──────────────────────────────────────────────
+function showTrialBrief(){
+  const c=CONDITIONS[S.condIdx],t=c.trials[S.trialIdx];
+  if(c.placement==='vr'){showOptoScreen();return;}
+  document.getElementById('tb-prog').textContent=`${c.name} · Trial ${S.trialIdx+1} of ${c.trials.length}`;
+  document.getElementById('tb-title').textContent=t.label;
+  document.getElementById('tb-icon').textContent=t.icon;
+  document.getElementById('tb-inst').textContent=t.inst;
+  const mpi=document.getElementById('mp-info');
+  if(t.midpoint){mpi.style.display='block';document.getElementById('mp-cue-text').textContent=t.mpCue;}else mpi.style.display='none';
+  const meti=document.getElementById('metro-info');
+  if(t.metro){meti.style.display='block';document.getElementById('metro-info-text').textContent=`${S.setup.speed}°/sec · beep every ${(40/S.setup.speed).toFixed(2)}s`;}else meti.style.display='none';
+  goto('screen-trial-brief');
+  
+  let msg = `${c.label}. Trial ${S.trialIdx+1}. ${t.inst}`;
+  if(t.midpoint) msg += ` At the beep, ${t.mpCue}`;
+  speak(msg, `audio_c${c.id}_inst.mp3`);
+}
+
+// ── OPTOKINETIC ──────────────────────────────────────────────
+function showOptoScreen(){
+  const c=CONDITIONS[S.condIdx];
+  document.getElementById('opto-label').textContent=`${c.name} · T${S.trialIdx+1}`;
+  document.getElementById('opto-count-box').style.display='none';
+  document.getElementById('opto-start-btn').style.display='flex';
+  initSpiral('opto-canvas');startOptoAnim('opto-canvas');
+  goto('screen-opto');
+}
+function initSpiral(id){
+  const canvas=document.getElementById(id);const sz=Math.min(window.innerWidth-40,380);
+  canvas.width=canvas.height=sz;if(!S.spiralBitmap||S.spiralBitmap.width!==sz)S.spiralBitmap=buildSpiral(sz);
+}
+function buildSpiral(sz){
+  const off=document.createElement('canvas');off.width=off.height=sz;
+  const ctx=off.getContext('2d');const id=ctx.createImageData(sz,sz);const d=id.data;
+  const cx=sz/2,cy=sz/2,mr=sz/2,nb=10;
+  for(let y=0;y<sz;y++)for(let x=0;x<sz;x++){
+    const dx=x-cx,dy=y-cy,r=Math.sqrt(dx*dx+dy*dy);
+    const i=(y*sz+x)*4;
+    if(r>mr-2){d[i]=d[i+1]=d[i+2]=10;d[i+3]=255;continue;}
+    const th=Math.atan2(dy,dx);let ph=((r/mr)*nb-(th/(2*Math.PI))*nb)%1;if(ph<0)ph+=1;
+    const v=ph<0.5?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;
+  }
+  ctx.putImageData(id,0,0);return off;
+}
+function startOptoAnim(id){
+  stopOptoAnim();const canvas=document.getElementById(id);if(!canvas)return;
+  const ctx=canvas.getContext('2d'),cx=canvas.width/2,cy=canvas.height/2,dir=S.setup.optoDir==='CW'?1:-1;
+  function frame(){
+    S.optoRot+=dir*0.012;ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(S.spiralBitmap){ctx.save();ctx.translate(cx,cy);ctx.rotate(S.optoRot);ctx.translate(-cx,-cy);ctx.drawImage(S.spiralBitmap,0,0);ctx.restore();}
+    S.optoRaf=requestAnimationFrame(frame);
+  }frame();
+}
+function stopOptoAnim(){if(S.optoRaf){cancelAnimationFrame(S.optoRaf);S.optoRaf=null;}}
+function startOptoCountdown(){
+  document.getElementById('opto-count-box').style.display='block';
+  document.getElementById('opto-start-btn').style.display='none';
+  let n=5;document.getElementById('opto-count-num').textContent=n;speak('Recording begins in '+n);
+  const iv=setInterval(()=>{n--;document.getElementById('opto-count-num').textContent=n>0?n:'GO!';
+    if(n>0)speak(String(n));if(n<=0){clearInterval(iv);speak('Recording');setTimeout(()=>beginRecording(true),400);}},1000);
+}
+
+// ── COUNTDOWN ────────────────────────────────────────────────
+function startCountdown(){
+  goto('screen-countdown');let n=3;
+  document.getElementById('countdown-num').textContent=n;speak(String(n), 'audio_3.mp3');
+  const iv=setInterval(()=>{n--;document.getElementById('countdown-num').textContent=n>0?n:'GO!';
+    if(n>0)speak(String(n), `audio_${n}.mp3`);if(n<=0){clearInterval(iv);speak('Begin', 'audio_begin.mp3');setTimeout(()=>beginRecording(false),500);}},1000);
+}
+
+// ── RECORDING ────────────────────────────────────────────────
+function beginRecording(isVR){
+  const c=CONDITIONS[S.condIdx],t=c.trials[S.trialIdx],DUR=20;
+  S.rec={active:true,t0:Date.now(),samples:[],fallTime:null,timerIv:null,metroIv:null,restIv:null,restCb:null,mpFired:false,isVR,paused:false,vrPauseDone:false,elapsed:0,lastTick:Date.now()};
+  
+  document.getElementById('rec-pause-btn').textContent='⏸️ PAUSE';
+  document.getElementById('rec-pause-btn').className='btn btn-secondary';
+  document.getElementById('rec-pause-btn').disabled=false;
+  document.getElementById('rec-fall-btn').disabled=false;
+
+  document.getElementById('rec-label').textContent=`${c.name} · T${S.trialIdx+1}`;
+  document.getElementById('midpoint-banner').classList.remove('show');
+  document.getElementById('sway-num').textContent='0.0 °/s';document.getElementById('sway-num').style.color='var(--teal)';
+  document.getElementById('rec-timer').textContent=DUR;document.getElementById('rec-timer').className='timer-big';
+  document.getElementById('rec-prog').style.width='100%';
+  document.getElementById('metro-viz').style.display=t.metro?'block':'none';
+  const rc=document.getElementById('opto-canvas-rec');
+  if(isVR){
+    rc.style.display='block';const sz=Math.min(window.innerWidth-40,200);
+    rc.width=rc.height=sz;if(!S.spiralBitmap||S.spiralBitmap.width!==sz)S.spiralBitmap=buildSpiral(sz);
+    startOptoAnim('opto-canvas-rec');
+  }else rc.style.display='none';
+  if(t.metro)startMetronome(t.metroAxis);
+  window.addEventListener('devicemotion',onMotion);
+  
+  S.rec.timerIv=setInterval(()=>{
+    if(!S.rec.active||S.rec.paused){ S.rec.lastTick=Date.now(); return; }
+    
+    let now = Date.now();
+    let dt = (now - S.rec.lastTick)/1000;
+    S.rec.lastTick = now;
+    S.rec.elapsed += dt;
+
+    if(S.rec.elapsed>=10&&t.vrPause&&!S.rec.vrPauseDone){
+      S.rec.paused=true;S.rec.vrPauseDone=true;
+      document.getElementById('mp-banner-txt').textContent="PAUSED — REPOSITION";
+      const b=document.getElementById('midpoint-banner');b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+      speak("Pause. "+t.vrCue, 'audio_vr_pause.mp3');
+      setTimeout(()=>{speak("3", 'audio_3.mp3');}, 2000);
+      setTimeout(()=>{speak("2", 'audio_2.mp3');}, 3000);
+      setTimeout(()=>{speak("1", 'audio_1.mp3');}, 4000);
+      setTimeout(()=>{speak("Begin", 'audio_begin.mp3'); b.classList.remove('show'); S.rec.lastTick=Date.now(); S.rec.t0+=5000; S.rec.paused=false;}, 5000);
+      return;
+    }
+    
+    let rem = Math.ceil(DUR - S.rec.elapsed);
+    if(rem<0) rem=0;
+    document.getElementById('rec-timer').textContent=rem;
+    document.getElementById('rec-timer').className='timer-big'+(rem<=5?' red':'');
+    document.getElementById('rec-prog').style.width=((rem/DUR)*100)+'%';
+    if(S.rec.elapsed>=10&&t.midpoint&&!S.rec.mpFired){S.rec.mpFired=true;fireMidpoint(t.mpCue);}
+    if(S.rec.elapsed>=DUR)endTrial(false);
+  },100);
+  goto('screen-recording');
+}
+function togglePause(){
+  if(!S.rec.active) return;
+  const pb = document.getElementById('rec-pause-btn');
+  const fb = document.getElementById('rec-fall-btn');
+  if(!S.rec.paused){
+    S.rec.paused = true;
+    speak("Test paused.", 'audio_paused.mp3');
+    pb.textContent = '▶️ RESUME';
+    pb.className = 'btn btn-primary';
+    fb.disabled = true;
+    if(S.rec.metroIv) stopMetronome();
+    if(S.rec.isVR) stopOptoAnim();
+    document.getElementById('mp-banner-txt').textContent="TEST PAUSED";
+    document.getElementById('midpoint-banner').classList.add('show');
+  } else {
+    pb.disabled = true;
+    document.getElementById('mp-banner-txt').textContent="RESUMING...";
+    speak("Please return to starting position. Resuming in 3", 'audio_resume_3.mp3');
+    setTimeout(()=>{speak("2", 'audio_2.mp3');}, 2000);
+    setTimeout(()=>{speak("1", 'audio_1.mp3');}, 3000);
+    setTimeout(()=>{
+      speak("Begin", 'audio_begin.mp3'); 
+      document.getElementById('mp-banner-txt').textContent="RESUMING...";
+      document.getElementById('midpoint-banner').classList.remove('show');
+      pb.disabled = false;
+      pb.textContent = '⏸️ PAUSE';
+      pb.className = 'btn btn-secondary';
+      fb.disabled = false;
+      const c=CONDITIONS[S.condIdx],t=c.trials[S.trialIdx];
+      if(t.metro) startMetronome(t.metroAxis);
+      if(S.rec.isVR) startOptoAnim('opto-canvas-rec');
+      let now = Date.now();
+      S.rec.t0 += (now - S.rec.lastTick);
+      S.rec.lastTick = now;
+      S.rec.paused = false;
+    }, 4000);
+  }
+}
+function onMotion(e){
+  if(!S.rec.active||S.rec.paused||!e.rotationRate)return;
+  const{beta:b=0,gamma:g=0,alpha:a=0}=e.rotationRate;
+  S.rec.samples.push({t:Date.now()-S.rec.t0,b,g,a});
+  if(S.rec.samples.length%6===0){
+    const sv=iSV(S.rec.samples.slice(-12));
+    const el=document.getElementById('sway-num');el.textContent=sv.toFixed(1)+' °/s';
+    const hue=Math.max(0,120-(sv/12.5)*120);el.style.color=`hsl(${hue},80%,60%)`;
+    const pct=Math.min(100,(sv/12.5)*100);
+    const bar=document.getElementById('sway-bar');bar.style.width=pct+'%';bar.style.background=`hsl(${Math.max(0,120-pct*1.2)},70%,50%)`;
+  }
+}
+function iSV(s){return s.length?Math.sqrt(s.reduce((sum,x)=>sum+x.b*x.b+x.g*x.g,0)/s.length):0;}
+function tSV(s){return s.length?Math.sqrt(s.reduce((sum,x)=>sum+x.b*x.b+x.g*x.g,0)/s.length):0;}
+function svToEQ(sv){return Math.max(0,Math.round(100*(1-sv/12.5)));}
+function fireMidpoint(cue){
+  speak(cue);playTone(880,0.08);
+  document.getElementById('mp-banner-txt').textContent=cue;
+  const b=document.getElementById('midpoint-banner');b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'),3500);
+}
+
+// ── AUDIO ────────────────────────────────────────────────────
+let AC=null;
+function getAC(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC;}
+function playTone(f=440,dur=0.08,vol=0.5){
+  try{const ac=getAC();const o=ac.createOscillator();const g=ac.createGain();
+  o.connect(g);g.connect(ac.destination);o.frequency.value=f;
+  g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
+  o.start(ac.currentTime);o.stop(ac.currentTime+dur);}catch(e){}
+}
+
+// ── METRONOME ────────────────────────────────────────────────
+let mdi=0,mfi=0;
+function startMetronome(axis){
+  mdi=0;mfi=0;const ivMs=(60/S.setup.speed)*1000;
+  const dirs=axis==='yaw'?['← LEFT','→ RIGHT']:['⬆ UP','⬇ DOWN'];
+  document.getElementById('metro-dir').textContent=dirs[0];
+  const dots=document.querySelectorAll('.metro-dot');
+  S.rec.metroIv=setInterval(()=>{
+    playTone(700,0.05);mfi=(mfi+1)%2;document.getElementById('metro-dir').textContent=dirs[mfi];
+    dots.forEach(d=>d.classList.remove('on'));mdi=(mdi+1)%dots.length;dots[mdi].classList.add('on');
+  },ivMs);
+}
+function stopMetronome(){if(S.rec.metroIv){clearInterval(S.rec.metroIv);S.rec.metroIv=null;}}
+
+// ── FALL ─────────────────────────────────────────────────────
+function recordFall(){
+  if(!S.rec.active)return;S.rec.fallTime=(Date.now()-S.rec.t0)/1000;speak('Fall recorded');endTrial(true);
+}
+
+// ── END TRIAL ────────────────────────────────────────────────
+function endTrial(fell){
+  S.rec.active=false;window.removeEventListener('devicemotion',onMotion);
+  clearInterval(S.rec.timerIv);stopMetronome();stopOptoAnim();
+  const sv=fell?null:tSV(S.rec.samples);const eq=fell?0:(sv!==null?svToEQ(sv):null);
+  S.session.conditions[S.condIdx].trials.push({ti:S.trialIdx,eq,sv,fell,fallTime:fell?S.rec.fallTime:null,n:S.rec.samples.length});
+  
+  if(fell) speak("Fall recorded.", 'audio_fall.mp3');
+  else speak("Trial complete.", 'audio_complete.mp3');
+
+  const c=CONDITIONS[S.condIdx],td=c.trials[S.trialIdx];
+  document.getElementById('res-prog').textContent=`${c.name} · Trial ${S.trialIdx+1} of ${c.trials.length}`;
+  document.getElementById('res-trial-name').textContent=td.label;
+  const eqEl=document.getElementById('res-eq'),svEl=document.getElementById('res-sv'),fiEl=document.getElementById('fall-info');
+  if(fell){eqEl.textContent='FA';eqEl.className='score-big s-fa';svEl.textContent='';fiEl.style.display='block';
+    document.getElementById('fall-time-txt').textContent=`FA @ ${S.rec.fallTime.toFixed(1)} seconds`;playTone(220,0.3);}
+  else{eqEl.textContent=eq??'—';eqEl.className='score-big '+(eq>=70?'s-good':eq>=40?'s-warn':'s-bad');
+    svEl.textContent=sv!==null?`Avg sway: ${sv.toFixed(1)} °/s`:'';fiEl.style.display='none';playTone(eq>=70?660:440,0.15);}
+  const lastT=S.trialIdx>=c.trials.length-1,lastC=S.execIdx>=5;
+  const nb=document.getElementById('next-btn');
+  if(lastT&&lastC){nb.textContent='View Results 📊';nb.onclick=showResults;}
+  else if(lastT){nb.textContent='Next Condition →';nb.onclick=advanceCond;}
+  else{nb.textContent='Next Trial →';nb.onclick=nextTrial;}
+  goto('screen-result');
+}
+function nextTrial(){S.trialIdx++;showRest(()=>showTrialBrief());}
+function advanceCond(){S.execIdx++;S.condIdx=S.execOrder[S.execIdx];S.trialIdx=0;showRest(()=>showCondBrief());}
+function failRemainingTest(){
+    if(!confirm("This will instantly stop the test and mark ALL remaining conditions and trials as a FALL/FAIL (Score = 0).\n\nProceed?")) return;
+    for(let i=S.execIdx; i<S.execOrder.length; i++){
+      let cid = S.execOrder[i];
+      let c = CONDITIONS[cid];
+      while(S.session.conditions[cid].trials.length < c.trials.length){
+        S.session.conditions[cid].trials.push({eq:0,sv:null,fell:true,fallTime:0,skipped:false});
+      }
+    }
+    showResults();
+  }
+function skipCond(){
+  const c=CONDITIONS[S.condIdx];
+  while(S.session.conditions[S.condIdx].trials.length<c.trials.length)
+    S.session.conditions[S.condIdx].trials.push({eq:null,sv:null,fell:false,fallTime:null,skipped:true});
+  if(S.execIdx<5){S.execIdx++;S.condIdx=S.execOrder[S.execIdx];S.trialIdx=0;showCondBrief();}else showResults();
+}
+
+// ── REST ─────────────────────────────────────────────────────
+function showRest(cb){
+  goto('screen-rest');let r=15;document.getElementById('rest-timer').textContent=r;
+  speak("Rest for 15 seconds.", 'audio_rest_15.mp3');
+  S.rec.restCb=cb;S.rec.restIv=setInterval(()=>{r--;document.getElementById('rest-timer').textContent=r;if(r<=0){clearInterval(S.rec.restIv);cb();}},1000);
+}
+function skipRest(){clearInterval(S.rec.restIv);if(S.rec.restCb)S.rec.restCb();}
+
+// ── SCORING ──────────────────────────────────────────────────
+function computeScores(){
+  const cs=S.session.conditions.map(sc=>{
+    const v=sc.trials.filter(t=>!t.skipped);if(!v.length)return null;
+    return Math.round(v.reduce((s,t)=>s+(t.eq||0),0)/v.length);
+  });
+  const[c1,c2,c3,c4,c5,c6]=cs;
+  const valid=cs.filter(x=>x!==null);
+  const comp=valid.length?Math.round(valid.reduce((a,b)=>a+b,0)/valid.length):null;
+  return{cs,comp,
+    som:(c1&&c2!==null&&c3!==null)?Math.round(((c2+c3)/2)/c1*100):null,
+    vis:(c1&&c4!==null)?Math.round(((c1+c4)/2)/c1*100):null,
+    vest:(c1&&c5!==null&&c6!==null)?Math.round(((c5+c6)/2)/c1*100):null,
+    pref:null};
+}
+
+// ── RESULTS ──────────────────────────────────────────────────
+function showResults(){
+  const res=computeScores();S.session.results=res;saveSession();
+  const p=S.client;
+  document.getElementById('r-name').textContent=`${p.fname}${p.linit?' '+p.linit+'.':''}`;
+  const yr=p.dob?new Date(p.dob).getFullYear():'—';
+  document.getElementById('r-info').textContent=`Code #${p.code} · ${yr} · ${p.gender||'—'} · ${p.height?p.height+'"':'—'} · ${p.dx||'—'}`;
+  document.getElementById('r-date').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const comp=res.comp;
+  if(comp!==null){
+    const gr=getGrade(comp);
+    document.getElementById('r-composite').innerHTML=`Composite: ${comp} <span style="background:${gr.color};color:white;padding:3px 6px;border-radius:4px;margin-left:6px;font-weight:bold;">Grade ${gr.grade}</span>`;
+  }else{
+    document.getElementById('r-composite').textContent=`Composite: -`;
+  }
+  
+  // Sync to database
+  syncDatabase(res);
+
+  goto('screen-results');
+  setTimeout(()=>{
+    buildEQChart(res);buildSensChart(res);buildScoreTable();buildFallTracking();buildSensText(res);
+    buildMismatchCard(res);
+  },120);
+}
+
+function syncDatabase(res){
+  const payload = {
+    client: S.client,
+    setup: S.setup,
+    results: res,
+    date: new Date().toISOString()
+  };
+  
+  fetch('/form/ctsib', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(response => {
+     if(response.ok) {
+         console.log('Synced to portal successfully');
+     }
+  })
+  .catch(error => console.error('DB Sync Error:', error));
+}
+
+function buildMismatchCard(res){
+  if(res.comp===null) return;
+  const mm = determineSensoryMismatch(res.comp, S.session.conditions);
+  let mmColor = 'var(--blue)';
+  if(mm.cls.includes('VSVM') || mm.cls.includes('SVVM') || mm.cls.includes('BSPM') || mm.cls.includes('Outlier')) mmColor = 'var(--red)';
+  else if(mm.cls.includes('VVM') || mm.cls.includes('SVM') || mm.cls.includes('Vh-')) mmColor = 'var(--orange)';
+  else if(mm.cls.includes('Normal')) mmColor = 'var(--green)';
+
+  document.getElementById('mismatch-container').innerHTML = `
+    <div class="card" style="margin-top:16px;border-left:4px solid ${mmColor}">
+      <h3 style="margin:0 0 12px 0;font-size:1.1rem;color:var(--txt)">Clinical Diagnosis (Werner Method)</h3>
+      <div style="padding:12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1)">
+        <div style="font-size:1.15rem;font-weight:700;color:${mmColor};margin-bottom:8px">${mm.cls}</div>
+        <div class="row g3" style="font-size:0.85rem">
+          <div><strong style="color:var(--lbl)">Ratio:</strong> ${mm.ratio}</div>
+          <div><strong style="color:var(--lbl)">Complexity:</strong> ${mm.tier}</div>
+        </div>
+        <div class="row g3" style="font-size:0.85rem;margin-top:4px">
+          <div><strong style="color:var(--lbl)">Pattern (C2-C6):</strong> [${Object.values(mm.strats).join(', ')}]</div>
+          <div><strong style="color:var(--lbl)">Starting Point:</strong> ${mm.startPt}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function determineSensoryMismatch(comp, cs){
+  const nObj=getNorms();
+  let startPt=null;
+  for(let i=0;i<6;i++){
+    const cond='C'+(i+1);
+    const mean=nObj[cond];
+    if(cs[i].trials.some(t=>t.fell || (t.eq!==null && (t.eq<mean || t.eq<75)))){startPt=cond;break;}
+  }
+  
+  let strats={};
+  ['C2','C3','C4'].forEach((cond,idx)=>{
+    const i = idx+1;
+    const defS = cond==='C4'?'V':'S', flipS = cond==='C4'?'S':'V';
+    const mean=nObj[cond];
+    const failed = cs[i].trials.some(t=>t.fell || (t.eq!==null && (t.eq<mean || t.eq<75)));
+    strats[cond] = failed ? flipS : defS;
+  });
+  
+  ['C5','C6'].forEach((cond,idx)=>{
+    const i = idx+4;
+    const mean=nObj[cond];
+    let bMean=0, aMean=0, bPerf=false;
+    cs[i].trials.forEach(t=>{
+      if(t.fell || (t.eq!==null&&t.eq<75)){ bPerf=true; bMean++; }
+      else if(t.eq!==null&&t.eq<mean){ bMean++; }
+      else if(t.eq!==null){ aMean++; }
+    });
+    if(bPerf) strats[cond] = 'S';
+    else if(bMean>=2) strats[cond] = 'V';
+    else {
+      const allClean = cs[i].trials.length > 0 && cs[i].trials.every(t=>t.fell===false && t.eq!==null && t.eq>=mean && t.eq>=75);
+      strats[cond] = allClean ? 'VEST' : 'S';
+    }
+  });
+
+  let vCount = Object.values(strats).filter(s=>s==='V').length;
+  let sCount = Object.values(strats).filter(s=>s==='S').length;
+  let cls="Unknown";
+  let tier = comp >= 48 ? "Less Complex" : "More Complex";
+  const isHealthy = strats['C2']==='S'&&strats['C3']==='S'&&strats['C4']==='V'&&strats['C5']==='VEST'&&strats['C6']==='VEST';
+  const isSSV = strats['C2']==='S'&&strats['C3']==='S'&&strats['C4']==='V';
+  
+  if(comp > 90 && (vCount>=4 || sCount>=4)) cls = "Physiological Outlier (Contradictory Data)";
+  else if(isHealthy) cls = "Normal Sensory Matching";
+  else if(isSSV){
+    if(vCount > sCount) cls = "Vh-VIS (Vestibular Hypofunction / Visual Reliance)";
+    else cls = "Vh-SOM (Vestibular Hypofunction / Surface Reliance)";
+  } else if(tier === "Less Complex"){
+    if(vCount<=1 && sCount<=2) cls = "Normal Sensory Matching (Recovering)";
+    else if(vCount > sCount) cls = "VVM (Vision-Vision Mismatch)";
+    else cls = "SVM (Somatosensory-Vision Mismatch)";
+  } else {
+    if(vCount >= 4) cls = "VSVM (Visual > Somatosensory-Vestibular Mismatch)";
+    else if(sCount >= 3) cls = "SVVM (Somatosensory > Visual-Vestibular Mismatch)";
+    else if(vCount===3 && sCount===2) cls = "BSVM / BSPM (Both / Somatosensory-Vestibular Mismatch)";
+    else cls = "SVVM or BSPM (Deep multi-domain maladaptation)";
+  }
+  return { strats, ratio: `${vCount}V : ${sCount}S`, cls, tier, startPt: startPt||"No Deficit Found" };
+}
+
+function buildEQChart(res){
+  if(S.eqChart){S.eqChart.destroy();S.eqChart=null;}
+  const labels=['C1','C2','C3','C4','C5','C6','Comp.'];
+  const vals=[...res.cs,res.comp];
+  const nObj=getNorms();
+  const norms=[nObj.C1,nObj.C2,nObj.C3,nObj.C4,nObj.C5,nObj.C6,nObj.comp];
+  const colors=vals.map((v,i)=>{
+    if(v===null)return'rgba(100,100,120,.25)';
+    if(i<6&&S.session.conditions[i].trials.some(t=>t.fell))return'rgba(244,67,54,.85)';
+    const n = norms[i]||70;
+    if(v < n && v < 75) return 'rgba(244,67,54,.85)'; // Red
+    if(v >= n && v >= 75) return 'rgba(76,175,80,.85)'; // Green
+    return 'rgba(255,152,0,.85)'; // Orange
+  });
+  S.eqChart=new Chart(document.getElementById('eq-chart'),{type:'bar',
+    data:{labels,datasets:[{label:'Client',data:vals.map(v=>v??0),backgroundColor:colors,borderRadius:6,order:1},{label:'Normative',data:norms,backgroundColor:'rgba(100,100,100,.3)',borderRadius:6,order:2}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100,ticks:{color:'#7fa8d4',stepSize:20},grid:{color:'rgba(255,255,255,.05)'}},x:{ticks:{color:'#7fa8d4'},grid:{display:false}}},
+      plugins:{legend:{labels:{color:'#7fa8d4',font:{size:11}}},tooltip:{callbacks:{label:ctx=>ctx.raw===0&&ctx.datasetIndex===0?'FA (Fall)':ctx.dataset.label+': '+ctx.raw+'%'}}}}});
+}
+function buildSensChart(res){
+  if(S.sensChart){S.sensChart.destroy();S.sensChart=null;}
+  const nObj=getNorms();
+  const vals=[res.som,res.vis,res.vest];const norms=[nObj.SOM,nObj.VIS,nObj.VEST];
+  const colors=vals.map((v,i)=>{
+    if(v===null)return'rgba(100,100,120,.25)';
+    const n = norms[i];
+    if(v < n && v < 75) return 'rgba(244,67,54,.85)'; // Red
+    if(v >= n && v >= 75) return 'rgba(76,175,80,.85)'; // Green
+    return 'rgba(255,152,0,.85)'; // Orange
+  });
+  S.sensChart=new Chart(document.getElementById('sensory-chart'),{type:'bar',
+    data:{labels:['SOM','VIS','VEST'],datasets:[{label:'Client',data:vals.map(v=>v??0),backgroundColor:colors,borderRadius:8,order:1},{label:'Normative',data:norms,backgroundColor:'rgba(100,100,100,.3)',borderRadius:8,order:2}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100,ticks:{color:'#7fa8d4',stepSize:20},grid:{color:'rgba(255,255,255,.05)'}},x:{ticks:{color:'#7fa8d4'},grid:{display:false}}},
+      plugins:{legend:{labels:{color:'#7fa8d4',font:{size:11}}}}}});
+}
+function getGrade(score){
+  if(score===null) return {grade:'—',color:'var(--txt3)'};
+  if(score>=90) return {grade:'A',color:'#4caf50'};
+  if(score>=80) return {grade:'B',color:'#8bc34a'};
+  if(score>=70) return {grade:'C',color:'#ffc107'};
+  if(score>=60) return {grade:'D',color:'#ff9800'};
+  return {grade:'F',color:'#f44336'};
+}
+function buildScoreTable(){
+  const maxT=Math.max(...CONDITIONS.map(c=>c.trials.length));
+  let h=`<table class="rtable"><thead><tr><th>Cond.</th>`;
+  for(let t=1;t<=maxT;t++)h+=`<th>T${t}</th>`;h+='<th>Avg</th></tr></thead><tbody>';
+  CONDITIONS.forEach((c,ci)=>{
+    h+=`<tr><td><strong>${c.name}</strong></td>`;const sc=S.session.conditions[ci];
+    for(let t=0;t<maxT;t++){
+      if(t>=c.trials.length){h+='<td>—</td>';continue;}
+      const tr=sc.trials[t];if(!tr){h+='<td>—</td>';continue;}
+      if(tr.skipped){h+='<td style="color:var(--txt3)">SKP</td>';continue;}
+      if(tr.fell)h+=`<td class="fa-c">FA (F)<br><small>${tr.fallTime?tr.fallTime.toFixed(0)+'s':''}</small></td>`;
+      else{const g=getGrade(tr.eq);h+=`<td style="color:${g.color};font-weight:600">${tr.eq??'—'}${tr.eq!==null?' <small style="color:var(--txt3)">('+g.grade+')</small>':''}</td>`;}
+    }
+    const cg=getGrade(res()?.cs[ci]);
+    h+=`<td style="color:${cg.color}"><strong>${res()?.cs[ci]??'—'}${res()?.cs[ci]!==null?' <small style="color:var(--txt3)">('+cg.grade+')</small>':''}</strong></td></tr>`;
+  });
+  const comp=S.session.results?.comp;const cg=getGrade(comp);
+  h+=`<tr style="border-top:2px solid var(--blue)"><td><strong>Composite</strong></td><td colspan="${maxT}"></td><td style="color:${cg.color}"><strong>${comp??'—'}${comp!==null?' <small style="color:var(--txt3)">('+cg.grade+')</small>':''}</strong></td></tr></tbody></table>`;
+  document.getElementById('score-table').innerHTML=h;
+}
+function res(){return S.session?.results;}
+function buildFallTracking(){
+  const falls=[];
+  S.session.conditions.forEach((sc,ci)=>sc.trials.forEach((tr,ti)=>{if(tr.fell)falls.push({cond:CONDITIONS[ci].name,ti:ti+1,t:tr.fallTime});}));
+  const card=document.getElementById('fall-track-card');
+  if(!falls.length){card.style.display='none';return;}
+  card.style.display='block';
+  document.getElementById('fall-track-body').innerHTML=falls.map(f=>`<div class="fall-row">
+    <span class="badge b-red">${f.cond} · T${f.ti}</span>
+    <span style="font-family:var(--mono);color:var(--orange)">FA @ ${f.t?f.t.toFixed(1)+'s':'—'} / 20s</span>
+    <div class="prog-track" style="flex:1;max-width:90px"><div class="prog-fill" style="background:var(--orange);width:${f.t?Math.round(f.t/20*100):0}%"></div></div>
+  </div>`).join('');
+}
+function buildSensText(r){
+  const nObj=getNorms();
+  const items=[['SOM','Somatosensory',r.som,nObj.SOM,'Average of C2 & C3 relative to C1 baseline'],
+               ['VIS','Visual',r.vis,nObj.VIS,'Average of C1 & C4 relative to C1 baseline'],
+               ['VEST','Vestibular',r.vest,nObj.VEST,'Average of C5 & C6 relative to C1 baseline']];
+  document.getElementById('sensory-analysis-text').innerHTML=items.map(([key,name,val,norm,desc])=>{
+    if(val===null)return`<div class="col g4" style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>${name}</strong><small>${desc}</small><span class="badge b-blue" style="align-self:flex-start">No data</span></div>`;
+    const ok=val>=norm;
+    return`<div class="col g4" style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div class="row g8" style="align-items:center;justify-content:space-between">
+        <strong>${name} (${key})</strong>
+        <span class="badge ${ok?'b-teal':'b-red'}">${val}% ${ok?'✓':'⚠ < '+norm+'%'}</span>
+      </div><small>${desc}</small></div>`;
+  }).join('');
+}
+
+// ── STORAGE ──────────────────────────────────────────────────
+function saveSession(){try{const all=JSON.parse(localStorage.getItem('zom-ctsib')||'[]');all.push({p:S.client,s:S.session,d:new Date().toISOString()});localStorage.setItem('zom-ctsib',JSON.stringify(all));}catch(e){}}
+function loadSessions(){try{return JSON.parse(localStorage.getItem('zom-ctsib')||'[]');}catch(e){return[];}}
+
+// ── HISTORY ──────────────────────────────────────────────────
+function openHistory(){
+  const sessions=loadSessions();const list=document.getElementById('hist-list');
+  if(!sessions.length){list.innerHTML='<p class="tc" style="margin-top:40px;color:var(--txt3)">No sessions recorded on this device yet.</p>';goto('screen-history');return;}
+  list.innerHTML=[...sessions].reverse().map(entry=>{
+    const p=entry.p,r=entry.s?.results;
+    return`<div class="hist-item">
+      <div style="font-weight:700;font-size:1.05rem">${p.fname} ${p.linit?p.linit+'.':''} <span style="color:var(--txt3)">#${p.code}</span></div>
+      <div style="font-size:.82rem;color:var(--txt2)">${new Date(entry.d).toLocaleDateString()} · Composite: ${r?.comp??'—'}% · ${p.dx||'No diagnosis'}</div>
+      ${r?`<div class="row g8" style="margin-top:4px;flex-wrap:wrap">
+        <span class="badge b-blue">SOM: ${r.som??'—'}%</span>
+        <span class="badge b-blue">VIS: ${r.vis??'—'}%</span>
+        <span class="badge b-blue">VEST: ${r.vest??'—'}%</span>
+      </div>`:''}
+    </div>`;
+  }).join('');
+  goto('screen-history');
+}
+
+// ── PDF EXPORT ───────────────────────────────────────────────
+function exportPDF(){
+  const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const r=S.session.results;const p=S.client;const today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  doc.setFillColor(10,22,40);doc.rect(0,0,210,32,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text('CTSIB Advanced Balance Assessment',10,14);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('The Zero Øut Method™',10,22);doc.text(today,160,22);
+  doc.setTextColor(0,0,0);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Client Information',10,42);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);
+  doc.text(`Name: ${p.fname} ${p.linit?p.linit+'.':''}`,10,50);doc.text(`Code: #${p.code}`,75,50);doc.text(`DOB: ${p.dob||'—'}`,140,50);
+  doc.text(`Gender: ${p.gender||'—'}`,10,56);doc.text(`Height: ${p.height?p.height+'"':'—'}`,75,56);doc.text(`Diagnosis: ${p.dx||'—'}`,140,56);
+  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Equilibrium Scores',10,70);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);
+  ['C1','C2','C3','C4','C5','C6','Composite'].forEach((l,i)=>{
+    const x=10+i*27,v=[...r.cs,r.comp][i];
+    doc.setFont('helvetica','bold');doc.text(l,x,78);doc.setFont('helvetica','normal');
+    if(v!==null&&v<50)doc.setTextColor(180,30,30);else doc.setTextColor(0,0,0);
+    doc.text(v!==null?v+'% ('+getGrade(v).grade+')':'—',x,85);doc.setTextColor(0,0,0);
+  });
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Sensory Analysis',10,98);
+    doc.setFont('helvetica','normal');doc.setFontSize(9);
+    const nObj=getNorms();
+    
+    // Add Copyright Footer to PDF
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(8);
+    doc.setTextColor(150, 150, 150);
+    doc.text('© 2026 Zero Out Method™. All Rights Reserved.', 105, 290, null, null, 'center');
+    doc.setTextColor(0,0,0);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+  [['Somatosensory (SOM)',r.som,nObj.SOM],['Visual (VIS)',r.vis,nObj.VIS],['Vestibular (VEST)',r.vest,nObj.VEST]].forEach(([l,v,n],i)=>{
+    const ok=v!==null&&v>=n;if(!ok)doc.setTextColor(160,30,30);
+    doc.text(`${l}: ${v!==null?v+'% (Norm: ≥'+n+'%'+(v<n?' — BELOW NORMAL':'')+')'	:'—'}`,10,106+i*7);doc.setTextColor(0,0,0);
+  });
+  const mm = determineSensoryMismatch(r.comp, S.session.conditions);
+  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Clinical Diagnosis (Werner Method)',100,98);
+  doc.setFont('helvetica','bold');doc.setFontSize(9);
+  if(mm.cls.includes('VSVM') || mm.cls.includes('SVVM') || mm.cls.includes('BSPM') || mm.cls.includes('Outlier')) doc.setTextColor(180,30,30);
+  else if(mm.cls.includes('VVM') || mm.cls.includes('SVM') || mm.cls.includes('Vh-')) doc.setTextColor(200,100,0);
+  else if(mm.cls.includes('Normal')) doc.setTextColor(30,130,30);
+  doc.text(mm.cls,100,106); doc.setTextColor(0,0,0);
+  doc.setFont('helvetica','normal');
+  doc.text(`Ratio: ${mm.ratio}   |   Complexity: ${mm.tier}`, 100, 113);
+  doc.text(`Pattern: [${Object.values(mm.strats).join(', ')}]`, 100, 120);
+  doc.text(`Starting Point: ${mm.startPt}`, 100, 127);
+  
+  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Trial Scores',10,135);
+  let row=143;doc.setFontSize(8);
+  CONDITIONS.forEach((c,ci)=>{
+    doc.setFont('helvetica','bold');doc.text(c.name,10,row);doc.setFont('helvetica','normal');
+    const sc=S.session.conditions[ci];
+    c.trials.forEach((_,ti)=>{const tr=sc.trials[ti];const x=25+ti*22;
+      if(!tr||tr.skipped){doc.text('—',x,row);return;}
+      if(tr.fell){doc.setTextColor(160,30,30);doc.text(`FA (F) @${tr.fallTime?tr.fallTime.toFixed(0)+'s':'—'}`,x,row);doc.setTextColor(0,0,0);}
+      else doc.text(tr.eq!==null?tr.eq+' ('+getGrade(tr.eq).grade+')':'—',x,row);
+    });
+    doc.setFont('helvetica','bold');doc.text(r.cs[ci]!==null?r.cs[ci]+' ('+getGrade(r.cs[ci]).grade+')':'—',10+4*22,row);row+=7;
+  });
+  doc.setFont('helvetica','bold');doc.text(`Composite: ${r.comp!==null?r.comp+'% ('+getGrade(r.comp).grade+')':'—'}`,10,row+4);
+  doc.setFont('helvetica','italic');doc.setFontSize(7);doc.setTextColor(130,130,130);
+  doc.text('Clinical use only. Sternal gyroscope (C1,C2,C4,C5) and head-mounted gyroscope (C3,C6 via VR holder). The Zero Øut Method™ — zero-out-method.com',10,287);
+  doc.save(`CTSIB_${p.fname}_${p.code}_${new Date().toISOString().split('T')[0]}.pdf`);
+}
+
+// ── NEW ASSESSMENT ───────────────────────────────────────────
+function newAssessment(){
+  if(S.eqChart){S.eqChart.destroy();S.eqChart=null;}if(S.sensChart){S.sensChart.destroy();S.sensChart=null;}
+  stopOptoAnim();stopMetronome();clearInterval(S.rec.timerIv);clearInterval(S.rec.restIv);
+  window.removeEventListener('devicemotion',onMotion);
+  S.client=null;S.session=null;S.execIdx=0;S.condIdx=0;S.trialIdx=0;S.spiralBitmap=null;S.optoRot=0;
+  ['p-code','p-fname','p-linit','p-dob','p-height','p-weight','p-dx'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('p-gender').value='';goto('screen-welcome');
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+
+window.addEventListener('load',()=>{
+    const urlParams = new URLSearchParams(window.location.search);
+    const cId = urlParams.get('client_id');
+    if(cId) {
+        document.getElementById('p-code').value = cId;
+    } else {
+        genCode();
+    }
+});
+
+</script>
+</body>
+</html>

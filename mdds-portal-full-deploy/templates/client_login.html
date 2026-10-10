@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang', 'en') }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ _('Login - Werner Institute Client Portal') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- We can use Tailwind for layout adjustments, but rely on styles.css for the main UI components -->
+</head>
+<body>
+  <div class="bg-shape"></div>
+  
+  <nav class="nav-top">
+    <!-- Language Switcher or Logo -->
+    <div class="lang-switch text-gray-500">
+      <img src="{{ url_for('static', filename='zero_out_logo.png') }}" alt="Zero Øut Method™" style="height: 40px; mix-blend-mode: multiply;">
+    </div>
+  </nav>
+
+  <div class="login-container">
+    <div class="login-header">
+      <h2>{{ _('Welcome to The Werner Institute') }}</h2>
+      <p>{{ _('Secure access to your clinical results.') }}</p>
+    </div>
+
+    {% if error %}
+    <div style="background-color: #fef2f2; border: 1px solid #ef4444; color: #b91c1c; padding: 12px; border-radius: 8px; margin-bottom: 24px; width: 100%; max-width: 900px; text-align: center;">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full max-w-7xl mx-auto">
+      
+      <!-- Left Column: Login Card -->
+      <div class="lg:col-span-7 glass-panel">
+        <div class="login-panel" style="display: block; padding: 2.5rem;">
+          <div class="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-100">
+            <div class="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <div>
+              <h3 class="text-xl font-bold text-gray-800">{{ _('Sign In to Your Client Portal') }}</h3>
+              <p class="text-xs text-gray-500">{{ _('Access questionnaires, check-in trajectory, and upload medical documents') }}</p>
+            </div>
+          </div>
+          
+          <form method="POST" action="{{ url_for('client_login') }}" class="space-y-5">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
+                {{ _('Email Address or Client ID') }}
+              </label>
+              <div class="relative">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <input type="text" name="client_id" class="w-full pl-12 pr-4 py-3.5 border rounded-2xl border-gray-300 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm shadow-sm transition" placeholder="{{ _('e.g., mary@btinternet.com or MK101') }}" required>
+              </div>
+              <p class="text-[11px] text-gray-400 mt-1.5 ml-2">{{ _('Use the email address you gave your provider or your assigned Client ID.') }}</p>
+            </div>
+            
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
+                {{ _('Date of Birth (Secure PIN)') }}
+              </label>
+              <div class="relative">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <input type="date" name="dob" class="w-full pl-12 pr-4 py-3.5 border rounded-2xl border-gray-300 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm shadow-sm transition" required>
+              </div>
+              <p class="text-[11px] text-gray-400 mt-1.5 ml-2">{{ _('Your Date of Birth serves as your private PIN.') }}</p>
+            </div>
+            
+            <div class="pt-2 flex items-center justify-between">
+              <button type="submit" class="btn btn-primary px-8 py-3 text-sm font-semibold shadow-lg hover:shadow-xl transition flex items-center gap-2">
+                <span>{{ _('Open My File') }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </button>
+              <a href="{{ url_for('faq') }}" class="text-xs text-teal-600 hover:text-teal-800 font-medium">
+                {{ _('Need help logging in?') }}
+              </a>
+            </div>
+          </form>
+
+          <div class="mt-8 pt-6 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+            <span class="flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-green-600"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              {{ _('256-Bit Encrypted Cloud Vault') }}
+            </span>
+            <span>{{ _('Werner Institute Protocol') }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Searchable Client Q&A & Help -->
+      <div class="lg:col-span-5 flex flex-col space-y-4">
+        <div class="glass-panel p-6 h-full flex flex-col justify-between shadow-xl">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold tracking-wide flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                  {{ _('Instant Q&A') }}
+                </span>
+                <h4 class="font-bold text-gray-800 text-base">{{ _('Client Help & FAQs') }}</h4>
+              </div>
+              <a href="{{ url_for('faq') }}" class="text-xs font-semibold text-teal-600 hover:text-teal-800 underline flex items-center gap-1">
+                {{ _('Full Library') }} &rarr;
+              </a>
+            </div>
+
+            <!-- Q&A Live Search Input -->
+            <div class="relative mb-4">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="loginFaqSearch" onkeyup="filterLoginFaq()" placeholder="{{ _('Search questions (e.g. upload letters, PIN, resume)...') }}" class="w-full bg-white/90 border border-gray-200 rounded-xl pl-10 pr-3 py-2 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 shadow-sm transition">
+            </div>
+
+            <!-- Top Questions Accordion List -->
+            <div class="space-y-2.5 overflow-y-auto max-h-[460px] pr-1" id="loginFaqList">
+
+              <!-- Q1: Uploading Documents -->
+              <div class="login-faq-item bg-white/80 border border-gray-200/80 rounded-xl p-3.5 hover:border-teal-300 transition" data-keywords="upload letters neurologist mri documents records scans attachments">
+                <details class="group cursor-pointer">
+                  <summary class="flex justify-between items-center text-xs font-bold text-gray-800 list-none">
+                    <span class="flex items-center gap-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-teal-600"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                      {{ _('How do I upload letters from my Neurologist or MRI results?') }}
+                    </span>
+                    <span class="text-gray-400 group-open:rotate-180 transition-transform">&dtrif;</span>
+                  </summary>
+                  <p class="text-[11px] text-gray-600 mt-2.5 pt-2 border-t border-gray-100 leading-relaxed">
+                    {{ _('Log in above using your email address and Date of Birth. Once inside your dashboard, scroll to the Medical Document Vault to drag and drop PDFs, letters, or photos directly to your provider.') }}
+                  </p>
+                </details>
+              </div>
+
+              <!-- Q2: Username / Password -->
+              <div class="login-faq-item bg-white/80 border border-gray-200/80 rounded-xl p-3.5 hover:border-teal-300 transition" data-keywords="username password pin login email forgot">
+                <details class="group cursor-pointer">
+                  <summary class="flex justify-between items-center text-xs font-bold text-gray-800 list-none">
+                    <span class="flex items-center gap-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-teal-600"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                      {{ _('What is my Username & Password / PIN?') }}
+                    </span>
+                    <span class="text-gray-400 group-open:rotate-180 transition-transform">&dtrif;</span>
+                  </summary>
+                  <p class="text-[11px] text-gray-600 mt-2.5 pt-2 border-t border-gray-100 leading-relaxed">
+                    {{ _('Your username is simply your Email Address (or Client ID if assigned). Your password is your Date of Birth, which acts as your secure PIN verification.') }}
+                  </p>
+                </details>
+              </div>
+
+              <!-- Q3: Resuming Forms -->
+              <div class="login-faq-item bg-white/80 border border-gray-200/80 rounded-xl p-3.5 hover:border-teal-300 transition" data-keywords="finished completed questionnaires add information resume back in">
+                <details class="group cursor-pointer">
+                  <summary class="flex justify-between items-center text-xs font-bold text-gray-800 list-none">
+                    <span class="flex items-center gap-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-teal-600"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                      {{ _('I finished my questionnaires. How do I get back in?') }}
+                    </span>
+                    <span class="text-gray-400 group-open:rotate-180 transition-transform">&dtrif;</span>
+                  </summary>
+                  <p class="text-[11px] text-gray-600 mt-2.5 pt-2 border-t border-gray-100 leading-relaxed">
+                    {{ _('You can log in right here anytime or click the original link in your email. It will immediately open your Results & Document Vault screen where you can review your baseline scores.') }}
+                  </p>
+                </details>
+              </div>
+
+              <!-- Q4: Outlook / Email Accounts -->
+              <div class="login-faq-item bg-white/80 border border-gray-200/80 rounded-xl p-3.5 hover:border-teal-300 transition" data-keywords="outlook btinternet microsoft gmail yahoo booking email account">
+                <details class="group cursor-pointer">
+                  <summary class="flex justify-between items-center text-xs font-bold text-gray-800 list-none">
+                    <span class="flex items-center gap-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-teal-600"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                      {{ _('Do I need an Outlook or Microsoft account?') }}
+                    </span>
+                    <span class="text-gray-400 group-open:rotate-180 transition-transform">&dtrif;</span>
+                  </summary>
+                  <p class="text-[11px] text-gray-600 mt-2.5 pt-2 border-t border-gray-100 leading-relaxed">
+                    {{ _('No. You do not need Outlook or Microsoft. You can use @btinternet.com, @gmail.com, @yahoo.com, etc. Everything runs right in your web browser.') }}
+                  </p>
+                </details>
+              </div>
+
+              <!-- Q5: Fatigue / Breaks -->
+              <div class="login-faq-item bg-white/80 border border-gray-200/80 rounded-xl p-3.5 hover:border-teal-300 transition" data-keywords="fatigue tired dizzy pause break fast track save">
+                <details class="group cursor-pointer">
+                  <summary class="flex justify-between items-center text-xs font-bold text-gray-800 list-none">
+                    <span class="flex items-center gap-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-teal-600"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                      {{ _('What if I get dizzy or fatigued during questionnaires?') }}
+                    </span>
+                    <span class="text-gray-400 group-open:rotate-180 transition-transform">&dtrif;</span>
+                  </summary>
+                  <p class="text-[11px] text-gray-600 mt-2.5 pt-2 border-t border-gray-100 leading-relaxed">
+                    {{ _('Take a break anytime! The system automatically saves your progress upon every questionnaire submission. Re-open your link whenever you feel rested.') }}
+                  </p>
+                </details>
+              </div>
+
+              <!-- Q6: iPhone Balance Test -->
+              <div class="login-faq-item bg-white/80 border border-gray-200/80 rounded-xl p-3.5 hover:border-teal-300 transition" data-keywords="balance ctsib test iphone phone sensory score">
+                <details class="group cursor-pointer">
+                  <summary class="flex justify-between items-center text-xs font-bold text-gray-800 list-none">
+                    <span class="flex items-center gap-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-teal-600"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                      {{ _('How do I do the iPhone Balance Test?') }}
+                    </span>
+                    <span class="text-gray-400 group-open:rotate-180 transition-transform">&dtrif;</span>
+                  </summary>
+                  <p class="text-[11px] text-gray-600 mt-2.5 pt-2 border-t border-gray-100 leading-relaxed">
+                    {{ _('Inside your dashboard, tap "Start iPhone Balance Test". Place the phone snug against your chest while performing the 6 balance conditions.') }}
+                  </p>
+                </details>
+              </div>
+
+            </div>
+
+            <!-- Empty State for Search -->
+            <div id="noLoginFaqMatch" class="hidden text-center py-4 text-xs text-gray-400">
+              {{ _('No matching questions. Try searching a different keyword or view the full library.') }}
+            </div>
+
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-gray-100 text-center space-y-2">
+            <a href="{{ url_for('faq') }}" class="text-xs font-semibold text-teal-700 hover:text-teal-900 flex items-center justify-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+              {{ _('Explore Comprehensive Patient Q&A Library (12+ Guides)') }}
+            </a>
+            <div class="flex items-center justify-center gap-3 pt-2 text-[11px]">
+              <a href="https://dizzypt.substack.com/" target="_blank" rel="noopener noreferrer" class="text-amber-700 hover:text-amber-900 font-bold flex items-center gap-1">
+                <span>📖 The Dizzy PT (Patient Newsletter)</span>
+              </a>
+              <span class="text-gray-300">|</span>
+              <a href="https://brianwerner.substack.com/" target="_blank" rel="noopener noreferrer" class="text-teal-700 hover:text-teal-900 font-bold flex items-center gap-1">
+                <span>🔬 Brian Werner Substack</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+      function filterLoginFaq() {
+        const query = (document.getElementById('loginFaqSearch').value || '').toLowerCase().trim();
+        const items = document.querySelectorAll('.login-faq-item');
+        let visibleCount = 0;
+
+        items.forEach(item => {
+          const keywords = (item.getAttribute('data-keywords') || '').toLowerCase();
+          const text = item.innerText.toLowerCase();
+
+          if (!query || text.includes(query) || keywords.includes(query)) {
+            item.style.display = '';
+            visibleCount++;
+            if (query.length > 2) {
+              const d = item.querySelector('details');
+              if (d) d.setAttribute('open', 'true');
+            }
+          } else {
+            item.style.display = 'none';
+          }
+        });
+
+        const noMatch = document.getElementById('noLoginFaqMatch');
+        if (visibleCount === 0) {
+          noMatch.classList.remove('hidden');
+        } else {
+          noMatch.classList.add('hidden');
+        }
+      }
+    </script>
+
+    <!-- Footer info matching Image 1 from mockup -->
+    <div class="footer-info">
+      <div class="footer-card">
+        <div class="footer-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </div>
+        <div class="footer-text">
+          <h4>{{ _('New to Practice?') }}</h4>
+          <p>{{ _('Pre-register for hassle-free appointment booking and easy check-in for your first visit.') }}</p>
+          <a href="mailto:info@zero-out-method.com" class="btn btn-outline" style="text-decoration:none; display:inline-block;">{{ _('Pre Register') }}</a>
+        </div>
+      </div>
+      
+      <div class="footer-card">
+        <div class="footer-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        </div>
+        <div class="footer-text">
+          <h4>{{ _("Don't have a Portal account?") }}</h4>
+          <p>{{ _('Create a new account to our client Portal.') }}</p>
+          <a href="mailto:info@zero-out-method.com" class="btn btn-outline" style="text-decoration:none; display:inline-block;">{{ _('Enroll Now') }}</a>
+        </div>
+      </div>
+      
+      <div class="footer-card">
+        <div class="footer-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        </div>
+        <div class="footer-text">
+          <h4>{{ _('Download App') }}</h4>
+          <p>{{ _("The coaching app is a secure and convenient way to manage what's important and puts you in control.") }}</p>
+          <a href="#" class="btn btn-outline" style="text-decoration:none; display:inline-block;">{{ _('Know More') }}</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Copyright -->
+    <div style="margin-top: 40px; text-align: center; color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; padding-bottom: 20px;">
+        <p style="font-weight: bold;">© 2026 Werner Institute. All rights reserved.</p>
+        <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+        <p>Any unauthorized reproduction, copying, redistribution, or derivative use of this digital content is strictly prohibited.</p>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient-Specific Functional Scale 2.0 - Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .radio-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 0;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        .radio-label:hover {
+            background-color: #f9fafb;
+        }
+        input[type="radio"]:checked + .radio-label {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1e3a8a;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Missing Question Red Glowing Haze */
+        .missing-question-card {
+            border: 2px solid #ef4444 !important;
+            background-color: #fff1f2 !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2) !important;
+            animation: pulse-red-glow 2s infinite ease-in-out;
+        }
+        @keyframes pulse-red-glow {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2); }
+            50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.4), 0 8px 30px rgba(239, 68, 68, 0.35); }
+        }
+    </style>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-gray-100 min-h-screen py-10 px-4 font-sans">
+    <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-lg border-t-4 border-teal-600">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Patient-Specific Functional Scale 2.0 (PSFS 2.0)</h1>
+        <p class="text-lg text-gray-700 mb-6 font-medium border-b pb-4">Clinical Intake Protocol | ZERO ØUT METHOD™</p>
+        
+        <div class="bg-blue-50 text-teal-800 p-4 rounded-lg mb-6 text-sm flex justify-between">
+            <div><strong>{{ _('Client Code:') }}</strong> {{ client_id }}</div>
+            <div><strong>{{ _('Condition / Focus:') }}</strong> {{ diagnosis }}</div>
+        </div>
+
+        <p class="text-gray-600 mb-8 border-b pb-6">
+            <strong>Instructions to the Client:</strong><br>
+            Please identify and record up to five specific activities that you experience difficulty performing, or are completely unable to perform, due to your physical, visual, or somatosensory limitations. Use the structured numeric index below to assign an impairment rating for each task. Under the validated 2.0 framework, <strong>0 indicates absolute freedom of movement (no difficulty)</strong>, while <strong>10 signifies a total functional block (impossible to perform)</strong>.
+        </p>
+
+        <form id="psfsForm" action="/form/psfs" method="POST" class="space-y-8" novalidate>
+            <input type="hidden" name="client_id" value="{{ client_id }}">
+            <input type="hidden" name="diagnosis" value="{{ diagnosis }}">
+            <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+            
+            {% if not dob %}
+            <!-- Demographics Section -->
+            <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 shadow-sm mb-8">
+                <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">{{ _('Client Information') }}</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ _('Date of Birth') }}</label>
+                        <input type="date" name="dob" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ _('Age') }}</label>
+                        <input type="number" name="age" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ _('Gender') }}</label>
+                        <select name="gender" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" required>
+                            <option value="">{{ _("Select...") }}</option>
+                            <option value="Male">{{ _("Male") }}</option>
+                            <option value="Female">{{ _("Female") }}</option>
+                            <option value="Other">{{ _("Other") }}</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Hidden Demographics -->
+            <input type="hidden" name="dob" value="{{ dob }}">
+            <input type="hidden" name="age" value="{{ age }}">
+            <input type="hidden" name="gender" value="{{ gender }}">
+            {% endif %}
+
+            <div class="space-y-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-2">Functional Deficit Matrix</h2>
+                <p class="text-sm text-gray-500 mb-4">You may enter up to 5 activities. If you have fewer than 5, leave the remaining blank.</p>
+                
+                {% for i in range(1, 6) %}
+                <div class="question-card bg-white p-5 rounded-lg border border-gray-200 shadow-sm transition-all duration-300" id="card_psfs_{{ i }}">
+                    <label class="block font-medium text-gray-800 text-lg mb-2">Activity {{ i }} {% if i == 1 %}<span class="text-xs text-red-500 font-bold">(Required)</span>{% endif %}</label>
+                    <input type="text" name="activity_{{ i }}" class="w-full border-gray-300 rounded-md shadow-sm border p-3 bg-gray-50 mb-4" placeholder="Describe the specific activity..." {% if i == 1 %}required{% endif %}>
+                    
+                    <p class="text-sm font-semibold text-gray-700 mb-2">Impairment Rating (0 = No difficulty, 10 = Impossible)</p>
+                    <div class="grid grid-cols-11 gap-1">
+                        {% for j in range(0, 11) %}
+                        <label>
+                            <input type="radio" name="score_{{ i }}" value="{{ j }}" class="hidden" {% if i == 1 %}required{% endif %}>
+                            <div class="radio-label">{{ j }}</div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-gray-200 space-y-2">
+                <p class="text-xs text-gray-500 font-semibold mb-1">Scientific References & Validation Authorship</p>
+                <p class="text-xs text-gray-500 italic">Thoomes, E., Cleland, J. A., Falla, D., Bier, J., & de Graaf, M. (2024). Reliability, Measurement Error, Responsiveness, and Minimal Important Change of the Patient-Specific Functional Scale 2.0... Physical Therapy, 104(1). https://doi.org/10.1093/ptj/pzad113</p>
+                <p class="text-xs text-gray-500 italic">Thoomes-de Graaf, M., Fernández-De-Las-Peñas, C., & Cleland, J. A. (2019). The content and construct validity of the modified patient specific functional scale (PSFS 2.0)... Journal of Manual & Manipulative Therapy, 28(1), 49-59.</p>
+                <p class="text-xs text-gray-500 italic">Stratford, P., Gill, C., Westaway, M., & Binkley, J. (1995). Assessing disability and change on individual patients: a report of a patient specific measure. Physiotherapy Canada, 47(4), 258-263.</p>
+            </div>
+
+            <div class="mt-6 pt-6 flex justify-end">
+                <button type="submit" class="bg-teal-600 text-white py-3 px-8 rounded-lg font-bold text-lg hover:bg-teal-700 transition shadow-md">
+                    {% if remaining_forms %} {{ _('Next Questionnaire') }} {% else %} {{ _('Submit Questionnaire') }} {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <footer class="mt-12 py-6 bg-gray-900 text-gray-400 text-xs text-center border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-gray-300 mb-1">© 2026 Werner Institute. All rights reserved.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+            <p>Any unauthorized reproduction, copying, redistribution, or derivative use of this digital content is strictly prohibited and constitutes a direct violation of federal and international copyright law.</p>
+        </div>
+    </footer>
+
+
+    <!-- Persistent Brand Watermark -->
+    <div class="fixed bottom-6 right-6 opacity-10 pointer-events-none" style="position: fixed; z-index: 0;">
+        <img src="/static/zero_out_logo.png" alt="Zero Øut Method™ Watermark" class="w-48 h-auto mix-blend-multiply">
+    </div>
+
+
+    <!-- Universal Clinical Question Validator (Smooth Scroll + Red Glowing Haze) -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('psfsForm');
+        if (!form) return;
+
+        const inputs = form.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                const card = this.closest('.question-card');
+                if (card) {
+                    card.classList.remove('missing-question-card');
+                    const err = card.querySelector('.validation-error-msg');
+                    if (err) err.remove();
+                }
+            });
+            input.addEventListener('change', function() {
+                const card = this.closest('.question-card');
+                if (card) {
+                    card.classList.remove('missing-question-card');
+                    const err = card.querySelector('.validation-error-msg');
+                    if (err) err.remove();
+                }
+            });
+        });
+
+        form.addEventListener('submit', function(e) {
+            let firstMissing = null;
+
+            // Check each activity: if activity text is entered, score must be chosen, and activity 1 is required
+            const act1 = form.querySelector('input[name="activity_1"]').value.trim();
+            const score1 = form.querySelector('input[name="score_1"]:checked');
+            const card1 = document.getElementById('card_psfs_1');
+
+            if (!act1 || !score1) {
+                if (card1) {
+                    card1.classList.add('missing-question-card');
+                    if (!card1.querySelector('.validation-error-msg')) {
+                        const msg = document.createElement('div');
+                        msg.className = 'validation-error-msg text-xs font-bold text-red-600 mt-3 flex items-center bg-red-100 p-2 rounded';
+                        msg.innerHTML = '<svg class="w-4 h-4 mr-1 text-red-600 inline flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg> Please provide at least one activity description and select its impairment rating.';
+                        card1.appendChild(msg);
+                    }
+                    if (!firstMissing) firstMissing = card1;
+                }
+            }
+
+            for (let i = 2; i <= 5; i++) {
+                const act = form.querySelector(`input[name="activity_${i}"]`).value.trim();
+                const score = form.querySelector(`input[name="score_${i}"]:checked`);
+                const card = document.getElementById(`card_psfs_${i}`);
+                if (act && !score) {
+                    if (card) {
+                        card.classList.add('missing-question-card');
+                        if (!card.querySelector('.validation-error-msg')) {
+                            const msg = document.createElement('div');
+                            msg.className = 'validation-error-msg text-xs font-bold text-red-600 mt-3 flex items-center bg-red-100 p-2 rounded';
+                            msg.innerHTML = '<svg class="w-4 h-4 mr-1 text-red-600 inline flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg> Please select an impairment rating for Activity ' + i + '.';
+                            card.appendChild(msg);
+                        }
+                        if (!firstMissing) firstMissing = card;
+                    }
+                }
+            }
+
+            if (firstMissing) {
+                e.preventDefault();
+                e.stopPropagation();
+                firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tampa Scale for Kinesiophobia - Modified for Dizziness (TSK-D) - Zero Out Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .radio-group input[type="radio"] { display: none; }
+        .radio-group label {
+            cursor: pointer; padding: 10px 15px; border: 1px solid #e5e7eb; border-radius: 0.5rem; text-align: center;
+            transition: all 0.2s ease-in-out; background-color: #f9fafb; flex: 1; font-size: 0.875rem; font-weight: 500;
+        }
+        .radio-group input[type="radio"]:checked + label {
+            background-color: #0d9488; color: white; border-color: #0d9488; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);
+        }
+
+        /* Missing Question Red Glowing Haze */
+        .missing-question-card {
+            border: 2px solid #ef4444 !important;
+            background-color: #fff1f2 !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2) !important;
+            animation: pulse-red-glow 2s infinite ease-in-out;
+        }
+        @keyframes pulse-red-glow {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2); }
+            50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.4), 0 8px 30px rgba(239, 68, 68, 0.35); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <div class="max-w-3xl mx-auto p-4 sm:p-6 lg:p-8">
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-6 py-8 text-center">
+                <img src="{{ url_for('static', filename='zero_out_logo.png') }}" alt="Zero Out Method™" class="w-32 mx-auto mb-4 bg-white/10 rounded-lg p-2" onerror="this.style.display='none';">
+                <h1 class="text-3xl font-extrabold text-white mb-2">{{ _("Tampa Scale for Kinesiophobia") }}</h1>
+                <p class="text-teal-100 font-medium">{{ _("Modified for Dizziness (TSK-D)") }}</p>
+            </div>
+
+            <!-- Form Body -->
+            <div class="p-6 sm:p-8">
+                <div class="mb-8 p-4 bg-blue-50 text-blue-800 rounded-lg border border-blue-200">
+                    <p class="font-medium text-sm">{{ _("Please rate the following statements based on your current experience with dizziness and imbalance by selecting the answer that best describes your feelings.") }}</p>
+                </div>
+
+                <form id="tskForm" action="{{ url_for('form_tsk_d') }}" method="POST" class="space-y-8" novalidate>
+                    <input type="hidden" name="client_id" value="{{ client_id }}">
+                    <input type="hidden" name="diagnosis" value="{{ diagnosis }}">
+                    <input type="hidden" name="dob" value="{{ dob }}">
+                    <input type="hidden" name="age" value="{{ age }}">
+                    <input type="hidden" name="gender" value="{{ gender }}">
+                    <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+
+                    {% set questions = [
+                        (1, _("I am afraid that I might injure myself if I exercise.")),
+                        (2, _("If I were to try to overcome it, my dizziness would increase.")),
+                        (3, _("My body is telling me I have something dangerously wrong.")),
+                        (4, _("My dizziness would probably be relieved if I were to exercise.")),
+                        (5, _("People are not taking my medical condition seriously enough.")),
+                        (6, _("My accident has put my body at risk for the rest of my life.")),
+                        (7, _("Dizziness always means I have injured my body.")),
+                        (8, _("Just because something aggravates my dizziness does not mean it is dangerous.")),
+                        (9, _("I am afraid that I might injure myself accidentally.")),
+                        (10, _("Simply being careful that I do not make any unnecessary movements is the safest thing I can do to prevent my dizziness from worsening.")),
+                        (11, _("I would not have this much dizziness if there were not something potentially dangerous going on in my body.")),
+                        (12, _("Although my condition is dizzying, I would be better off if I were physically active.")),
+                        (13, _("Dizziness lets me know when to stop exercising so that I do not injure myself.")),
+                        (14, _("It is really not safe for a person with a condition like mine to be physically active.")),
+                        (15, _("I cannot do all the things normal people do because it is too easy for me to get injured.")),
+                        (16, _("Even though something is causing me a lot of dizziness, I do not think it is actually dangerous.")),
+                        (17, _("No one should have to exercise when he/she is dizzy."))
+                    ] %}
+
+                    {% for num, text in questions %}
+                    <div class="question-card bg-gray-50 p-5 rounded-xl border border-gray-200 shadow-sm transition-all duration-300" id="card_q{{ num }}">
+                        <label class="block text-gray-800 font-bold mb-4">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-teal-100 text-teal-800 text-sm mr-2">{{ num }}</span>
+                            {{ text }}
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2 radio-group">
+                            <div>
+                                <input type="radio" id="q{{ num }}_1" name="q{{ num }}" value="1" required>
+                                <label for="q{{ num }}_1">{{ _("Strongly Disagree") }}</label>
+                            </div>
+                            <div>
+                                <input type="radio" id="q{{ num }}_2" name="q{{ num }}" value="2" required>
+                                <label for="q{{ num }}_2">{{ _("Disagree") }}</label>
+                            </div>
+                            <div>
+                                <input type="radio" id="q{{ num }}_3" name="q{{ num }}" value="3" required>
+                                <label for="q{{ num }}_3">{{ _("Agree") }}</label>
+                            </div>
+                            <div>
+                                <input type="radio" id="q{{ num }}_4" name="q{{ num }}" value="4" required>
+                                <label for="q{{ num }}_4">{{ _("Strongly Agree") }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="mt-8 border-t border-gray-200 pt-8 text-center">
+                        <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 px-12 rounded-full shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 w-full sm:w-auto text-lg">
+                            {{ _("Submit Questionnaire") }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Universal Clinical Question Validator (Smooth Scroll + Red Glowing Haze) -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('tskForm');
+        if (!form) return;
+
+        const radioInputs = form.querySelectorAll('input[type="radio"]');
+        radioInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                const card = this.closest('.question-card');
+                if (card) {
+                    card.classList.remove('missing-question-card');
+                    const err = card.querySelector('.validation-error-msg');
+                    if (err) err.remove();
+                }
+            });
+        });
+
+        form.addEventListener('submit', function(e) {
+            let firstMissing = null;
+            let missingCount = 0;
+
+            for (let i = 1; i <= 17; i++) {
+                const checked = form.querySelector(`input[name="q${i}"]:checked`);
+                const card = document.getElementById(`card_q${i}`);
+                if (!checked) {
+                    missingCount++;
+                    if (card) {
+                        card.classList.add('missing-question-card');
+                        if (!card.querySelector('.validation-error-msg')) {
+                            const msg = document.createElement('div');
+                            msg.className = 'validation-error-msg text-xs font-bold text-red-600 mt-3 flex items-center bg-red-100 p-2 rounded';
+                            msg.innerHTML = '<svg class="w-4 h-4 mr-1 text-red-600 inline flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg> Please select an answer for question ' + i + '.';
+                            card.appendChild(msg);
+                        }
+                        if (!firstMissing) {
+                            firstMissing = card;
+                        }
+                    }
+                }
+            }
+
+            if (firstMissing) {
+                e.preventDefault();
+                e.stopPropagation();
+                firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    });
+    </script>
+</body>
+</html>
+
+</body>
+</html>

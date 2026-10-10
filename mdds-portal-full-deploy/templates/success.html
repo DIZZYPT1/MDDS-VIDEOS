@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intake Complete - The Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" selected>🇺🇸 English</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="pt">🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-slate-100 min-h-screen py-12 px-4 font-sans flex items-center justify-center">
+    <div class="max-w-3xl w-full bg-white p-8 sm:p-12 rounded-3xl shadow-2xl border-t-8 border-teal-600 text-center my-8">
+        
+        <!-- Animated Success Icon -->
+        <div class="w-24 h-24 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner ring-8 ring-teal-50">
+            <svg class="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 mb-3 tracking-tight">Intake Packet Complete!</h1>
+        <p class="text-teal-700 font-bold text-xl mb-8">Good job! All assigned forms and clinical metrics have been securely received.</p>
+        
+        <!-- Clinical Confirmation Notice (Large & High Visibility) -->
+        <div class="bg-teal-50/70 border-2 border-teal-200 rounded-2xl p-7 text-left mb-8 space-y-6 shadow-sm">
+            <div class="flex items-start space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-teal-600 text-white flex items-center justify-center flex-shrink-0 text-xl shadow-md mt-1">
+                    <i class="fas fa-file-shield"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 mb-2">Your information is in your file</h2>
+                    <p class="text-slate-700 text-base leading-relaxed">
+                        Thank you very much for taking the time to complete your digital intake packet. All of your responses, symptom ratings, medical history, and signed agreements have been securely transferred to <strong>Brian Werner, PT, MPT</strong> and our clinical team for comprehensive diagnostic analysis and treatment planning.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-start space-x-4 pt-5 border-t border-teal-200/80">
+                <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center flex-shrink-0 text-xl shadow-md mt-1">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-1">Longitudinal Progress Monitoring</h3>
+                    <p class="text-slate-700 text-sm leading-relaxed">
+                        <strong>Please note:</strong> We will ask you to complete these same questionnaires again in <strong>4 to 6 weeks</strong>. Tracking your symptom scores over time allows us to precisely measure your neurological adaptation, vestibular recalibration, and recovery trajectory.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direct Access to Patient Dashboard & Progress Checklist -->
+        <div class="mb-8 p-4 bg-teal-50 border border-teal-200 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-left">
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-800 block">Patient Portal & Progress Hub</span>
+                <p class="text-xs text-slate-600">Access your live 3D symptom charts, home exercise prescriptions, and questionnaire status.</p>
+            </div>
+            <a href="{{ url_for('client_dashboard', client_id=client_id) }}" class="inline-flex items-center justify-center bg-teal-600 hover:bg-teal-500 text-white font-black py-3 px-6 rounded-xl shadow-md transition transform hover:scale-105 text-sm whitespace-nowrap">
+                <i class="fas fa-chart-pie mr-2"></i> Open Patient Dashboard &rarr;
+            </a>
+        </div>
+        <div class="bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-2xl p-7 sm:p-8 text-left mb-8 shadow-xl border border-slate-800">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center text-lg">
+                        <i class="far fa-calendar-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Next Step: Schedule Your Consultation</h3>
+                        <p class="text-xs text-slate-400">Direct booking with Brian Werner, PT, MPT</p>
+                    </div>
+                </div>
+                <span class="text-[11px] uppercase font-bold tracking-wider px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">Live Calendly</span>
+            </div>
+
+            <p class="text-sm text-slate-300 mb-6 leading-relaxed">
+                Please select the appointment type that corresponds to your care plan:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <a href="https://calendly.com/werner-institute/new-consultation" target="_blank" rel="noopener noreferrer" 
+                   class="flex items-center justify-center bg-teal-600 hover:bg-teal-500 text-white font-black py-4 px-5 rounded-xl shadow-lg hover:shadow-teal-500/20 transition transform hover:-translate-y-0.5 text-base text-center">
+                    <i class="far fa-calendar-alt mr-2.5 text-lg"></i> Initial Evaluation
+                </a>
+                <a href="https://calendly.com/werner-institute/60min" target="_blank" rel="noopener noreferrer" 
+                   class="flex items-center justify-center bg-sky-600 hover:bg-sky-500 text-white font-black py-4 px-5 rounded-xl shadow-lg hover:shadow-sky-500/20 transition transform hover:-translate-y-0.5 text-base text-center">
+                    <i class="fas fa-calendar-check mr-2.5 text-lg"></i> Weekly Consult
+                </a>
+            </div>
+        </div>
+
+        <!-- Substack Publications & Knowledge Vault -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-6 text-left mb-8 shadow-sm">
+            <div class="flex items-center space-x-3 mb-3 border-b border-amber-200 pb-3">
+                <div class="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center text-base shadow">
+                    <i class="fas fa-book-open-reader"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-amber-950">Substack Publications & Research Library</h4>
+                    <p class="text-xs text-amber-800">Stay informed with clinical dispatches, recovery guides, and vestibular neuroscience.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <a href="https://dizzypt.substack.com/" target="_blank" rel="noopener noreferrer" 
+                   class="flex items-center justify-between p-4 bg-white hover:bg-amber-50 rounded-xl border border-amber-200 text-amber-950 transition group shadow-sm hover:border-amber-400">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-0.5">Patient Edition</div>
+                        <div class="font-bold text-sm text-slate-900 group-hover:text-teal-700 transition">The Dizzy PT Newsletter</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Patient guides & recovery strategies</div>
+                    </div>
+                    <i class="fas fa-arrow-up-right-from-square text-amber-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+                </a>
+
+                <a href="https://brianwerner.substack.com/" target="_blank" rel="noopener noreferrer" 
+                   class="flex items-center justify-between p-4 bg-white hover:bg-amber-50 rounded-xl border border-amber-200 text-amber-950 transition group shadow-sm hover:border-amber-400">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-0.5">Clinical & Research Edition</div>
+                        <div class="font-bold text-sm text-slate-900 group-hover:text-teal-700 transition">Brian Werner on Substack</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Neuro-otology & clinical insights</div>
+                    </div>
+                    <i class="fas fa-arrow-up-right-from-square text-teal-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Patient Portal Access, About Institute & Q&A Library -->
+        <div class="pt-6 border-t border-slate-200 space-y-4">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="/client/dashboard" 
+                   class="inline-flex items-center justify-center bg-teal-800 hover:bg-teal-900 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition text-base w-full sm:w-auto">
+                    <i class="fas fa-folder-open mr-2 text-teal-300"></i> Open My Patient File & Records Vault
+                </a>
+                <a href="/about" 
+                   class="inline-flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-5 rounded-xl shadow transition text-sm w-full sm:w-auto">
+                    <i class="fas fa-user-doctor mr-2 text-teal-400"></i> About Brian Werner, PT, MPT
+                </a>
+                <a href="/faq" 
+                   class="inline-flex items-center justify-center bg-white border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-bold py-3 px-5 rounded-xl shadow-sm hover:bg-slate-50 transition text-sm w-full sm:w-auto">
+                    <i class="fas fa-circle-question mr-2 text-teal-600"></i> Q&A Help Library
+                </a>
+            </div>
+            <p class="text-xs text-slate-400">
+                Your email is your username and your Date of Birth is your secure PIN. You can return to your portal at any time to review your clinical timeline.
+            </p>
+        </div>
+    </div>
+
+    <!-- Persistent Brand Watermark -->
+    <div class="fixed bottom-6 right-6 opacity-10 pointer-events-none" style="position: fixed; z-index: 0;">
+        <img src="/static/zero_out_logo.png" alt="Zero Øut Method™ Watermark" class="w-48 h-auto mix-blend-multiply">
+    </div>
+</body>
+</html>

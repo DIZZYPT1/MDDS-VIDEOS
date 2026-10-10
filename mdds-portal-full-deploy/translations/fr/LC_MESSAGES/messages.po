@@ -1,0 +1,485 @@
+# French translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-07-31 12:53-0400\n"
+"PO-Revision-Date: 2026-07-05 11:55-0400\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: fr <LL@li.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: templates/abc_scale.html:96 templates/dhi.html:43 templates/intake.html:44
+#: templates/mdds_severity.html:99 templates/npq.html:49
+#: templates/phq_gad.html:50 templates/psfs.html:50 templates/severity.html:50
+#: templates/vaai9.html:49 templates/vvas.html:40
+msgid "Client Code:"
+msgstr "Code Client:"
+
+#: templates/abc_scale.html:97 templates/dhi.html:44 templates/intake.html:45
+#: templates/mdds_severity.html:100 templates/npq.html:50
+#: templates/phq_gad.html:51 templates/psfs.html:51 templates/severity.html:51
+#: templates/vaai9.html:50 templates/vvas.html:41
+msgid "Condition / Focus:"
+msgstr ""
+
+#: templates/abc_scale.html:113 templates/dhi.html:60 templates/intake.html:56
+#: templates/mdds_severity.html:111 templates/npq.html:65
+#: templates/phq_gad.html:62 templates/psfs.html:67 templates/severity.html:84
+#: templates/vaai9.html:66 templates/vvas.html:57
+msgid "Client Information"
+msgstr "Informations sur le Client"
+
+#: templates/abc_scale.html:116 templates/client_login.html:57
+#: templates/dhi.html:63 templates/intake.html:59
+#: templates/mdds_severity.html:114 templates/npq.html:68
+#: templates/phq_gad.html:65 templates/psfs.html:70 templates/severity.html:87
+#: templates/vaai9.html:69 templates/vvas.html:60
+msgid "Date of Birth"
+msgstr "Date de Naissance"
+
+#: templates/abc_scale.html:120 templates/dhi.html:67 templates/index.html:103
+#: templates/intake.html:63 templates/mdds_severity.html:118
+#: templates/npq.html:72 templates/phq_gad.html:69 templates/psfs.html:74
+#: templates/sensory_strategy.html:61 templates/severity.html:91
+#: templates/vaai9.html:73 templates/vvas.html:64
+msgid "Age"
+msgstr "Âge"
+
+#: templates/abc_scale.html:124 templates/dhi.html:71 templates/index.html:105
+#: templates/intake.html:67 templates/mdds_severity.html:122
+#: templates/npq.html:76 templates/phq_gad.html:73 templates/psfs.html:78
+#: templates/severity.html:95 templates/vaai9.html:77 templates/vvas.html:68
+msgid "Gender"
+msgstr "Genre"
+
+#: templates/abc_scale.html:126 templates/dhi.html:73 templates/intake.html:69
+#: templates/intake.html:81 templates/intake.html:91
+#: templates/mdds_severity.html:124 templates/npq.html:78
+#: templates/phq_gad.html:75 templates/psfs.html:80
+#: templates/sensory_strategy.html:41 templates/severity.html:73
+#: templates/severity.html:97 templates/vaai9.html:79 templates/vvas.html:70
+msgid "Select..."
+msgstr "Sélectionner..."
+
+#: templates/abc_scale.html:127 templates/dhi.html:74 templates/intake.html:70
+#: templates/mdds_severity.html:125 templates/npq.html:79
+#: templates/phq_gad.html:76 templates/psfs.html:81 templates/severity.html:98
+#: templates/vaai9.html:80 templates/vvas.html:71
+msgid "Male"
+msgstr "Homme"
+
+#: templates/abc_scale.html:128 templates/dhi.html:75 templates/intake.html:71
+#: templates/mdds_severity.html:126 templates/npq.html:80
+#: templates/phq_gad.html:77 templates/psfs.html:82 templates/severity.html:99
+#: templates/vaai9.html:81 templates/vvas.html:72
+msgid "Female"
+msgstr "Femme"
+
+#: templates/abc_scale.html:129 templates/dhi.html:76 templates/intake.html:72
+#: templates/intake.html:85 templates/mdds_severity.html:127
+#: templates/npq.html:81 templates/phq_gad.html:78 templates/psfs.html:83
+#: templates/sensory_strategy.html:48 templates/severity.html:100
+#: templates/vaai9.html:82 templates/vvas.html:73
+msgid "Other"
+msgstr "Autre"
+
+#: templates/abc_scale.html:193 templates/dhi.html:147
+#: templates/intake.html:208 templates/mdds_severity.html:311
+#: templates/npq.html:134 templates/phq_gad.html:168 templates/psfs.html:126
+#: templates/severity.html:155 templates/vaai9.html:132
+#: templates/vvas.html:126
+msgid "Next Questionnaire"
+msgstr "Questionnaire Suivant"
+
+#: templates/abc_scale.html:193 templates/dhi.html:147
+#: templates/mdds_severity.html:311 templates/npq.html:134
+#: templates/phq_gad.html:168 templates/psfs.html:126
+#: templates/severity.html:155 templates/tsk_d.html:92
+#: templates/vaai9.html:132 templates/vvas.html:126
+msgid "Submit Questionnaire"
+msgstr "Soumettre le Questionnaire"
+
+#: templates/assign.html:25 templates/index.html:29
+msgid "Zero Øut Method™ Portal"
+msgstr "Portail Zero Øut Method™"
+
+#: templates/assign.html:33 templates/index.html:54
+msgid "Assign Questionnaires"
+msgstr "Attribuer des Questionnaires"
+
+#: templates/client_login.html:6
+msgid "Client Secure Login | Zero Øut Method™"
+msgstr ""
+
+#: templates/client_login.html:33
+#, fuzzy
+msgid "Client Portal"
+msgstr "Informations sur le Client"
+
+#: templates/client_login.html:34
+msgid "Secure access to your clinical results."
+msgstr ""
+
+#: templates/client_login.html:45
+#, fuzzy
+msgid "Client ID"
+msgstr "Code Client:"
+
+#: templates/client_login.html:65
+msgid "Used as your secure PIN."
+msgstr ""
+
+#: templates/client_login.html:70
+msgid "Secure Login"
+msgstr ""
+
+#: templates/index.html:33
+msgid "Provider Dashboard"
+msgstr "Tableau de Bord du Fournisseur"
+
+#: templates/index.html:36
+msgid "Logout"
+msgstr ""
+
+#: templates/index.html:51
+msgid "Client Management"
+msgstr "Gestion des Clients"
+
+#: templates/index.html:53
+msgid ""
+"Select forms to assign and generate a secure, sequentially routed link for "
+"your client."
+msgstr ""
+"Sélectionnez des formulaires à assigner et générez un lien sécurisé pour "
+"votre client."
+
+#: templates/index.html:64
+msgid "Provider Assessments"
+msgstr "Évaluations du Fournisseur"
+
+#: templates/index.html:66
+msgid ""
+"Complete clinical evaluations and checklists for your clients during or "
+"after visits."
+msgstr "Effectuez des évaluations cliniques pour vos clients."
+
+#: templates/index.html:67
+msgid "Sensory Strategy Checklist"
+msgstr "Liste de Stratégies Sensorielles"
+
+#: templates/index.html:74
+msgid "Recent Submissions"
+msgstr "Soumissions Récentes"
+
+#: templates/index.html:75
+msgid "Latest form submissions securely saved to your OneDrive database."
+msgstr "Dernières soumissions enregistrées en toute sécurité dans OneDrive."
+
+#: templates/index.html:81
+msgid "Connect to OneDrive"
+msgstr ""
+
+#: templates/index.html:86
+msgid "Export Data"
+msgstr ""
+
+#: templates/index.html:91
+msgid "View All"
+msgstr "Voir Tout"
+
+#: templates/success.html:27
+msgid "Your forms have been securely submitted to your provider."
+msgstr ""
+
+#: templates/success.html:31
+msgid "Next Step: Schedule Your Consultation"
+msgstr ""
+
+#: templates/success.html:32
+msgid ""
+"Now that your intake is complete, please schedule your initial evaluation."
+msgstr ""
+
+#: templates/success.html:34
+msgid "Schedule Initial Evaluation"
+msgstr ""
+
+#: templates/success.html:40
+msgid "View My Results Dashboard"
+msgstr ""
+
+#: templates/success.html:42
+msgid "You will need your Client ID and Date of Birth to log in."
+msgstr ""
+
+#: templates/tsk_d.html:25
+msgid "Tampa Scale for Kinesiophobia"
+msgstr "Échelle de Kinésiophobie de Tampa"
+
+#: templates/tsk_d.html:26
+msgid "Modified for Dizziness (TSK-D)"
+msgstr "Modifiée pour les Vertiges (TSK-D)"
+
+#: templates/tsk_d.html:32
+msgid ""
+"Please rate the following statements based on your current experience with "
+"dizziness and imbalance by selecting the answer that best describes your "
+"feelings."
+msgstr ""
+"Veuillez évaluer les affirmations suivantes en fonction de votre expérience "
+"actuelle avec les vertiges et le déséquilibre en sélectionnant la réponse "
+"qui décrit le mieux vos sentiments."
+
+#: templates/tsk_d.html:44
+msgid "I am afraid that I might injure myself if I exercise."
+msgstr "J'ai peur de me blesser si je fais de l'exercice."
+
+#: templates/tsk_d.html:45
+msgid "If I were to try to overcome it, my dizziness would increase."
+msgstr "Si j'essayais de le surmonter, mes vertiges augmenteraient."
+
+#: templates/tsk_d.html:46
+msgid "My body is telling me I have something dangerously wrong."
+msgstr "Mon corps me dit que j'ai quelque chose de dangereusement faux."
+
+#: templates/tsk_d.html:47
+msgid "My dizziness would probably be relieved if I were to exercise."
+msgstr ""
+"Mes vertiges seraient probablement soulagés si je faisais de l'exercice."
+
+#: templates/tsk_d.html:48
+msgid "People are not taking my medical condition seriously enough."
+msgstr "Les gens ne prennent pas ma condition médicale assez au sérieux."
+
+#: templates/tsk_d.html:49
+msgid "My accident has put my body at risk for the rest of my life."
+msgstr "Mon accident a mis mon corps en danger pour le reste de ma vie."
+
+#: templates/tsk_d.html:50
+msgid "Dizziness always means I have injured my body."
+msgstr "Les vertiges signifient toujours que j'ai blessé mon corps."
+
+#: templates/tsk_d.html:51
+msgid ""
+"Just because something aggravates my dizziness does not mean it is "
+"dangerous."
+msgstr ""
+"Ce n'est pas parce que quelque chose aggrave mes vertiges que c'est "
+"dangereux."
+
+#: templates/tsk_d.html:52
+msgid "I am afraid that I might injure myself accidentally."
+msgstr "J'ai peur de me blesser accidentellement."
+
+#: templates/tsk_d.html:53
+msgid ""
+"Simply being careful that I do not make any unnecessary movements is the "
+"safest thing I can do to prevent my dizziness from worsening."
+msgstr ""
+"Faire simplement attention à ne faire aucun mouvement inutile est la chose "
+"la plus sûre que je puisse faire pour empêcher mes vertiges de s'aggraver."
+
+#: templates/tsk_d.html:54
+msgid ""
+"I would not have this much dizziness if there were not something potentially"
+" dangerous going on in my body."
+msgstr ""
+"Je n'aurais pas autant de vertiges s'il n'y avait pas quelque chose de "
+"potentiellement dangereux qui se passait dans mon corps."
+
+#: templates/tsk_d.html:55
+msgid ""
+"Although my condition is dizzying, I would be better off if I were "
+"physically active."
+msgstr ""
+"Bien que ma condition donne des vertiges, je serais mieux si j'étais "
+"physiquement actif."
+
+#: templates/tsk_d.html:56
+msgid ""
+"Dizziness lets me know when to stop exercising so that I do not injure "
+"myself."
+msgstr ""
+"Les vertiges me font savoir quand arrêter de faire de l'exercice afin de ne "
+"pas me blesser."
+
+#: templates/tsk_d.html:57
+msgid ""
+"It is really not safe for a person with a condition like mine to be "
+"physically active."
+msgstr ""
+"Il n'est vraiment pas sûr pour une personne atteinte d'une maladie comme la "
+"mienne d'être physiquement active."
+
+#: templates/tsk_d.html:58
+msgid ""
+"I cannot do all the things normal people do because it is too easy for me to"
+" get injured."
+msgstr ""
+"Je ne peux pas faire toutes les choses que les gens normaux font parce qu'il"
+" m'est trop facile de me blesser."
+
+#: templates/tsk_d.html:59
+msgid ""
+"Even though something is causing me a lot of dizziness, I do not think it is"
+" actually dangerous."
+msgstr ""
+"Même si quelque chose me cause beaucoup de vertiges, je ne pense pas que ce "
+"soit réellement dangereux."
+
+#: templates/tsk_d.html:60
+msgid "No one should have to exercise when he/she is dizzy."
+msgstr ""
+"Personne ne devrait avoir à faire de l'exercice lorsqu'il/elle est "
+"étourdi(e)."
+
+#: templates/tsk_d.html:72
+msgid "Strongly Disagree"
+msgstr "Fortement en Désaccord"
+
+#: templates/tsk_d.html:76
+msgid "Disagree"
+msgstr "Pas d'accord"
+
+#: templates/tsk_d.html:80
+#, fuzzy
+msgid "Agree"
+msgstr "D'accord"
+
+#: templates/tsk_d.html:84
+msgid "Strongly Agree"
+msgstr "Tout à fait d'accord"
+
+#~ msgid "Diagnosis Code:"
+#~ msgstr "Code de Diagnostic:"
+
+#~ msgid "Patient Results Dashboard | Zero Øut Method™"
+#~ msgstr ""
+
+#~ msgid "Client Results Dashboard"
+#~ msgstr ""
+
+#~ msgid "Zero Øut Method™"
+#~ msgstr "Portail Zero Øut Method™"
+
+#~ msgid "Export Official Report"
+#~ msgstr ""
+
+#~ msgid "Verified Client ID"
+#~ msgstr ""
+
+#~ msgid "Last Assessment Date"
+#~ msgstr ""
+
+#~ msgid "Clinical Multi-Dimensional Mapping"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "A 3D representation of your neuro-vestibular and psychological scores over "
+#~ "time. The Z-axis represents clinical severity."
+#~ msgstr ""
+
+#~ msgid "Assessment Breakdown"
+#~ msgstr ""
+
+#~ msgid "Clinical Context & MCID"
+#~ msgstr ""
+
+#~ msgid "Understanding Your Results"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "These metrics compare your scores against standardized medical databases of "
+#~ "healthy individuals and specific patient populations. The goal of the Zero "
+#~ "Øut Method™ is to drive your metrics systematically back toward the healthy "
+#~ "normative baseline."
+#~ msgstr ""
+
+#~ msgid "MdDS Daily Check-in"
+#~ msgstr "Check-in Quotidien MdDS"
+
+#~ msgid "Track your symptoms and triggers"
+#~ msgstr "Suivez vos symptômes et déclencheurs"
+
+#~ msgid "A Gentle Reminder:"
+#~ msgstr "Un Petit Rappel :"
+
+#~ msgid ""
+#~ "Healing is a journey. It is important to log your symptoms, but it is "
+#~ "equally important to have downtime. Try not to become hypervigilant. Fill "
+#~ "this out, take a deep breath, and let it go."
+#~ msgstr ""
+#~ "La guérison est un voyage. Il est important de noter vos symptômes, mais il "
+#~ "est tout aussi important de se détendre. Essayez de ne pas devenir "
+#~ "hypervigilant. Remplissez ceci, respirez profondément et laissez aller."
+
+#~ msgid "Date of Log"
+#~ msgstr "Date du Journal"
+
+#~ msgid "Overall Symptom Severity"
+#~ msgstr "Gravité Globale des Symptômes"
+
+#~ msgid "0 = No symptoms, 10 = Worst possible symptoms"
+#~ msgstr "0 = Aucun symptôme, 10 = Pires symptômes possibles"
+
+#~ msgid "Which symptoms did you experience today?"
+#~ msgstr "Quels symptômes avez-vous ressentis aujourd'hui ?"
+
+#~ msgid "Select all that apply."
+#~ msgstr "Sélectionnez tout ce qui s'applique."
+
+#~ msgid "Rocking (Forward & Backward)"
+#~ msgstr "Balancement (Avant et Arrière)"
+
+#~ msgid "Swaying (Side to Side)"
+#~ msgstr "Oscillation (D'un côté à l'autre)"
+
+#~ msgid "Bobbing (Up & Down)"
+#~ msgstr "Sautillement (Haut et Bas)"
+
+#~ msgid "Gravitational Pull / Sinking"
+#~ msgstr "Attraction Gravitationnelle / Sensation de Naufrage"
+
+#~ msgid "Imbalance / Unsteadiness"
+#~ msgstr "Déséquilibre / Instabilité"
+
+#~ msgid "Brain Fog / Cognitive Issues"
+#~ msgstr "Brouillard Cérébral / Problèmes Cognitifs"
+
+#~ msgid "Extreme Fatigue"
+#~ msgstr "Fatigue Extrême"
+
+#~ msgid "Visual-Motion Sensitivity"
+#~ msgstr "Sensibilité Visio-Motrice"
+
+#~ msgid "Ear Fullness / Tinnitus"
+#~ msgstr "Sensation d'Oreille Bouchée / Acouphènes"
+
+#~ msgid "Increased Anxiety / Stress"
+#~ msgstr "Anxiété / Stress Accrus"
+
+#~ msgid "Activities, Timings, & Triggers"
+#~ msgstr "Activités, Horaires et Déclencheurs"
+
+#~ msgid ""
+#~ "Detail what you did, at what time, and what triggers happened (e.g., "
+#~ "\"Walking fast at 2 PM flared symptoms to a 7\")."
+#~ msgstr ""
+#~ "Détaillez ce que vous avez fait, à quelle heure et quels déclencheurs se "
+#~ "sont produits (ex. \"Marcher vite à 14h a déclenché des symptômes à 7\")."
+
+#~ msgid "Type your detailed log here..."
+#~ msgstr "Tapez votre journal détaillé ici..."
+
+#~ msgid "Securely Submit Daily Log"
+#~ msgstr "Soumettre en Toute Sécurité le Journal Quotidien"

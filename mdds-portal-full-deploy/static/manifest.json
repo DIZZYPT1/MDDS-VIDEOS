@@ -1,0 +1,19 @@
+﻿{
+  "name": "The Zero Øut Method™ - Check-In",
+  "short_name": "Zero Øut",
+  "description": "Frictionless Post-OPK & Daily Check-In for Vestibular Rehabilitation",
+  "start_url": "/log",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0f18",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/static/zero_out_logo.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

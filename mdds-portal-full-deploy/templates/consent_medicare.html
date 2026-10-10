@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Wellness Agreement - The Werner Institute</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-gray-100 min-h-screen py-10 px-4 font-sans text-gray-800">
+    <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-lg border-t-4 border-teal-500">
+        <div class="text-center mb-8 border-b pb-6">
+            <h1 class="text-2xl font-bold text-gray-900">The Werner Institute</h1>
+            <h2 class="text-xl font-semibold text-gray-700 mt-2">MEDICARE BENEFICIARY PRIVATE WELLNESS AGREEMENT AND PAYMENT DISCLOSURE</h2>
+        </div>
+
+        <form action="{{ url_for('form_consent_medicare') }}" method="POST" class="space-y-8">
+            <!-- Hidden Fields for Tracking -->
+            <input type="hidden" name="client_id" value="{{ client_id }}">
+            <input type="hidden" name="diagnosis" value="{{ diagnosis }}">
+            <input type="hidden" name="dob" value="{{ dob }}">
+            <input type="hidden" name="age" value="{{ age }}">
+            <input type="hidden" name="gender" value="{{ gender }}">
+            <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+
+            <!-- Content Body -->
+            <div class="prose max-w-none text-sm md:text-base space-y-6">
+                <section>
+                    <h3 class="text-lg font-bold text-gray-900 uppercase">Service Definition and Scope of Care</h3>
+                    <p>This program provides an online Wellness and Sensory Integration Consultation. These services are strictly <strong>non-clinical, non-rehabilitative, and purely educational.</strong> Because these sessions occur without a medical doctor’s prescription or a certified Plan of Care, they do not meet the Medicare regulatory definition of "medically necessary" physical therapy. This program focuses solely on wellness, fall prevention, and performance optimization. It does not involve clinical diagnosis, medical evaluation, or treatment of a medical condition or physical infirmity.</p>
+                    <ul class="list-disc pl-5 mt-2 space-y-2">
+                        <li><strong>Non-Covered Service:</strong> This is a statutorily non-covered wellness service and is not eligible for Medicare reimbursement.</li>
+                        <li><strong>No Claim Submission:</strong> The provider will not submit any claims to Medicare on your behalf.</li>
+                        <li><strong>No Client Submission:</strong> You may not submit receipts from these sessions to Medicare or any supplemental insurance provider for reimbursement.</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h3 class="text-lg font-bold text-gray-900 uppercase">Physician Consultation Disclaimer</h3>
+                    <p>The client holds sole responsibility for consulting with their primary care physician or specialist regarding their physical ability to participate in a wellness and sensory integration program. By signing this agreement, the client acknowledges they are medically stable and are seeking these services for personal optimization rather than medical rehabilitation. The client assumes all risks associated with participation in this wellness program.</p>
+                </section>
+
+                <section>
+                    <h3 class="text-lg font-bold text-gray-900 uppercase">Session Fee</h3>
+                    <ul class="list-disc pl-5 mt-2">
+                        <li>Initial Consultation: $150.00</li>
+                        <li>Follow-up Wellness Sessions: $80.00</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h3 class="text-lg font-bold text-gray-900 uppercase">Payment Policy</h3>
+                    <p>Payment is due immediately at the conclusion of each session. The provider does not offer billing, insurance coding, or "pay later" options for this wellness program.</p>
+                    <p class="mt-2 font-semibold">Accepted Payment Methods (Please have one ready at the conclusion of the session):</p>
+                    <ul class="list-disc pl-5 mt-1 space-y-1">
+                        <li>Zelle: 239-603-9806</li>
+                        <li>Paypal: bwerner27811@gmail.com</li>
+                        <li>Venmo: @BWERNER1022</li>
+                        <li>Crypto/Assets: Bitcoin, Physical Silver & Gold</li>
+                        <li>Check: Payable to: Brian K. Werner, 800 N. Tamiami Trail, #1405, Sarasota, FL 34236</li>
+                        <li>Cash: (Only available for local, in-person residents)</li>
+                    </ul>
+                </section>
+
+                <section class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <h3 class="text-lg font-bold text-gray-900 uppercase mb-2">Acknowledgment of Terms</h3>
+                    <p>By proceeding with this session, you acknowledge that you are a Medicare beneficiary choosing to pay out-of-pocket for a non-covered wellness service. You agree to the immediate payment terms and liability limitations defined above. You acknowledge that this consultation does not constitute a provider-patient relationship and is for educational purposes to support your balance and sensory coordination.</p>
+                </section>
+            </div>
+
+            <!-- Signature Section -->
+            <div class="mt-10 pt-6 border-t border-gray-300">
+                <h3 class="text-xl font-bold text-gray-900 mb-6">Client Acknowledgment and Signature</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Client Name (Printed)</label>
+                        <input type="text" class="w-full border-gray-300 border rounded-md shadow-sm p-2 bg-gray-100" value="{{ client_id }} (Pulled from Portal)" disabled>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Date Signed</label>
+                        <input type="date" name="date_signed" required class="w-full border-gray-300 border rounded-md shadow-sm p-2 focus:ring-teal-500 focus:border-teal-500">
+                    </div>
+                    <div class="md:col-span-2 bg-blue-50 p-6 border border-teal-200 rounded-lg shadow-sm">
+                        
+                        <div class="flex justify-between items-center mb-6 border-b border-teal-200 pb-4">
+                            <h4 class="font-bold text-lg text-teal-900">Required Consents</h4>
+                            <button type="button" onclick="document.querySelectorAll('.consent-check').forEach(cb => cb.checked = true)" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold py-2 px-4 rounded transition">
+                                Check All
+                            </button>
+                        </div>
+
+                        <div class="space-y-4 mb-6">
+                            <!-- ESIGN Checkbox -->
+                            <label class="flex items-start space-x-3 cursor-pointer">
+                                <input type="checkbox" required class="consent-check mt-1 h-5 w-5 text-teal-600 border-gray-300 rounded focus:ring-teal-500">
+                                <span class="text-sm font-medium text-gray-800">
+                                    <strong>Electronic Signature Agreement.</strong> I agree that my electronic signature is the legal equivalent of my manual signature on this agreement under the US Electronic Signatures in Global and National Commerce (ESIGN) Act.
+                                </span>
+                            </label>
+
+                            <!-- Hold Harmless Checkbox -->
+                            <label class="flex items-start space-x-3 cursor-pointer">
+                                <input type="checkbox" required class="consent-check mt-1 h-5 w-5 text-teal-600 border-gray-300 rounded focus:ring-teal-500">
+                                <span class="text-sm font-medium text-gray-800">
+                                    <strong>Hold Harmless & Liability Release.</strong> I have read and agree to the comprehensive release and hold harmless terms, assuming all risks associated with participation in this online wellness program.
+                                </span>
+                            </label>
+
+                            <!-- Research Checkbox -->
+                            <label class="flex items-start space-x-3 cursor-pointer">
+                                <input type="checkbox" required class="consent-check mt-1 h-5 w-5 text-teal-600 border-gray-300 rounded focus:ring-teal-500">
+                                <span class="text-sm font-medium text-gray-800">
+                                    <strong>Data Usage for Educational & Research Purposes.</strong> I grant permission for my de-identified data to be used for educational and research purposes solely to help identify treatments or cures for vestibular and neuro-sensory conditions, including but not limited to MdDS, PPPD, Vestibular Migraine, Post-Concussion Dizziness, BPPV, Vestibular Omission, and Fall Risk.
+                                </span>
+                            </label>
+
+                            <!-- Email Receipt Consent Checkbox -->
+                            <label class="flex items-start space-x-3 cursor-pointer">
+                                <input type="checkbox" required class="consent-check mt-1 h-5 w-5 text-teal-600 border-gray-300 rounded focus:ring-teal-500">
+                                <span class="text-sm font-medium text-gray-800">
+                                    <strong>Email Receipt Consent.</strong> I consent to receiving an unencrypted PDF copy of this signed agreement sent to my personal email address.
+                                </span>
+                            </label>
+                        </div>
+
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Type your full legal name to sign:</label>
+                        <input type="text" name="signature" required placeholder="e.g. John Doe" class="w-full border-gray-300 border rounded-md shadow-sm p-3 focus:ring-teal-500 focus:border-teal-500 text-lg font-serif italic bg-white mb-4">
+                        
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Legal Guardian Signature (Optional - Leave blank if signing for yourself):</label>
+                        <input type="text" name="guardian_signature" placeholder="Legal Guardian Name" class="w-full border-gray-300 border rounded-md shadow-sm p-3 focus:ring-teal-500 focus:border-teal-500 text-lg font-serif italic bg-gray-50">
+                    </div>
+
+                    <!-- Email Receipts + Emergency Contact Section -->
+                    <div class="md:col-span-2 mt-4 pt-4 border-t border-gray-200 space-y-6">
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Your Email Address (For Receipts)</label>
+                            <input type="email" name="email_receipts" required placeholder="Your Email Address" class="w-full max-w-md border-gray-300 border rounded-md shadow-sm p-2 focus:ring-teal-500 focus:border-teal-500">
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-red-600 mb-4">(REQUIRED) Emergency Contact Information</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">First Name</label>
+                                <input type="text" name="ec_first" required placeholder="First Name" class="w-full border-gray-300 border rounded-md shadow-sm p-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Last Name</label>
+                                <input type="text" name="ec_last" required placeholder="Last Name" class="w-full border-gray-300 border rounded-md shadow-sm p-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Phone Number</label>
+                                <input type="tel" name="ec_phone" required placeholder="(555) 555-5555" class="w-full border-gray-300 border rounded-md shadow-sm p-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Email Address</label>
+                                <input type="email" name="ec_email" required placeholder="email@example.com" class="w-full border-gray-300 border rounded-md shadow-sm p-2 focus:ring-teal-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end" data-html2canvas-ignore="true">
+                    <button type="submit" class="bg-gray-900 hover:bg-black text-white font-bold py-3 px-8 rounded-lg shadow-md transition transform hover:-translate-y-0.5 text-lg">
+                        Agree & Submit
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    
+    
+        <script>
+        // Auto-fill date
+        const dateInput = document.querySelector('input[name="date_signed"]');
+        if (dateInput && !dateInput.value) {
+            dateInput.value = new Date().toISOString().split('T')[0];
+        }
+        
+        // Highlight invalid fields in red
+        document.querySelectorAll('input[required]').forEach(input => {
+            input.addEventListener('invalid', function() {
+                this.classList.add('border-red-500', 'ring-red-500', 'bg-red-50');
+                this.classList.remove('border-gray-300', 'border-gray-400');
+            });
+            input.addEventListener('input', function() {
+                this.classList.remove('border-red-500', 'ring-red-500', 'bg-red-50');
+                if (this.type === 'checkbox') {
+                    this.classList.add('border-gray-400');
+                } else {
+                    this.classList.add('border-gray-300');
+                }
+            });
+        });
+
+        // Instant form submission with no PDF overhead
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const btn = this.querySelector('button[type="submit"]');
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+                btn.innerText = "Submitting Agreement...";
+            }
+        });
+    </script>
+
+    <footer class="mt-12 py-6 bg-gray-900 text-gray-400 text-xs text-center border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-gray-300 mb-1">© 2026 Werner Institute. All rights reserved.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+            <p>Any unauthorized reproduction, copying, redistribution, or derivative use of this digital content is strictly prohibited and constitutes a direct violation of federal and international copyright law.</p>
+        </div>
+    </footer>
+
+
+    <!-- Persistent Brand Watermark -->
+    <div class="fixed bottom-6 right-6 opacity-10 pointer-events-none" style="position: fixed; z-index: 0;">
+        <img src="/static/zero_out_logo.png" alt="Zero Øut Method™ Watermark" class="w-48 h-auto mix-blend-multiply">
+    </div>
+
+</body>
+</html>

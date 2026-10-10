@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Stimulus Log - The Werner Institute</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+    <style>
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-[#0a0f18] min-h-screen font-sans text-gray-200">
+    <div class="max-w-6xl mx-auto p-4 md:p-8">
+        
+        <header class="mb-8 text-center md:text-left flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-white">Universal Stimulus Log</h1>
+                <p class="text-gray-400 mt-1">Client ID: {{ client_id }}</p>
+            </div>
+            <div class="mt-4 md:mt-0 text-sm text-gray-400">
+                Tracking progression for vestibular and sensory integration
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Log Input Panel -->
+            <div class="glass-panel p-6 rounded-2xl shadow-2xl h-fit">
+                <h2 class="text-xl font-bold text-white mb-6">Log New Entry</h2>
+                
+                <form action="{{ url_for('form_stimulus_log') }}" method="POST" class="space-y-6">
+                    <input type="hidden" name="client_id" value="{{ client_id }}">
+                    <input type="hidden" name="diagnosis" value="{{ diagnosis }}">
+                    <input type="hidden" name="dob" value="{{ dob }}">
+                    <input type="hidden" name="age" value="{{ age }}">
+                    <input type="hidden" name="gender" value="{{ gender }}">
+                    <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+                    
+                    <!-- Time of Day -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-400 mb-2">Time of Day</label>
+                        <div class="flex gap-4">
+                            <label class="flex-1">
+                                <input type="radio" name="time_of_day" value="morning" class="peer hidden" checked>
+                                <div class="cursor-pointer text-center py-2 border border-gray-600 rounded-lg peer-checked:bg-teal-600 peer-checked:border-teal-500 hover:bg-gray-800 transition">Morning</div>
+                            </label>
+                            <label class="flex-1">
+                                <input type="radio" name="time_of_day" value="evening" class="peer hidden">
+                                <div class="cursor-pointer text-center py-2 border border-gray-600 rounded-lg peer-checked:bg-teal-600 peer-checked:border-teal-500 hover:bg-gray-800 transition">Evening</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Stoplights -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-400 mb-2">Symptom Severity</label>
+                        <div class="space-y-3">
+                            <!-- Green -->
+                            <label class="block cursor-pointer">
+                                <input type="radio" name="score" value="2" class="peer hidden" onclick="document.getElementById('color_input').value='green'" required>
+                                <div class="flex items-center p-3 border border-gray-700 rounded-xl peer-checked:border-emerald-500 peer-checked:bg-gray-800 hover:bg-gray-800 transition">
+                                    <div class="w-6 h-6 rounded-full bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)] mr-4"></div>
+                                    <div>
+                                        <div class="font-bold text-white">Green Light</div>
+                                        <div class="text-xs text-gray-400">Mild to No Symptoms (0-3)</div>
+                                    </div>
+                                </div>
+                            </label>
+                            <!-- Yellow -->
+                            <label class="block cursor-pointer">
+                                <input type="radio" name="score" value="5" class="peer hidden" onclick="document.getElementById('color_input').value='yellow'">
+                                <div class="flex items-center p-3 border border-gray-700 rounded-xl peer-checked:border-amber-500 peer-checked:bg-gray-800 hover:bg-gray-800 transition">
+                                    <div class="w-6 h-6 rounded-full bg-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)] mr-4"></div>
+                                    <div>
+                                        <div class="font-bold text-white">Yellow Light</div>
+                                        <div class="text-xs text-gray-400">Moderate Symptoms (4-6)</div>
+                                    </div>
+                                </div>
+                            </label>
+                            <!-- Red -->
+                            <label class="block cursor-pointer">
+                                <input type="radio" name="score" value="8" class="peer hidden" onclick="document.getElementById('color_input').value='red'">
+                                <div class="flex items-center p-3 border border-gray-700 rounded-xl peer-checked:border-rose-500 peer-checked:bg-gray-800 hover:bg-gray-800 transition">
+                                    <div class="w-6 h-6 rounded-full bg-rose-500 shadow-[0_0_15px_rgba(225,29,72,0.5)] mr-4"></div>
+                                    <div>
+                                        <div class="font-bold text-white">Red Light</div>
+                                        <div class="text-xs text-gray-400">Severe Symptoms (7-10)</div>
+                                    </div>
+                                </div>
+                            </label>
+                            <input type="hidden" name="color" id="color_input" value="green">
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-400 mb-2">Context / Notes (Optional)</label>
+                        <textarea name="notes" rows="2" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:ring-teal-500 focus:border-teal-500" placeholder="e.g. Triggered by driving..."></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl transition shadow-[0_0_15px_rgba(37,99,235,0.4)]">
+                        Log Entry
+                    </button>
+                </form>
+            </div>
+
+            <!-- 3D Chart Panel -->
+            <div class="lg:col-span-2 glass-panel p-6 rounded-2xl shadow-2xl flex flex-col">
+                <h2 class="text-xl font-bold text-white mb-2">3D Progression Map</h2>
+                <p class="text-sm text-gray-400 mb-4">Drag to rotate. Scroll to zoom.</p>
+                <div id="chart-container" class="w-full flex-1 min-h-[400px] bg-[#050810] rounded-xl overflow-hidden border border-gray-800 relative">
+                    <!-- ECharts GL will render here -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Data injected from Flask -->
+    <script>
+        const rawHistory = {{ history | tojson | safe }};
+        
+        // ECharts GL Initialization
+        const chartDom = document.getElementById('chart-container');
+        const myChart = echarts.init(chartDom);
+        
+        if (rawHistory.length === 0) {
+            chartDom.innerHTML = '<div class="absolute inset-0 flex items-center justify-center text-gray-500">No data logged yet. Submit an entry to see your 3D graph.</div>';
+        } else {
+            // Prepare Data for 3D Scatter/Line
+            // X: Index (Time/Date), Y: Time of day (0=Morning, 1=Evening), Z: Score
+            const data3D = [];
+            
+            rawHistory.forEach((item, index) => {
+                const xDate = item.date.split(' ')[0]; // Just the date part
+                const yTime = item.time_of_day === 'morning' ? 0 : 1;
+                const zScore = item.score;
+                
+                let color = '#10b981'; // Green
+                if (item.color === 'yellow') color = '#f59e0b';
+                if (item.color === 'red') color = '#e11d48';
+                
+                data3D.push({
+                    value: [index, yTime, zScore],
+                    itemStyle: { color: color },
+                    name: `${xDate} (${item.time_of_day})`
+                });
+            });
+
+            const option = {
+                tooltip: {
+                    formatter: function (params) {
+                        return params.data.name + '<br>Score: ' + params.data.value[2];
+                    },
+                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                    textStyle: { color: '#fff' }
+                },
+                grid3D: {
+                    boxWidth: 200,
+                    boxDepth: 80,
+                    boxHeight: 100,
+                    environment: '#050810',
+                    viewControl: {
+                        distance: 250,
+                        alpha: 20,
+                        beta: 40,
+                        autoRotate: true,
+                        autoRotateSpeed: 4
+                    },
+                    light: {
+                        main: {
+                            intensity: 1.2,
+                            shadow: true
+                        },
+                        ambient: {
+                            intensity: 0.3
+                        }
+                    },
+                    axisPointer: { show: false },
+                    axisLine: { lineStyle: { color: '#334155' } },
+                    axisLabel: { textStyle: { color: '#94a3b8' } }
+                },
+                xAxis3D: {
+                    type: 'value',
+                    name: 'Timeline',
+                    min: 0,
+                    max: Math.max(data3D.length - 1, 1),
+                    splitLine: { show: false }
+                },
+                yAxis3D: {
+                    type: 'category',
+                    name: 'Time of Day',
+                    data: ['Morning', 'Evening'],
+                    splitLine: { show: false }
+                },
+                zAxis3D: {
+                    type: 'value',
+                    name: 'Severity',
+                    min: 0,
+                    max: 10,
+                    splitLine: { lineStyle: { color: '#1e293b' } }
+                },
+                series: [{
+                    type: 'scatter3D',
+                    data: data3D,
+                    symbolSize: 15,
+                    itemStyle: {
+                        opacity: 0.8,
+                        borderWidth: 1,
+                        borderColor: '#fff'
+                    }
+                }, {
+                    type: 'line3D',
+                    data: data3D.map(d => d.value),
+                    lineStyle: {
+                        width: 4,
+                        color: 'rgba(59, 130, 246, 0.6)'
+                    }
+                }]
+            };
+
+            myChart.setOption(option);
+            
+            window.addEventListener('resize', () => {
+                myChart.resize();
+            });
+        }
+    </script>
+
+    <footer class="mt-12 py-6 bg-gray-900 text-gray-400 text-xs text-center border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-gray-300 mb-1">© 2026 Werner Institute. All rights reserved.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+            <p>Any unauthorized reproduction, copying, redistribution, or derivative use of this digital content is strictly prohibited and constitutes a direct violation of federal and international copyright law.</p>
+        </div>
+    </footer>
+
+
+    <!-- Persistent Brand Watermark -->
+    <div class="fixed bottom-6 right-6 opacity-10 pointer-events-none" style="position: fixed; z-index: 0;">
+        <img src="/static/zero_out_logo.png" alt="Zero Øut Method™ Watermark" class="w-48 h-auto mix-blend-multiply">
+    </div>
+
+</body>
+</html>

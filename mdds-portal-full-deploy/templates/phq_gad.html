@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHQ-9 and GAD-7 - Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .radio-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            text-align: center;
+            height: 100%;
+        }
+        .radio-label:hover {
+            background-color: #f9fafb;
+        }
+        input[type="radio"]:checked + .radio-label {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1e3a8a;
+            font-weight: 600;
+        }
+
+        /* Missing Question Red Glowing Haze */
+        .missing-question-card {
+            border: 2px solid #ef4444 !important;
+            background-color: #fff1f2 !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2) !important;
+            animation: pulse-red-glow 2s infinite ease-in-out;
+        }
+        @keyframes pulse-red-glow {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2); }
+            50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.4), 0 8px 30px rgba(239, 68, 68, 0.35); }
+        }
+    </style>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-gray-100 min-h-screen py-10 px-4 font-sans">
+    <div class="max-w-5xl mx-auto bg-white p-8 rounded-xl shadow-lg border-t-4 border-teal-600">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Patient Health Questionnaire & Generalized Anxiety Disorder (PHQ-9 / GAD-7)</h1>
+        <p class="text-lg text-gray-700 mb-6 font-medium border-b pb-4">Over the past 2 weeks, have you been bothered by any of the following?</p>
+        
+        <div class="bg-blue-50 text-teal-800 p-4 rounded-lg mb-6 text-sm flex justify-between">
+            <div><strong>{{ _('Client Code:') }}</strong> {{ client_id }}</div>
+            <div><strong>{{ _('Condition / Focus:') }}</strong> {{ diagnosis }}</div>
+        </div>
+
+        <form id="phqGadForm" action="/form/phq_gad" method="POST" class="space-y-8" novalidate>
+            <input type="hidden" name="client_id" value="{{ client_id }}">
+            <input type="hidden" name="diagnosis" value="{{ diagnosis }}">
+            <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+            
+            {% if not dob %}
+            <!-- Demographics Section -->
+            <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 shadow-sm mb-8">
+                <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">{{ _('Client Information') }}</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ _('Date of Birth') }}</label>
+                        <input type="date" name="dob" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ _('Age') }}</label>
+                        <input type="number" name="age" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ _('Gender') }}</label>
+                        <select name="gender" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" required>
+                            <option value="">{{ _("Select...") }}</option>
+                            <option value="Male">{{ _("Male") }}</option>
+                            <option value="Female">{{ _("Female") }}</option>
+                            <option value="Other">{{ _("Other") }}</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Hidden Demographics -->
+            <input type="hidden" name="dob" value="{{ dob }}">
+            <input type="hidden" name="age" value="{{ age }}">
+            <input type="hidden" name="gender" value="{{ gender }}">
+            {% endif %}
+
+            <!-- PHQ-9 Section -->
+            <div class="mb-10">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 bg-gray-100 p-3 rounded">Low Mood (PHQ-9)</h2>
+                <div class="space-y-4">
+                    {% set phq9_qs = [
+                        "Little interest or pleasure in doing things.",
+                        "Feeling down, depressed, or hopeless.",
+                        "Trouble falling/staying asleep, sleeping too much.",
+                        "Feeling tired or having little energy.",
+                        "Poor appetite or overeating.",
+                        "Feeling bad about yourself or that you have let yourself or your family down.",
+                        "Trouble concentrating on things, such as school work, reading, or watching TV.",
+                        "Moving or speaking so slowly that other people could have noticed. Or the opposite, being restless more than usual.",
+                        "Thoughts that you would be better off dead or of hurting yourself in some way."
+                    ] %}
+                    
+                    {% for q in phq9_qs %}
+                    <div class="question-card bg-white p-4 rounded-lg border border-gray-200 shadow-sm transition-all duration-300" id="card_phq_{{ loop.index }}">
+                        <p class="font-medium text-gray-800 mb-3">{{ loop.index }}. {{ q }}</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                            <label><input type="radio" name="phq_{{ loop.index }}" value="0" class="hidden" required><div class="radio-label">0 - Not at All</div></label>
+                            <label><input type="radio" name="phq_{{ loop.index }}" value="1" class="hidden"><div class="radio-label">1 - Several Days</div></label>
+                            <label><input type="radio" name="phq_{{ loop.index }}" value="2" class="hidden"><div class="radio-label">2 - More than half the days</div></label>
+                            <label><input type="radio" name="phq_{{ loop.index }}" value="3" class="hidden"><div class="radio-label">3 - Nearly every day</div></label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- GAD-7 Section -->
+            <div class="mb-10">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 bg-gray-100 p-3 rounded">Anxiety (GAD-7)</h2>
+                <div class="space-y-4">
+                    {% set gad7_qs = [
+                        "Feeling nervous, anxious or on edge",
+                        "Not being able to stop or control worrying",
+                        "Worrying too much about different things",
+                        "Trouble relaxing",
+                        "Being so restless that it is hard to sit still",
+                        "Becoming easily annoyed or irritable",
+                        "Feeling afraid as if something awful might happen"
+                    ] %}
+                    
+                    {% for q in gad7_qs %}
+                    <div class="question-card bg-white p-4 rounded-lg border border-gray-200 shadow-sm transition-all duration-300" id="card_gad_{{ loop.index }}">
+                        <p class="font-medium text-gray-800 mb-3">{{ loop.index }}. {{ q }}</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                            <label><input type="radio" name="gad_{{ loop.index }}" value="0" class="hidden" required><div class="radio-label">0 - Not at All</div></label>
+                            <label><input type="radio" name="gad_{{ loop.index }}" value="1" class="hidden"><div class="radio-label">1 - Several Days</div></label>
+                            <label><input type="radio" name="gad_{{ loop.index }}" value="2" class="hidden"><div class="radio-label">2 - More than half the days</div></label>
+                            <label><input type="radio" name="gad_{{ loop.index }}" value="3" class="hidden"><div class="radio-label">3 - Nearly every day</div></label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Difficulty Question -->
+            <div class="question-card mb-10 bg-blue-50 p-6 rounded-lg border border-teal-200 shadow-sm transition-all duration-300" id="card_difficulty">
+                <p class="font-semibold text-lg text-gray-800 mb-4">If you checked off any problems above, how difficult have these problems made it for you to do your work, take care of things at home, or get along with other people?</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <label><input type="radio" name="difficulty" value="0" class="hidden" required><div class="radio-label bg-white">0 - Not at All Difficult</div></label>
+                    <label><input type="radio" name="difficulty" value="1" class="hidden"><div class="radio-label bg-white">1 - Somewhat Difficult</div></label>
+                    <label><input type="radio" name="difficulty" value="2" class="hidden"><div class="radio-label bg-white">2 - Very Difficult</div></label>
+                    <label><input type="radio" name="difficulty" value="3" class="hidden"><div class="radio-label bg-white">3 - Extremely Difficult</div></label>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-gray-200 text-center">
+                <p class="text-xs text-gray-500 italic">
+                    <strong>APA Citations:</strong><br>
+                    Kroenke, K., Spitzer, R. L., & Williams, J. B. (2001). The PHQ-9: Validity of a brief depression severity measure. <em>Journal of General Internal Medicine</em>, 16(9), 606–613.<br>
+                    Spitzer, R. L., Kroenke, K., Williams, J. B., & Löwe, B. (2006). A brief measure for assessing generalized anxiety disorder: The GAD-7. <em>Archives of Internal Medicine</em>, 166(10), 1092–1097. (Public Domain Clinical Instruments)
+                </p>
+            </div>
+
+            <div class="mt-6 pt-6 flex justify-end">
+                <button type="submit" class="bg-teal-600 text-white py-3 px-8 rounded-lg font-bold text-lg hover:bg-teal-700 transition shadow-md">
+                    {% if remaining_forms %} {{ _('Next Questionnaire') }} {% else %} {{ _('Submit Questionnaire') }} {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <footer class="mt-12 py-6 bg-gray-900 text-gray-400 text-xs text-center border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-gray-300 mb-1">© 2026 Werner Institute. All rights reserved.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+            <p>Any unauthorized reproduction, copying, redistribution, or derivative use of this digital content is strictly prohibited and constitutes a direct violation of federal and international copyright law.</p>
+        </div>
+    </footer>
+
+
+    <!-- Persistent Brand Watermark -->
+    <div class="fixed bottom-6 right-6 opacity-10 pointer-events-none" style="position: fixed; z-index: 0;">
+        <img src="/static/zero_out_logo.png" alt="Zero Øut Method™ Watermark" class="w-48 h-auto mix-blend-multiply">
+    </div>
+
+
+    <!-- Universal Clinical Question Validator (Smooth Scroll + Red Glowing Haze) -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('phqGadForm');
+        if (!form) return;
+
+        const radioInputs = form.querySelectorAll('input[type="radio"]');
+        radioInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                const card = this.closest('.question-card');
+                if (card) {
+                    card.classList.remove('missing-question-card');
+                    const err = card.querySelector('.validation-error-msg');
+                    if (err) err.remove();
+                }
+            });
+        });
+
+        form.addEventListener('submit', function(e) {
+            let firstMissing = null;
+
+            // Check PHQ 1-9
+            for (let i = 1; i <= 9; i++) {
+                const checked = form.querySelector(`input[name="phq_${i}"]:checked`);
+                const card = document.getElementById(`card_phq_${i}`);
+                if (!checked && card) {
+                    card.classList.add('missing-question-card');
+                    if (!card.querySelector('.validation-error-msg')) {
+                        const msg = document.createElement('div');
+                        msg.className = 'validation-error-msg text-xs font-bold text-red-600 mt-3 flex items-center bg-red-100 p-2 rounded';
+                        msg.innerHTML = '<svg class="w-4 h-4 mr-1 text-red-600 inline flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg> Please select an answer for PHQ item ' + i + '.';
+                        card.appendChild(msg);
+                    }
+                    if (!firstMissing) firstMissing = card;
+                }
+            }
+
+            // Check GAD 1-7
+            for (let i = 1; i <= 7; i++) {
+                const checked = form.querySelector(`input[name="gad_${i}"]:checked`);
+                const card = document.getElementById(`card_gad_${i}`);
+                if (!checked && card) {
+                    card.classList.add('missing-question-card');
+                    if (!card.querySelector('.validation-error-msg')) {
+                        const msg = document.createElement('div');
+                        msg.className = 'validation-error-msg text-xs font-bold text-red-600 mt-3 flex items-center bg-red-100 p-2 rounded';
+                        msg.innerHTML = '<svg class="w-4 h-4 mr-1 text-red-600 inline flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg> Please select an answer for GAD item ' + i + '.';
+                        card.appendChild(msg);
+                    }
+                    if (!firstMissing) firstMissing = card;
+                }
+            }
+
+            // Check Difficulty
+            const diffChecked = form.querySelector('input[name="difficulty"]:checked');
+            const diffCard = document.getElementById('card_difficulty');
+            if (!diffChecked && diffCard) {
+                diffCard.classList.add('missing-question-card');
+                if (!diffCard.querySelector('.validation-error-msg')) {
+                    const msg = document.createElement('div');
+                    msg.className = 'validation-error-msg text-xs font-bold text-red-600 mt-3 flex items-center bg-red-100 p-2 rounded';
+                    msg.innerHTML = '<svg class="w-4 h-4 mr-1 text-red-600 inline flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg> Please select how difficult these problems make daily tasks.';
+                    diffCard.appendChild(msg);
+                }
+                if (!firstMissing) firstMissing = diffCard;
+            }
+
+            if (firstMissing) {
+                e.preventDefault();
+                e.stopPropagation();
+                firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    });
+    </script>
+</body>
+</html>
+
+</body>
+</html>

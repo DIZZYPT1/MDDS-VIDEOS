@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provider Dashboard - Client Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-gray-50 min-h-screen font-sans">
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="bg-teal-600 text-white rounded-lg p-2 mr-3">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">{{ _('Zero Øut Method™ Portal') }}</h1>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-teal-100 text-teal-800 border border-teal-200">
+                        {{ portal_version }} · Build {{ portal_build_date }}
+                    </span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="{{ url_for('about') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition flex items-center gap-1.5">
+                    <i class="fas fa-user-doctor text-teal-600"></i> About Werner Institute
+                </a>
+                <a href="{{ url_for('faq') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition flex items-center gap-1.5">
+                    <i class="fas fa-circle-question text-teal-600"></i> Help & FAQ
+                </a>
+                <a href="{{ url_for('item_level_analytics') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow transition flex items-center gap-1.5">
+                    <i class="fas fa-microscope"></i> Item Intelligence
+                </a>
+                <a href="{{ url_for('global_analytics_portfolio') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white shadow transition flex items-center gap-1.5">
+                    <i class="fas fa-chart-line"></i> Global Cohort Analytics
+                </a>
+                <div class="text-sm font-semibold text-gray-500">
+                    {{ _('Provider Dashboard') }}
+                </div>
+                <a href="{{ url_for('provider_logout') }}" class="text-sm font-medium text-red-600 hover:text-red-800 transition">
+                    <i class="fas fa-sign-out-alt mr-1"></i> {{ _('Logout') }}
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Real-Time Stock Market Ticker Tape -->
+    <div class="bg-slate-900 border-b border-slate-800 py-2.5 px-4 overflow-hidden text-xs text-slate-300 select-none shadow-inner">
+        <div class="container mx-auto flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 font-bold text-slate-400 shrink-0 pr-4 border-r border-slate-700">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="tracking-wider uppercase text-[11px] text-teal-400 flex items-center gap-1.5">
+                    <i class="fas fa-chart-line"></i> CLIENT TICKER FEED
+                </span>
+            </div>
+            <div class="overflow-x-auto no-scrollbar flex items-center gap-6 whitespace-nowrap px-2 py-0.5 w-full">
+                {% for item in market_summary.ticker_items %}
+                <div class="inline-flex items-center gap-2 font-mono text-xs hover:scale-105 transition cursor-pointer" onclick="filterByClient('{{ item.client_id }}')">
+                    <span class="font-bold text-white">${{ item.client_id }}</span>
+                    <span class="text-[10px] text-slate-400">[{{ item.diagnosis }}]</span>
+                    {% if item.latest_color == 'green' %}
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
+                            🟢 {{ item.latest_score }}
+                            {% if item.delta < 0 %}▼{{ item.delta_abs }}{% elif item.delta > 0 %}▲{{ item.delta_abs }}{% else %}━0.0{% endif %}
+                        </span>
+                    {% elif item.latest_color == 'yellow' %}
+                        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold border border-amber-500/30">
+                            🟡 {{ item.latest_score }}
+                            {% if item.delta < 0 %}▼{{ item.delta_abs }}{% elif item.delta > 0 %}▲{{ item.delta_abs }}{% else %}━0.0{% endif %}
+                        </span>
+                    {% else %}
+                        <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold border border-rose-500/30 animate-pulse">
+                            🔴 {{ item.latest_score }} FLARE
+                        </span>
+                    {% endif %}
+                </div>
+                <span class="text-slate-700 font-bold">•</span>
+                {% else %}
+                <span class="text-slate-500 italic">No client logs yet. Submissions from mobile check-in apps stream here live.</span>
+                {% endfor %}
+            </div>
+            <div class="shrink-0 pl-4 border-l border-slate-700 flex items-center gap-3">
+                <button onclick="copyMobileAppUrl()" class="text-xs font-semibold bg-teal-600/30 hover:bg-teal-600/50 text-teal-300 border border-teal-500/40 px-2.5 py-1 rounded flex items-center gap-1.5 transition">
+                    <i class="fas fa-share-nodes"></i> Copy Mobile App Link
+                </button>
+            </div>
+        </div>
+    </div>
+
+    
+    <main class="container mx-auto p-6 mt-8">
+
+        <!-- Stock Market Multi-Client Portfolio Section -->
+        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 rounded-2xl shadow-xl border border-slate-800 p-6 mb-8 text-white">
+            
+            <!-- Portfolio Header & Summary Metrics -->
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 border-b border-slate-800 pb-6 mb-6">
+                <div>
+                    <div class="flex items-center gap-3 mb-1">
+                        <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center text-xl shadow-inner">
+                            <i class="fas fa-chart-candlestick"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-black tracking-tight text-white flex items-center gap-2">
+                                Clinical Stock Market Portfolio
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 uppercase tracking-wider">Live Tickers</span>
+                                <a href="{{ url_for('global_analytics_portfolio') }}" class="text-xs font-bold px-3 py-1 rounded-lg bg-teal-600/30 hover:bg-teal-600/50 text-teal-300 border border-teal-500/40 transition flex items-center gap-1.5 ml-2">
+                                    <i class="fas fa-chart-line"></i> Full Cohort Analytics ➔
+                                </a>
+                            </h2>
+                            <p class="text-xs text-slate-400">Real-time Visual Analog Stoplight Tracking (0–10) · Post-OPK, Daily Check-Ins & Standardized Questionnaires</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Summary KPI Counters -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full lg:w-auto">
+                    <!-- Total Portfolios -->
+                    <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-3 text-center">
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Clients</div>
+                        <div class="text-2xl font-black text-white mt-0.5">{{ market_summary.total_clients }}</div>
+                    </div>
+                    <!-- Green Zone -->
+                    <div class="bg-emerald-950/40 border border-emerald-800/50 rounded-xl p-3 text-center">
+                        <div class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center justify-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Stable (0–3)
+                        </div>
+                        <div class="text-2xl font-black text-emerald-300 mt-0.5">{{ market_summary.green_count }} <span class="text-xs font-medium text-emerald-400/80">({{ market_summary.green_pct }}%)</span></div>
+                    </div>
+                    <!-- Yellow Zone -->
+                    <div class="bg-amber-950/40 border border-amber-800/50 rounded-xl p-3 text-center">
+                        <div class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider flex items-center justify-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Caution (4–6)
+                        </div>
+                        <div class="text-2xl font-black text-amber-300 mt-0.5">{{ market_summary.yellow_count }} <span class="text-xs font-medium text-amber-400/80">({{ market_summary.yellow_pct }}%)</span></div>
+                    </div>
+                    <!-- Red Zone -->
+                    <div class="bg-rose-950/40 border border-rose-800/50 rounded-xl p-3 text-center {% if market_summary.flare_count > 0 %}ring-2 ring-rose-500/50 animate-pulse{% endif %}">
+                        <div class="text-[11px] font-semibold text-rose-400 uppercase tracking-wider flex items-center justify-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-rose-400"></span> Flares (7–10)
+                        </div>
+                        <div class="text-2xl font-black text-rose-300 mt-0.5">{{ market_summary.flare_count }} <span class="text-xs font-medium text-rose-400/80">({{ market_summary.red_pct }}%)</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls: Search & Category Filter Tabs -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto text-xs" id="filterButtonGroup">
+                    <button type="button" onclick="setConditionFilter('all', this)" class="filter-pill active px-3.5 py-1.5 rounded-lg font-bold bg-teal-600 text-white shadow transition">
+                        All Tickers ({{ portfolio_data|length }})
+                    </button>
+                    <button type="button" onclick="setConditionFilter('mdds', this)" class="filter-pill px-3.5 py-1.5 rounded-lg font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                        MdDS
+                    </button>
+                    <button type="button" onclick="setConditionFilter('pppd', this)" class="filter-pill px-3.5 py-1.5 rounded-lg font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                        PPPD
+                    </button>
+                    <button type="button" onclick="setConditionFilter('vestibular', this)" class="filter-pill px-3.5 py-1.5 rounded-lg font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                        Vestibular
+                    </button>
+                    <button type="button" onclick="setConditionFilter('flares', this)" class="filter-pill px-3.5 py-1.5 rounded-lg font-medium bg-slate-800 hover:bg-rose-900/50 text-rose-300 border border-rose-800/40 transition">
+                        🚨 Flares Only ({{ market_summary.flare_count }})
+                    </button>
+                    <button type="button" onclick="setConditionFilter('improving', this)" class="filter-pill px-3.5 py-1.5 rounded-lg font-medium bg-slate-800 hover:bg-emerald-900/50 text-emerald-300 border border-emerald-800/40 transition">
+                        📈 Improving
+                    </button>
+                </div>
+
+                <!-- Instant Search Input -->
+                <div class="relative w-full md:w-72">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="portfolioSearch" oninput="searchPortfolio()" placeholder="Search Client ID or Name..."
+                        class="w-full bg-slate-800/90 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400 transition">
+                </div>
+            </div>
+
+            <!-- The Stock Market Multi-Client Card Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4" id="portfolioGrid">
+                {% for item in portfolio_data %}
+                <div class="client-stock-card bg-slate-800/60 hover:bg-slate-800/90 border border-slate-700/70 hover:border-slate-600 rounded-xl p-4 transition-all duration-200 shadow-md flex flex-col justify-between group"
+                     data-client-id="{{ item.client_id|lower }}"
+                     data-client-name="{{ item.client_name|lower }}"
+                     data-diagnosis="{{ item.diagnosis|lower }}"
+                     data-color="{{ item.latest_color }}"
+                     data-improving="{{ 'true' if item.improving else 'false' }}">
+                    
+                    <!-- Card Top Header -->
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-mono text-xs font-bold text-teal-400 bg-teal-950/60 px-2 py-0.5 rounded border border-teal-800/50">
+                                        ${{ item.client_id }}
+                                    </span>
+                                    <span class="text-xs font-bold text-white group-hover:text-teal-300 transition truncate max-w-[140px]">
+                                        {{ item.client_name }}
+                                    </span>
+                                </div>
+                                <span class="inline-block mt-1 text-[11px] font-semibold text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-700/60">
+                                    {{ item.diagnosis }}
+                                </span>
+                            </div>
+
+                            <!-- Severity Status Badge -->
+                            <div class="text-right">
+                                {% if item.latest_color == 'green' %}
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> MILD (0–3)
+                                    </span>
+                                {% elif item.latest_color == 'yellow' %}
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                        <span class="w-2 h-2 rounded-full bg-amber-400"></span> MOD (4–6)
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse">
+                                        <span class="w-2 h-2 rounded-full bg-rose-400"></span> FLARE (7–10)
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Current Score & Trend Indicator -->
+                        <div class="flex items-baseline justify-between my-3">
+                            <div class="flex items-baseline gap-2">
+                                <span class="text-3xl font-black text-white font-mono">{{ item.latest_score }}</span>
+                                <span class="text-[10px] text-slate-400 font-semibold">/ 10 VAS</span>
+                            </div>
+
+                            <!-- Delta Indicator -->
+                            <div>
+                                {% if item.delta < 0 %}
+                                    <span class="inline-flex items-center text-xs font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/40">
+                                        <i class="fas fa-caret-down mr-1"></i> -{{ item.delta_abs }} (Improving)
+                                    </span>
+                                {% elif item.delta > 0 %}
+                                    <span class="inline-flex items-center text-xs font-bold text-rose-400 bg-rose-950/60 px-2 py-0.5 rounded border border-rose-800/40">
+                                        <i class="fas fa-caret-up mr-1"></i> +{{ item.delta_abs }} (Flare)
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center text-xs font-medium text-slate-400 bg-slate-900/60 px-2 py-0.5 rounded border border-slate-700/40">
+                                        <i class="fas fa-minus mr-1"></i> 0.0 (Stable)
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Mini Sparkline Vector Graph -->
+                        <div class="bg-slate-900/80 rounded-lg p-2 border border-slate-800 mb-3">
+                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-1">
+                                <span>Recent Trajectory</span>
+                                <span>{{ item.total_sessions }} Total Logs</span>
+                            </div>
+                            <svg class="w-full h-9 overflow-visible" viewBox="0 0 120 36">
+                                <defs>
+                                    <linearGradient id="grad-{{ item.client_id }}" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        {% if item.latest_color == 'green' %}
+                                        <stop offset="0%" stop-color="#10b981" stop-opacity="0.5"/>
+                                        <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
+                                        {% elif item.latest_color == 'yellow' %}
+                                        <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.5"/>
+                                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.0"/>
+                                        {% else %}
+                                        <stop offset="0%" stop-color="#ef4444" stop-opacity="0.5"/>
+                                        <stop offset="100%" stop-color="#ef4444" stop-opacity="0.0"/>
+                                        {% endif %}
+                                    </linearGradient>
+                                </defs>
+                                <!-- Line -->
+                                <polyline
+                                    fill="none"
+                                    {% if item.latest_color == 'green' %}stroke="#10b981"{% elif item.latest_color == 'yellow' %}stroke="#f59e0b"{% else %}stroke="#ef4444"{% endif %}
+                                    stroke-width="2.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    points="{{ item.sparkline_points }}"
+                                />
+                            </svg>
+                        </div>
+
+                        <!-- Last Activity & Notes -->
+                        <div class="text-[11px] text-slate-400 space-y-1 mb-3">
+                            <div class="flex items-center justify-between">
+                                <span><i class="far fa-clock mr-1 text-slate-500"></i> {{ item.last_log_date }}</span>
+                                <span class="text-teal-300 font-semibold">{{ item.last_session_type }}</span>
+                            </div>
+                            {% if item.last_notes %}
+                            <div class="text-[10px] text-slate-300 italic bg-slate-900/60 p-1.5 rounded border border-slate-800 truncate" title="{{ item.last_notes }}">
+                                <i class="fas fa-quote-left mr-1 text-slate-500"></i> {{ item.last_notes }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Card Action Buttons -->
+                    <div class="pt-2 border-t border-slate-700/60 flex items-center justify-between gap-1 text-xs">
+                        <a href="{{ url_for('form_stimulus_log', client_id=item.client_id) }}" 
+                           class="flex-1 text-center py-1.5 px-2 bg-teal-600/30 hover:bg-teal-600/60 text-teal-300 rounded font-semibold transition border border-teal-500/30">
+                            <i class="fas fa-cube mr-1"></i> 3D Map
+                        </a>
+                        <a href="{{ url_for('client_dashboard', client_id=item.client_id) }}" 
+                           class="flex-1 text-center py-1.5 px-2 bg-slate-700/50 hover:bg-slate-700 text-slate-300 rounded font-semibold transition border border-slate-600">
+                            <i class="fas fa-folder mr-1"></i> File
+                        </a>
+                        <button type="button" onclick="editClientName('{{ item.client_id }}', '{{ item.client_name }}', '{{ item.diagnosis }}')" 
+                                class="py-1.5 px-2 bg-slate-700/50 hover:bg-slate-700 text-amber-300 rounded font-semibold transition border border-slate-600"
+                                title="Edit Client Name / Diagnosis">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button type="button" onclick="copyClientAppUrl('{{ item.client_id }}')" 
+                                class="py-1.5 px-2 bg-slate-700/50 hover:bg-slate-700 text-sky-300 rounded font-semibold transition border border-slate-600"
+                                title="Copy Client Mobile App Link">
+                            <i class="fas fa-link"></i>
+                        </button>
+                        <button type="button" onclick="deleteClient('{{ item.client_id }}', '{{ item.client_name }}')" 
+                                class="py-1.5 px-2 bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 rounded font-semibold transition border border-rose-800/40"
+                                title="Delete Test Client">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+
+                </div>
+                {% else %}
+                <div class="col-span-full text-center py-12 text-slate-400">
+                    <i class="fas fa-chart-line text-4xl mb-3 opacity-40"></i>
+                    <p class="font-semibold">No clients registered in the portfolio yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                <div class="flex items-center mb-4">
+                    <div class="bg-teal-100 p-3 rounded-full mr-4">
+                        <svg class="h-6 w-6 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800">{{ _('Client Management') }}</h2>
+                </div>
+                <p class="text-sm text-gray-500 mb-6">{{ _('Select forms to assign and generate a secure, sequentially routed link for your client.') }}</p>
+                <a href="/assign" class="inline-block bg-teal-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-teal-700 transition">{{ _('Assign Questionnaires') }}</a>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                <div class="flex items-center mb-4">
+                    <div class="bg-purple-100 p-3 rounded-full mr-4">
+                        <svg class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800">{{ _('Provider Assessments') }}</h2>
+                </div>
+                <p class="text-sm text-gray-500 mb-6">{{ _('Complete clinical evaluations and checklists for your clients during or after visits.') }}</p>
+                <a href="/provider/sensory_strategy" class="inline-block bg-purple-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-purple-700 transition">{{ _('Sensory Strategy Checklist') }}</a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-1">{{ _('Recent Submissions') }}</h2>
+                    <p class="text-sm text-gray-500">{{ _('Latest form submissions securely saved to your OneDrive database.') }}</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    {% if error %}
+                    <a href="{{ url_for('auth_login') }}" class="flex items-center space-x-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition-colors">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>{{ _('Connect to OneDrive') }}</span>
+                    </a>
+                    {% endif %}
+                    <button type="button" onclick="cleanTestData()" class="flex items-center space-x-2 bg-slate-700 hover:bg-slate-800 text-slate-200 font-semibold py-2 px-3.5 rounded-lg shadow text-xs transition-colors" title="Purge empty or invalid test records">
+                        <i class="fas fa-broom"></i>
+                        <span>Purge Test / NAN Records</span>
+                    </button>
+                    <a href="{{ url_for('export_data') }}" class="flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition-colors text-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>{{ _('Export Data') }}</span>
+                    </a>
+                </div>
+                </div>
+                <a href="#" class="text-teal-600 hover:text-teal-800 font-semibold text-sm flex items-center">
+                    {{ _('View All') }}
+                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </a>
+            </div>
+            
+            <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                <table class="min-w-full bg-white">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-600 uppercase text-xs leading-normal border-b border-gray-200">
+                            <th class="py-3 px-6 text-left font-bold">Client Code</th>
+                            <th class="py-3 px-6 text-left font-bold">Client Name</th>
+                            <th class="py-3 px-6 text-left font-bold">Condition / Focus</th>
+                            <th class="py-3 px-6 text-left font-bold">{{ _('Age') }}</th>
+                            <th class="py-3 px-6 text-left font-bold">DOB</th>
+                            <th class="py-3 px-6 text-left font-bold">{{ _('Gender') }}</th>
+                            <th class="py-3 px-6 text-left font-bold">Date Submitted</th>
+                            <th class="py-3 px-6 text-left font-bold">Form</th>
+                            <th class="py-3 px-6 text-left font-bold text-lg">Score</th>
+                            <th class="py-3 px-6 text-left font-bold">Analytics</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-gray-600 text-sm font-light">
+                        {% for record in records|reverse %}
+                        <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+                            <td class="py-4 px-6 text-left whitespace-nowrap font-bold text-teal-600">{{ record.Client_ID }}</td>
+                            <td class="py-4 px-6 text-left whitespace-nowrap font-semibold text-gray-800">
+                                {% if record.Client_Name %}
+                                    {{ record.Client_Name }}
+                                {% else %}
+                                    <span class="text-gray-400 italic">Unknown</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-4 px-6 text-left">
+                                <span class="bg-purple-100 text-purple-700 py-1 px-3 rounded-full text-xs font-semibold">{{ record.Diagnosis }}</span>
+                            </td>
+                            <td class="py-4 px-6 text-left font-medium">{{ record.Age }}</td>
+                            <td class="py-4 px-6 text-left font-medium text-gray-500">{{ record.DOB }}</td>
+                            <td class="py-4 px-6 text-left">{{ record.Gender }}</td>
+                            <td class="py-4 px-6 text-left text-gray-500 text-xs">{{ record.Date }}</td>
+                            <td class="py-4 px-6 text-left">
+                                <span class="bg-teal-100 text-teal-600 py-1 px-3 rounded-full text-xs font-semibold">{{ record.Questionnaire }}</span>
+                            </td>
+                            <td class="py-4 px-6 text-left font-bold text-gray-900 text-xl">{{ record.Total_Score }}</td>
+                            <td class="py-4 px-6 text-left space-x-2 space-y-2">
+                                <a href="{{ url_for('client_dashboard', client_id=record.Client_ID) }}" class="inline-flex items-center text-indigo-600 hover:text-indigo-900 bg-indigo-50 px-3 py-1 rounded-full font-medium transition whitespace-nowrap">
+                                    <i class="fas fa-chart-pie mr-1"></i> 3D Dashboard
+                                </a>
+                                <a href="{{ url_for('client_progress', client_id=record.Client_ID) }}" class="inline-flex items-center text-teal-600 hover:text-teal-900 bg-teal-50 px-3 py-1 rounded-full font-medium transition whitespace-nowrap">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg> Progress Chart
+                                </a>
+                                <a href="{{ url_for('provider_protocol', client_id=record.Client_ID) }}" class="inline-flex items-center text-orange-600 hover:text-orange-900 bg-orange-50 px-3 py-1 rounded-full font-medium transition whitespace-nowrap mt-2">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg> VR Protocol
+                                </a>
+                                <a href="{{ url_for('provider_prescribe_exercises', client_id=record.Client_ID) }}" class="inline-flex items-center text-emerald-700 hover:text-emerald-900 bg-emerald-50 px-3 py-1 rounded-full font-medium transition whitespace-nowrap mt-2">
+                                    <i class="fas fa-prescription-bottle-alt mr-1"></i> Home Exercises (HEP)
+                                </a>
+                                <button type="button" onclick="deleteClient('{{ record.Client_ID }}', '{{ record.Client_Name or record.Client_ID }}')" class="inline-flex items-center text-rose-600 hover:text-rose-900 bg-rose-50 px-3 py-1 rounded-full font-medium transition whitespace-nowrap mt-2" title="Delete all records for this client">
+                                    <i class="fas fa-trash-alt mr-1"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="py-12 px-6 text-center text-gray-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                No client submissions found in OneDrive database.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-12 py-6 bg-gray-900 text-gray-400 text-xs text-center border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-gray-300 mb-1">© 2026 Werner Institute. All rights reserved.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+            <p>Any unauthorized reproduction, copying, redistribution, or derivative use of this digital content is strictly prohibited and constitutes a direct violation of federal and international copyright law.</p>
+        </div>
+    </footer>
+
+
+    <!-- Persistent Brand Watermark -->
+    <div class="fixed bottom-6 right-6 opacity-10 pointer-events-none" style="position: fixed; z-index: -10;">
+        <img src="/static/zero_out_logo.png" alt="Zero Øut Method™ Watermark" class="w-48 h-auto mix-blend-multiply">
+    </div>
+
+
+    <!-- Stock Market Client Portfolio Scripts -->
+    <script>
+        let currentFilter = 'all';
+
+        function setConditionFilter(filterType, btnElem) {
+            currentFilter = filterType;
+            
+            // Highlight button
+            document.querySelectorAll('#filterButtonGroup .filter-pill').forEach(btn => {
+                btn.className = 'filter-pill px-3.5 py-1.5 rounded-lg font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition';
+            });
+            btnElem.className = 'filter-pill active px-3.5 py-1.5 rounded-lg font-bold bg-teal-600 text-white shadow transition';
+
+            applyFilters();
+        }
+
+        function filterByClient(clientId) {
+            const searchInput = document.getElementById('portfolioSearch');
+            if (searchInput) {
+                searchInput.value = clientId;
+                searchPortfolio();
+            }
+        }
+
+        function searchPortfolio() {
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const query = (document.getElementById('portfolioSearch').value || '').toLowerCase().trim();
+            const cards = document.querySelectorAll('.client-stock-card');
+
+            cards.forEach(card => {
+                const clientId = card.getAttribute('data-client-id') || '';
+                const clientName = card.getAttribute('data-client-name') || '';
+                const diag = card.getAttribute('data-diagnosis') || '';
+                const color = card.getAttribute('data-color') || '';
+                const improving = card.getAttribute('data-improving') === 'true';
+
+                // Search query match
+                const matchesSearch = !query || clientId.includes(query) || clientName.includes(query) || diag.includes(query);
+
+                // Category filter match
+                let matchesCategory = false;
+                if (currentFilter === 'all') {
+                    matchesCategory = true;
+                } else if (currentFilter === 'mdds') {
+                    matchesCategory = diag.includes('mdds');
+                } else if (currentFilter === 'pppd') {
+                    matchesCategory = diag.includes('pppd');
+                } else if (currentFilter === 'vestibular') {
+                    matchesCategory = diag.includes('vestibular') || diag.includes('weakness') || diag.includes('migraine');
+                } else if (currentFilter === 'flares') {
+                    matchesCategory = color === 'red';
+                } else if (currentFilter === 'improving') {
+                    matchesCategory = improving;
+                }
+
+                if (matchesSearch && matchesCategory) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function copyMobileAppUrl() {
+            const url = window.location.origin + '/log';
+            navigator.clipboard.writeText(url).then(() => {
+                alert('Universal Mobile Check-In App Link copied! Text this link to any client:\n' + url);
+            }).catch(() => {
+                prompt('Copy this link:', url);
+            });
+        }
+
+        function copyClientAppUrl(clientId) {
+            const url = window.location.origin + '/log?client_id=' + encodeURIComponent(clientId);
+            navigator.clipboard.writeText(url).then(() => {
+                alert('Personalized link for Client ' + clientId + ' copied!\n' + url);
+            }).catch(() => {
+                prompt('Copy this link:', url);
+            });
+        }
+
+        function deleteClient(clientId, clientName) {
+            const nameDisplay = clientName ? `${clientName} (ID: ${clientId})` : `Client ${clientId}`;
+            if (!confirm(`Are you sure you want to completely remove ${nameDisplay} and all their questionnaire records?\n\nThis will delete test/experimental entries permanently from your database.`)) {
+                return;
+            }
+
+            fetch('/api/client/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ client_id: clientId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message || `Client ${clientId} deleted.`);
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to delete client.'));
+                }
+            })
+            .catch(err => alert('Network error: ' + err));
+        }
+
+        function editClientName(clientId, currentName, currentDiag) {
+            const newName = prompt(`Edit Client Name for #${clientId}:`, currentName || '');
+            if (newName === null) return;
+            const newDiag = prompt(`Edit Diagnosis / Condition for #${clientId}:`, currentDiag || 'MdDS');
+            if (newDiag === null) return;
+
+            fetch('/api/client/update_name', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    client_id: clientId,
+                    client_name: newName.trim(),
+                    diagnosis: newDiag.trim()
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to update client.'));
+                }
+            })
+            .catch(err => alert('Network error: ' + err));
+        }
+
+        function cleanTestData() {
+            if (!confirm('This tool will scan your database and automatically purge any blank, "NaN", or invalid test rows.\n\nProceed with cleanup?')) {
+                return;
+            }
+
+            fetch('/api/database/clean_test_data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Cleanup complete!\nPurged ${data.purged_count} test/invalid records.\nRemaining active records: ${data.remaining_count}`);
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Cleanup failed.'));
+                }
+            })
+            .catch(err => alert('Network error: ' + err));
+        }
+    </script>
+</body>
+
+</html>

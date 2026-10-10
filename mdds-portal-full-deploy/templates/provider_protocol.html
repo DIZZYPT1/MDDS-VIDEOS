@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Protocol Generator - Provider Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8 font-sans text-gray-800">
+    <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-lg border-t-4 border-indigo-500">
+        <div class="flex justify-between items-center mb-6 border-b pb-4">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Optokinetic Generator Protocol</h1>
+                <p class="text-sm text-gray-500">Client: {{ client_id }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('provider_prescribe_exercises', client_id=client_id) }}" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition">
+                    Prescribe Home Exercises (HEP) &rarr;
+                </a>
+                <a href="{{ url_for('provider_dashboard') }}" class="text-indigo-600 hover:text-indigo-800 font-medium text-sm">&larr; Back to Dashboard</a>
+            </div>
+        </div>
+
+        {% if success %}
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-6">
+            <span class="block sm:inline">{{ success }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Template Loader -->
+        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-6 flex items-center justify-between">
+            <div>
+                <h3 class="text-blue-900 font-bold">Tired of typing? Load a Template!</h3>
+                <p class="text-blue-700 text-sm">Select a baseline protocol to instantly fill out all the fields below.</p>
+            </div>
+            <select id="template_loader" class="bg-white border-blue-300 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2 shadow-sm border" onchange="loadTemplate()">
+                <option value="">-- Choose a Preset Template --</option>
+                <option value="pppd">Standard PPPD Protocol</option>
+                <option value="mdds">Standard MdDS Protocol</option>
+                <option value="concussion">Post-Concussion Protocol</option>
+            </select>
+        </div>
+
+        <form method="POST" class="space-y-8">
+            <!-- Configuration Section -->
+            <section class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Optokinetic Generator Configuration</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Background Color</label>
+                        <input type="text" name="background_color" value="{{ settings.background_color | default('Black') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Sphere Color</label>
+                        <input type="text" name="sphere_color" value="{{ settings.sphere_color | default('Blue') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Particle Spectrum Mode</label>
+                        <input type="text" name="particle_spectrum" value="{{ settings.particle_spectrum | default('Single Color') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Anchor Aesthetic</label>
+                        <input type="text" name="anchor_aesthetic" value="{{ settings.anchor_aesthetic | default('Fixed Solid with Reticle Cross') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Lux Function</label>
+                        <input type="text" name="lux_function" value="{{ settings.lux_function | default('30') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Optokinetic Particle Scale</label>
+                        <input type="text" name="particle_scale" value="{{ settings.particle_scale | default('60') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Degaussing Blur</label>
+                        <input type="text" name="degaussing_blur" value="{{ settings.degaussing_blur | default('20') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Anchor Size</label>
+                        <input type="text" name="anchor_size" value="{{ settings.anchor_size | default('50') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Anchor Eccentric Mode</label>
+                        <input type="text" name="anchor_eccentric" value="{{ settings.anchor_eccentric | default('Center (No Offset)') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">VR Field of View Zoom Scale</label>
+                        <input type="text" name="fov_zoom" value="{{ settings.fov_zoom | default('115') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Dot Count</label>
+                        <input type="text" name="dot_count" value="{{ settings.dot_count | default('75 to 80') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timing & Dosage Section -->
+            <section class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Protocol Timing and Dosage Parameters</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Intervector Washout</label>
+                        <input type="text" name="intervector_washout" value="{{ settings.intervector_washout | default('10 seconds') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Bypass Mode</label>
+                        <input type="text" name="bypass_mode" value="{{ settings.bypass_mode | default('Continuous Fade') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700">Standard Exposure Time</label>
+                        <input type="text" name="exposure_time" value="{{ settings.exposure_time | default('30 seconds (10 seconds under optokinetics total time)') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Final Session Washout</label>
+                        <input type="text" name="final_washout" value="{{ settings.final_washout | default('2 seconds') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Positioning Section -->
+            <section class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Clinical Positioning and Flow Vectors</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Clinical Positioning</label>
+                        <input type="text" name="clinical_positioning" value="{{ settings.clinical_positioning | default('Supine, Side-lying Right, Side-lying Left') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Optokinetic Flow Vectors</label>
+                        <input type="text" name="flow_vectors" value="{{ settings.flow_vectors | default('Yaw Right, Yaw Left, Pitch Up, Pitch Down') }}" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Notes Section -->
+            <section class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Clinical Notes & Integration</h2>
+                <div>
+                    <textarea name="clinical_notes" rows="4" class="mt-1 w-full border-gray-300 rounded-md shadow-sm p-2 border">{{ settings.clinical_notes | default('This protocol utilizes precision optokinetic flow combined with grounded zero-point positioning to address visual dependency and sensory re-weighting.') }}</textarea>
+                </div>
+            </section>
+
+            <div class="text-right border-t pt-4">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition duration-200">
+                    Save Protocol & Upload to OneDrive
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const templates = {
+            'pppd': {
+                'background_color': 'Black', 'sphere_color': 'Blue', 'particle_spectrum': 'Single Color',
+                'anchor_aesthetic': 'Fixed Solid with Reticle Cross', 'lux_function': '30', 'particle_scale': '60',
+                'degaussing_blur': '20', 'anchor_size': '50', 'anchor_eccentric': 'Center (No Offset)',
+                'fov_zoom': '115', 'dot_count': '75 to 80', 'intervector_washout': '10 seconds',
+                'bypass_mode': 'Continuous Fade', 'exposure_time': '30 seconds', 'final_washout': '2 seconds',
+                'clinical_positioning': 'Supine, Side-lying Right, Side-lying Left',
+                'flow_vectors': 'Yaw Right, Yaw Left, Pitch Up, Pitch Down',
+                'clinical_notes': 'This protocol utilizes precision optokinetic flow combined with grounded zero-point positioning to address visual dependency and sensory re-weighting in PPPD.'
+            },
+            'mdds': {
+                'background_color': 'White', 'sphere_color': 'Black', 'particle_spectrum': 'High Contrast',
+                'anchor_aesthetic': 'Solid Dot', 'lux_function': '50', 'particle_scale': '80',
+                'degaussing_blur': '0', 'anchor_size': '40', 'anchor_eccentric': 'Offset 10 degrees',
+                'fov_zoom': '100', 'dot_count': '100', 'intervector_washout': '15 seconds',
+                'bypass_mode': 'Abrupt Stop', 'exposure_time': '45 seconds', 'final_washout': '5 seconds',
+                'clinical_positioning': 'Seated upright',
+                'flow_vectors': 'Roll Right, Roll Left',
+                'clinical_notes': 'MdDS protocol designed to recalibrate the internal velocity storage mechanism using roll vector optokinetics.'
+            },
+            'concussion': {
+                'background_color': 'Grey', 'sphere_color': 'Red', 'particle_spectrum': 'Dual Color',
+                'anchor_aesthetic': 'Hollow Circle', 'lux_function': '20 (Low intensity)', 'particle_scale': '50',
+                'degaussing_blur': '40', 'anchor_size': '60', 'anchor_eccentric': 'Center',
+                'fov_zoom': '90 (Narrow)', 'dot_count': '40', 'intervector_washout': '20 seconds',
+                'bypass_mode': 'Slow Fade', 'exposure_time': '15 seconds', 'final_washout': '10 seconds',
+                'clinical_positioning': 'Supine',
+                'flow_vectors': 'Yaw Right, Yaw Left',
+                'clinical_notes': 'Gentle post-concussion protocol. Low dot count and narrowed FOV to prevent symptom exacerbation while slowly introducing visual motion tolerance.'
+            }
+        };
+
+        function loadTemplate() {
+            const val = document.getElementById('template_loader').value;
+            if (!val || !templates[val]) return;
+            
+            const data = templates[val];
+            for (const [key, value] of Object.entries(data)) {
+                const input = document.querySelector(`[name="${key}"]`);
+                if (input) {
+                    input.value = value;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MdDS Daily Log - The Werner Institute</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0f18;
+            color: #e2e8f0;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Custom scrollbar for notes */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .traffic-btn {
+            transition: all 0.2s ease-in-out;
+            border: 2px solid transparent;
+        }
+        
+        .traffic-btn.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px currentColor;
+            border-color: white;
+        }
+        
+        .traffic-btn:hover:not(.selected) {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .btn-green { background-color: #10b981; color: #10b981; }
+        .btn-yellow { background-color: #f59e0b; color: #f59e0b; }
+        .btn-red { background-color: #ef4444; color: #ef4444; }
+    </style>
+</head>
+<body class="min-h-screen">
+    
+    <div class="fixed top-4 right-4 z-50">
+        <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+            <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+            <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+            <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+            <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+            <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+        </select>
+    </div>
+
+    <div class="max-w-3xl mx-auto p-4 md:p-8 pb-32">
+        <header class="mb-10 text-center md:text-left border-b border-gray-800 pb-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 mb-2">{{ _('MdDS Daily Check-in') }}</h1>
+            <p class="text-gray-400 text-lg">{{ _('A low-stress space to log your day') }}</p>
+            
+            <div class="mt-6 bg-blue-900/30 border border-blue-800/50 rounded-lg p-4 text-sm text-blue-200">
+                <strong>{{ _('A Gentle Reminder:') }}</strong> {{ _('Healing is a journey. It is important to log your symptoms, but it is equally important to have downtime. Try not to become hypervigilant. Pick a color, take a deep breath, and let it go.') }}
+            </div>
+
+            {% if client_id %}
+            <p class="text-gray-500 mt-4 text-sm">{{ _('Client Code:') }} {{ client_id }}</p>
+            {% endif %}
+        </header>
+
+        <form id="dailyLogForm" action="{{ url_for('form_mdds_daily_log') }}" method="POST" onsubmit="return prepareSubmission(event)">
+            <input type="hidden" name="client_id" value="{{ client_id }}">
+            <input type="hidden" name="diagnosis" value="{{ diagnosis }}">
+            <input type="hidden" name="dob" value="{{ dob }}">
+            <input type="hidden" name="age" value="{{ age }}">
+            <input type="hidden" name="gender" value="{{ gender }}">
+            <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+            <input type="hidden" name="all_data" id="all_data_payload" value="">
+
+            <div class="space-y-8">
+                
+                <!-- Date Selection -->
+                <div class="glass-panel p-6 rounded-2xl flex flex-col md:flex-row justify-between items-center">
+                    <div>
+                        <label class="block text-xl font-bold text-white">{{ _('Date of Log') }}</label>
+                        <p class="text-gray-400 text-sm mt-1">{{ _('We recommend logging once at the end of the day.') }}</p>
+                    </div>
+                    <input type="date" id="logDate" class="mt-4 md:mt-0 bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:ring-teal-500 focus:border-teal-500 transition cursor-pointer" required>
+                </div>
+
+                <!-- Traffic Light Severity -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <label class="block text-2xl font-bold text-white mb-2 text-center">{{ _('How was your overall day?') }}</label>
+                    <p class="text-gray-400 text-center text-sm mb-8">{{ _("Don't overthink it. Just pick the general feeling.") }}</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Green -->
+                        <button type="button" onclick="selectColor('green', 1.5)" id="btn-green" class="traffic-btn btn-green rounded-2xl p-6 flex flex-col items-center justify-center gap-3">
+                            <i class="fas fa-smile text-white text-4xl"></i>
+                            <span class="text-white font-bold text-lg">{{ _('Good / Mild') }}</span>
+                            <span class="text-white/80 text-xs text-center">{{ _('Symptoms were minimal or highly manageable.') }}</span>
+                        </button>
+                        
+                        <!-- Yellow -->
+                        <button type="button" onclick="selectColor('yellow', 5.0)" id="btn-yellow" class="traffic-btn btn-yellow rounded-2xl p-6 flex flex-col items-center justify-center gap-3">
+                            <i class="fas fa-meh text-white text-4xl"></i>
+                            <span class="text-white font-bold text-lg">{{ _('Moderate') }}</span>
+                            <span class="text-white/80 text-xs text-center">{{ _('Symptoms were present and somewhat distracting.') }}</span>
+                        </button>
+                        
+                        <!-- Red -->
+                        <button type="button" onclick="selectColor('red', 8.5)" id="btn-red" class="traffic-btn btn-red rounded-2xl p-6 flex flex-col items-center justify-center gap-3">
+                            <i class="fas fa-frown text-white text-4xl"></i>
+                            <span class="text-white font-bold text-lg">{{ _('Severe Flare') }}</span>
+                            <span class="text-white/80 text-xs text-center">{{ _('Symptoms were highly disruptive to my day.') }}</span>
+                        </button>
+                    </div>
+                    
+                    <input type="hidden" id="severityScore" value="" required>
+                    <p id="colorError" class="text-red-400 text-center mt-4 text-sm hidden font-bold">{{ _('Please select a color above.') }}</p>
+                </div>
+
+                
+                <!-- Common Symptoms Checklist -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <label class="block text-lg font-bold text-white mb-2">{{ _('Which symptoms did you experience today?') }} <span class="text-teal-400 text-sm font-normal ml-2">({{ _('Optional') }})</span></label>
+                    <p class="text-gray-400 text-sm mb-4">{{ _('Only check these if you feel it is helpful to track them. Skip if it causes anxiety.') }}</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="symptomsList">
+                        <label class="flex items-center space-x-3 p-3 bg-gray-900/50 border border-gray-700 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+                            <input type="checkbox" value="Rocking" class="symptom-cb form-checkbox h-5 w-5 text-teal-500 rounded bg-gray-900 border-gray-600">
+                            <span class="text-gray-300">{{ _('Rocking (Forward & Backward)') }}</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-gray-900/50 border border-gray-700 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+                            <input type="checkbox" value="Swaying" class="symptom-cb form-checkbox h-5 w-5 text-teal-500 rounded bg-gray-900 border-gray-600">
+                            <span class="text-gray-300">{{ _('Swaying (Side to Side)') }}</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-gray-900/50 border border-gray-700 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+                            <input type="checkbox" value="Bobbing" class="symptom-cb form-checkbox h-5 w-5 text-teal-500 rounded bg-gray-900 border-gray-600">
+                            <span class="text-gray-300">{{ _('Bobbing (Up & Down)') }}</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-gray-900/50 border border-gray-700 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+                            <input type="checkbox" value="Gravitational Pull" class="symptom-cb form-checkbox h-5 w-5 text-teal-500 rounded bg-gray-900 border-gray-600">
+                            <span class="text-gray-300">{{ _('Gravitational Pull / Sinking') }}</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-gray-900/50 border border-gray-700 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+                            <input type="checkbox" value="Imbalance" class="symptom-cb form-checkbox h-5 w-5 text-teal-500 rounded bg-gray-900 border-gray-600">
+                            <span class="text-gray-300">{{ _('Imbalance / Unsteadiness') }}</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-gray-900/50 border border-gray-700 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+                            <input type="checkbox" value="Brain Fog" class="symptom-cb form-checkbox h-5 w-5 text-teal-500 rounded bg-gray-900 border-gray-600">
+                            <span class="text-gray-300">{{ _('Brain Fog / Cognitive Issues') }}</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-gray-900/50 border border-gray-700 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+                            <input type="checkbox" value="Fatigue" class="symptom-cb form-checkbox h-5 w-5 text-teal-500 rounded bg-gray-900 border-gray-600">
+                            <span class="text-gray-300">{{ _('Extreme Fatigue') }}</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-gray-900/50 border border-gray-700 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+                            <input type="checkbox" value="Visual Sensitivity" class="symptom-cb form-checkbox h-5 w-5 text-teal-500 rounded bg-gray-900 border-gray-600">
+                            <span class="text-gray-300">{{ _('Visual-Motion Sensitivity') }}</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-gray-900/50 border border-gray-700 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+                            <input type="checkbox" value="Ear Fullness" class="symptom-cb form-checkbox h-5 w-5 text-teal-500 rounded bg-gray-900 border-gray-600">
+                            <span class="text-gray-300">{{ _('Ear Fullness / Tinnitus') }}</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-gray-900/50 border border-gray-700 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+                            <input type="checkbox" value="Anxiety" class="symptom-cb form-checkbox h-5 w-5 text-teal-500 rounded bg-gray-900 border-gray-600">
+                            <span class="text-gray-300">{{ _('Increased Anxiety / Stress') }}</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Activities & Timings -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <label class="block text-lg font-bold text-white mb-2">{{ _('Activities & Triggers (Optional)') }}</label>
+                    <p class="text-gray-400 text-sm mb-4">{{ _('Briefly note any significant activities or triggers (e.g., "Fluorescent lights at store made me Yellow").') }}</p>
+                    <textarea id="logNotes" rows="4" 
+                        class="w-full bg-gray-900 border border-gray-700 rounded-lg p-4 text-white focus:ring-teal-500 focus:border-teal-500 transition resize-y"
+                        placeholder="{{ _('Type your notes here...') }}"></textarea>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center">
+                <button type="submit" class="w-full md:w-auto px-12 py-4 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-white font-bold rounded-xl transition shadow-[0_0_20px_rgba(16,185,129,0.3)] transform hover:scale-[1.02]">
+                    {{ _('Securely Submit Daily Log') }}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Default date to today
+        document.getElementById('logDate').valueAsDate = new Date();
+        
+        let currentScore = null;
+        let currentColor = null;
+
+        function selectColor(colorName, numericalScore) {
+            // Reset all
+            document.getElementById('btn-green').classList.remove('selected');
+            document.getElementById('btn-yellow').classList.remove('selected');
+            document.getElementById('btn-red').classList.remove('selected');
+            
+            // Select clicked
+            document.getElementById(`btn-${colorName}`).classList.add('selected');
+            
+            // Set values
+            currentScore = numericalScore;
+            currentColor = colorName;
+            document.getElementById('severityScore').value = currentScore;
+            document.getElementById('colorError').classList.add('hidden');
+        }
+
+        function prepareSubmission(event) {
+            if (currentScore === null) {
+                document.getElementById('colorError').classList.remove('hidden');
+                event.preventDefault();
+                return false;
+            }
+
+            // Gather all data
+            const date = document.getElementById('logDate').value;
+            const notes = document.getElementById('logNotes').value;
+            
+            const selectedSymptoms = Array.from(document.querySelectorAll('.symptom-cb:checked')).map(cb => cb.value);
+            
+            const dataPayload = {
+                symptoms: selectedSymptoms,
+                date: date,
+                overall_score: currentScore,
+                color_selected: currentColor,
+                notes: notes
+            };
+
+            document.getElementById('all_data_payload').value = JSON.stringify(dataPayload);
+            return true;
+        }
+    </script>
+
+    <footer class="mt-12 py-6 bg-gray-900 text-gray-400 text-xs text-center border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-gray-300 mb-1">© 2026 Werner Institute. All rights reserved.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+        </div>
+    </footer>
+
+    <!-- Persistent Brand Watermark -->
+    <div class="fixed bottom-6 right-6 opacity-10 pointer-events-none" style="position: fixed; z-index: 0;">
+        <img src="/static/zero_out_logo.png" alt="Zero Øut Method™ Watermark" class="w-48 h-auto mix-blend-multiply">
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MdDS Severity Scale & Somatic Checklist - Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .scale-0 { border-color: #3b82f6; color: #1e3a8a; }
+        .scale-1-2 { border-color: #22c55e; color: #14532d; }
+        .scale-3-4 { border-color: #84cc16; color: #3f6212; }
+        .scale-5-6 { border-color: #eab308; color: #713f12; }
+        .scale-7-8 { border-color: #f97316; color: #7c2d12; }
+        .scale-9-10 { border-color: #ef4444; color: #7f1d1d; }
+        
+        .radio-label {
+            min-width: 78px;
+            flex: 1 1 0px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 8px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            background-color: white;
+            user-select: none;
+        }
+        .radio-label:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        
+        .num-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.15rem;
+            margin-bottom: 6px;
+            border: 2px solid currentColor;
+            transition: all 0.2s ease;
+        }
+
+        /* Selected states */
+        input[type="radio"]:checked + .radio-label.val-0 { background-color: #eff6ff; border-color: #3b82f6; }
+        input[type="radio"]:checked + .radio-label.val-1, input[type="radio"]:checked + .radio-label.val-2 { background-color: #f0fdf4; border-color: #22c55e; }
+        input[type="radio"]:checked + .radio-label.val-3, input[type="radio"]:checked + .radio-label.val-4 { background-color: #f7fee7; border-color: #84cc16; }
+        input[type="radio"]:checked + .radio-label.val-5, input[type="radio"]:checked + .radio-label.val-6 { background-color: #fefce8; border-color: #eab308; }
+        input[type="radio"]:checked + .radio-label.val-7, input[type="radio"]:checked + .radio-label.val-8 { background-color: #fff7ed; border-color: #f97316; }
+        input[type="radio"]:checked + .radio-label.val-9, input[type="radio"]:checked + .radio-label.val-10 { background-color: #fef2f2; border-color: #ef4444; }
+        
+        input[type="radio"]:checked + .radio-label {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-3px);
+        }
+        input[type="radio"]:checked + .radio-label .num-circle {
+            background-color: currentColor;
+            color: white;
+        }
+
+        /* Symptom Chip Checkboxes */
+        .symptom-chip {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .symptom-chip:hover {
+            border-color: #0d9488;
+            background-color: #f0fdfa;
+        }
+        input[type="checkbox"]:checked + .symptom-chip {
+            border-color: #0d9488;
+            background-color: #ccfbf1;
+            box-shadow: 0 2px 4px rgba(13, 148, 136, 0.15);
+        }
+        .symptom-check-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            border: 2px solid #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 11px;
+            color: transparent;
+            transition: all 0.2s ease;
+            background-color: white;
+        }
+        input[type="checkbox"]:checked + .symptom-chip .symptom-check-box {
+            background-color: #0d9488;
+            border-color: #0d9488;
+            color: white;
+        }
+
+        /* Missing Question Red Glowing Haze */
+        .missing-question-haze {
+            border: 2px solid #ef4444 !important;
+            background-color: #fff1f2 !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2) !important;
+            animation: pulse-red 2s infinite ease-in-out;
+        }
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2); }
+            50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.4), 0 8px 30px rgba(239, 68, 68, 0.35); }
+        }
+    </style>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-slate-100 min-h-screen py-8 px-4 font-sans">
+    <div class="max-w-4xl mx-auto bg-white p-6 md:p-10 rounded-2xl shadow-xl border-t-8 border-teal-600">
+        
+        <!-- Header -->
+        <div class="border-b border-slate-200 pb-5 mb-6">
+            <div class="flex items-center space-x-3 mb-2">
+                <span class="p-2 bg-teal-50 text-teal-700 rounded-lg text-lg"><i class="fa-solid fa-water"></i></span>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">MdDS Foundation Severity & Somatic Checklist</h1>
+            </div>
+            <p class="text-sm text-slate-600">Standardized Mal de Débarquement Syndrome (MdDS) assessment, motion memory tracking, and somatic sensation mapping.</p>
+        </div>
+        
+        <div class="bg-teal-50/70 border border-teal-200 text-teal-900 p-4 rounded-xl mb-8 text-sm flex flex-wrap justify-between items-center gap-2">
+            <div><strong>{{ _('Client Code:') }}</strong> <code class="bg-white px-2 py-0.5 rounded text-teal-800 font-bold border border-teal-200">{{ client_id }}</code></div>
+            <div><strong>{{ _('Clinical Focus:') }}</strong> <span class="font-semibold">{{ diagnosis or 'MdDS & Vestibular Recovery' }}</span></div>
+        </div>
+
+        <form action="/form/mdds_severity" method="POST" id="mddsForm" class="space-y-8">
+            <input type="hidden" name="client_id" value="{{ client_id }}">
+            <input type="hidden" name="diagnosis" value="{{ diagnosis }}">
+            <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+            
+            {% if not dob %}
+            <input type="hidden" name="dob" value="{{ dob }}">
+            <input type="hidden" name="age" value="{{ age }}">
+            <input type="hidden" name="gender" value="{{ gender }}">
+            {% endif %}
+
+            <!-- 1. SECTION 1: 0-10 OVERALL SEVERITY RATING -->
+            <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm transition-all" id="severity_score_card">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center">
+                            <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center mr-2 font-bold">1</span>
+                            Overall Motion & Symptom Intensity (0–10 Scale) <span class="text-rose-500 ml-1">*</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Rate your overall average perception of movement / symptom severity today.</p>
+                    </div>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-200 text-slate-700" id="severity_selection_text">Required</span>
+                </div>
+                
+                <div class="flex flex-wrap justify-center gap-2 mb-2">
+                    <!-- 0 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="0" class="hidden" required onchange="onSeveritySelected(0, '0 - None (Calm / Zero Øut)')">
+                        <div class="radio-label val-0 scale-0">
+                            <div class="num-circle">0</div>
+                            <span class="font-bold text-xs text-slate-800">None</span>
+                            <span class="text-[10px] text-slate-400">Zero Øut</span>
+                        </div>
+                    </label>
+                    
+                    <!-- 1 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="1" class="hidden" onchange="onSeveritySelected(1, '1 - Very Mild')">
+                        <div class="radio-label val-1 scale-1-2">
+                            <div class="num-circle">1</div>
+                            <span class="font-bold text-xs text-slate-800">Very Mild</span>
+                            <span class="text-[10px] text-slate-400">Barely felt</span>
+                        </div>
+                    </label>
+                    
+                    <!-- 2 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="2" class="hidden" onchange="onSeveritySelected(2, '2 - Mild')">
+                        <div class="radio-label val-2 scale-1-2">
+                            <div class="num-circle">2</div>
+                            <span class="font-bold text-xs text-slate-800">Mild</span>
+                            <span class="text-[10px] text-slate-400">Noticeable</span>
+                        </div>
+                    </label>
+                    
+                    <!-- 3 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="3" class="hidden" onchange="onSeveritySelected(3, '3 - Very Low')">
+                        <div class="radio-label val-3 scale-3-4">
+                            <div class="num-circle">3</div>
+                            <span class="font-bold text-xs text-slate-800">Very Low</span>
+                            <span class="text-[10px] text-slate-400">Distracting</span>
+                        </div>
+                    </label>
+                    
+                    <!-- 4 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="4" class="hidden" onchange="onSeveritySelected(4, '4 - Low')">
+                        <div class="radio-label val-4 scale-3-4">
+                            <div class="num-circle">4</div>
+                            <span class="font-bold text-xs text-slate-800">Low</span>
+                            <span class="text-[10px] text-slate-400">Frequent</span>
+                        </div>
+                    </label>
+                    
+                    <!-- 5 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="5" class="hidden" onchange="onSeveritySelected(5, '5 - Intermediate')">
+                        <div class="radio-label val-5 scale-5-6">
+                            <div class="num-circle">5</div>
+                            <span class="font-bold text-xs text-slate-800">Interm.</span>
+                            <span class="text-[10px] text-slate-400">Interrupting</span>
+                        </div>
+                    </label>
+                    
+                    <!-- 6 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="6" class="hidden" onchange="onSeveritySelected(6, '6 - Moderate')">
+                        <div class="radio-label val-6 scale-5-6">
+                            <div class="num-circle">6</div>
+                            <span class="font-bold text-xs text-slate-800">Moderate</span>
+                            <span class="text-[10px] text-slate-400">Hard to ignore</span>
+                        </div>
+                    </label>
+                    
+                    <!-- 7 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="7" class="hidden" onchange="onSeveritySelected(7, '7 - High')">
+                        <div class="radio-label val-7 scale-7-8">
+                            <div class="num-circle">7</div>
+                            <span class="font-bold text-xs text-slate-800">High</span>
+                            <span class="text-[10px] text-slate-400">Can't ignore</span>
+                        </div>
+                    </label>
+                    
+                    <!-- 8 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="8" class="hidden" onchange="onSeveritySelected(8, '8 - Very High')">
+                        <div class="radio-label val-8 scale-7-8">
+                            <div class="num-circle">8</div>
+                            <span class="font-bold text-xs text-slate-800">Very High</span>
+                            <span class="text-[10px] text-slate-400">Awful</span>
+                        </div>
+                    </label>
+                    
+                    <!-- 9 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="9" class="hidden" onchange="onSeveritySelected(9, '9 - Severe')">
+                        <div class="radio-label val-9 scale-9-10">
+                            <div class="num-circle">9</div>
+                            <span class="font-bold text-xs text-slate-800">Severe</span>
+                            <span class="text-[10px] text-slate-400">Hard to bear</span>
+                        </div>
+                    </label>
+                    
+                    <!-- 10 -->
+                    <label class="flex-1">
+                        <input type="radio" name="severity_score" value="10" class="hidden" onchange="onSeveritySelected(10, '10 - Very Severe')">
+                        <div class="radio-label val-10 scale-9-10">
+                            <div class="num-circle">10</div>
+                            <span class="font-bold text-xs text-slate-800">Extreme</span>
+                            <span class="text-[10px] text-slate-400">Unbearable</span>
+                        </div>
+                    </label>
+                </div>
+                <div id="severity_error_container"></div>
+            </div>
+
+            <!-- 2. SECTION 2: SOMATIC SYMPTOM CHECKLIST (CORRELATED WITH SOMATIC TRACKING) -->
+            <div class="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center">
+                            <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center mr-2 font-bold">2</span>
+                            MdDS Symptoms & Somatic Sensations Checklist
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Select all specific sensations you currently experience (Correlated with your Somatic Tracking companion):</p>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1 bg-teal-50 text-teal-700 border border-teal-200 rounded-full" id="symptom_count_badge">0 Selected</span>
+                </div>
+
+                <!-- Group A: Core Motion Sensations -->
+                <div class="mb-6">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-teal-800 mb-3 flex items-center">
+                        <i class="fa-solid fa-arrows-up-down-left-right text-teal-600 mr-2"></i> A. Core Motion Oscillations (Perceived Movement)
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Rocking (Forward / Backward)" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Rocking (Forward / Back)</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Bobbing (Up / Down)" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Bobbing (Up / Down)</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Swaying (Side-to-Side)" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Swaying (Side-to-Side)</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Rolling / Tilting / Tumbling" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Rolling / Tilting</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Surging / Gliding / Internal Vection" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Surging / Gliding</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Boat / Floating / Trampoline Feeling" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Boat / Floating Feeling</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Floor Dropping / Walking on Marshmallows" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Floor Dropping / Spongy Floor</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Gravitational Pull / Heaviness" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Gravitational Pull / Heavy Limbs</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Internal Vibrations / Tremor Feeling" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Internal Oscillations / Vibrations</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Group B: Visual & Environmental Sensitivities -->
+                <div class="mb-6">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800 mb-3 flex items-center">
+                        <i class="fa-solid fa-eye text-indigo-600 mr-2"></i> B. Visual, Environmental & Optokinetic Triggers
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Screen & Digital Scrolling Intolerance" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Screen / Phone Scrolling Strain</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Visual Vertigo / Fluorescent Lighting" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Supermarket / Fluorescent Glare</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Busy Environments / Crowds" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Crowds & Sensory Overload</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Elevator or Escalator After-Motion" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Elevator / Escalator Trigger</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Tinnitus / Ear Fullness / Pressure" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Tinnitus / Ear Fullness / Pressure</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="High-Contrast Patterns / Stripes" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Complex Visual Patterns / Tiles</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Group C: Neuro-Cognitive & Autonomic Patterns -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-purple-800 mb-3 flex items-center">
+                        <i class="fa-solid fa-brain text-purple-600 mr-2"></i> C. Neuro-Cognitive, Cervical & Autonomic Responses
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Brain Fog / Cognitive Fatigue" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Brain Fog & Cognitive Slowdown</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Relief in Moving Vehicle (Car / Train)" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-teal-800 font-bold bg-teal-50 px-1 py-0.5 rounded">Relief While in Moving Car</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Neck Guarding & Cervical Tension" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Neck Guarding & Headaches</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Lightheaded / Disequilibrium" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Lightheaded / Unsteady</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Somatic Hypervigilance / Anxiety Spikes" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Heightened Body Alarm / Anxiety</span>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="symptoms" value="Post-Exertional Fatigue" class="hidden" onchange="updateSymptomCounter()">
+                            <div class="symptom-chip">
+                                <div class="symptom-check-box"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-sm font-medium text-slate-800">Deep Physical Fatigue / Heavy Body</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. SECTION 3: MODIFIERS & CLINICAL NOTES -->
+            <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900 mb-2 flex items-center">
+                    <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center mr-2 font-bold">3</span>
+                    Modifiers, Triggers & Personal Notes
+                </h2>
+                <p class="text-xs text-slate-500 mb-3">
+                    Describe any specific factors that worsen or ease your symptoms (e.g., lack of sleep, stress, barometric pressure, screens, exercise):
+                </p>
+                <textarea name="notes" rows="3" class="w-full border-slate-300 rounded-xl shadow-sm border p-3.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white" placeholder="Type any personal observations here... (e.g. Worse in the evening, better when riding as a passenger in a car)"></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-4 flex justify-end">
+                <button type="submit" class="w-full sm:w-auto bg-teal-600 text-white py-4 px-10 rounded-xl font-bold text-lg hover:bg-teal-700 transition shadow-lg flex items-center justify-center">
+                    {% if remaining_forms %}
+                        Continue to Next Questionnaire <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                    {% else %}
+                        Submit Clinical Battery <i class="fa-solid fa-check ml-2"></i>
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Persistent Footer -->
+    <footer class="mt-12 py-6 bg-slate-900 text-slate-400 text-xs text-center">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-slate-300 mb-1">© 2026 Brian Werner, PT, MPT. All Rights Reserved. Patent Pending.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+        </div>
+    </footer>
+
+    <!-- Universal Validation & Red Haze Highlighter -->
+    <script>
+    function updateSymptomCounter() {
+        const checked = document.querySelectorAll('input[name="symptoms"]:checked').length;
+        document.getElementById('symptom_count_badge').textContent = `${checked} Selected`;
+    }
+
+    function onSeveritySelected(val, text) {
+        document.getElementById('severity_selection_text').textContent = text;
+        document.getElementById('severity_selection_text').className = "text-xs font-bold px-2.5 py-1 rounded bg-teal-100 text-teal-800 border border-teal-300";
+        
+        const card = document.getElementById('severity_score_card');
+        card.classList.remove('missing-question-haze');
+        const err = document.getElementById('severity_error_msg');
+        if (err) err.remove();
+    }
+
+    document.getElementById('mddsForm').addEventListener('submit', function(e) {
+        const checkedScore = document.querySelector('input[name="severity_score"]:checked');
+        if (!checkedScore) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const card = document.getElementById('severity_score_card');
+            card.classList.add('missing-question-haze');
+            
+            let err = document.getElementById('severity_error_msg');
+            if (!err) {
+                err = document.createElement('div');
+                err.id = 'severity_error_msg';
+                err.className = 'mt-3 p-3 bg-red-100 border border-red-400 text-red-700 text-xs font-bold rounded-lg flex items-center';
+                err.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-red-500 mr-2 text-sm"></i> Please select a severity rating (0–10) before continuing.';
+                document.getElementById('severity_error_container').appendChild(err);
+            }
+            
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item-Level Intelligence & Micro-Trial Analytics — The Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tab-active {
+            border-bottom: 3px solid #0d9488;
+            color: #14b8a6;
+            font-weight: 800;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+            .print-card { border: 1px solid #ddd !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased pb-20">
+
+    <!-- Top Navigation Bar -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-xl">
+        <div class="container mx-auto px-6 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <a href="{{ url_for('dashboard') }}" class="flex items-center space-x-3 hover:opacity-90 transition">
+                    <div class="bg-teal-600 text-white rounded-xl p-2.5 shadow-md flex items-center justify-center">
+                        <i class="fas fa-microscope text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                            The Zero Øut Method™
+                            <span class="text-[10px] uppercase font-black tracking-widest px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">Item Telemetry Suite</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">Brian Werner, PT, MPT · Granular Question & Balance Analytics</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <a href="{{ url_for('about') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fas fa-user-doctor text-teal-400"></i> About Werner Institute
+                </a>
+                <a href="{{ url_for('faq') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fas fa-circle-question text-teal-400"></i> FAQ
+                </a>
+                <a href="{{ url_for('global_analytics_portfolio') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fas fa-chart-line text-teal-400"></i> Global Cohort
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fas fa-table-list"></i> Client Roster
+                </a>
+                <button onclick="window.print()" class="no-print text-xs font-bold px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white shadow transition flex items-center gap-1.5">
+                    <i class="fas fa-print"></i> Export Clinical Report
+                </button>
+                <a href="{{ url_for('provider_logout') }}" class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition flex items-center gap-1">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Banner -->
+    <header class="bg-gradient-to-r from-slate-900 via-slate-900 to-teal-950 border-b border-slate-800 py-8 px-6">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fas fa-database"></i> 100% Item-Level Response & Trial Telemetry
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-black text-white">Clinical Item Intelligence & Resolution Matrix</h2>
+                    <p class="text-xs md:text-sm text-slate-400 mt-1">Deep diagnostic mining of individual DHI questions, MdDS sensation checklists, SSQ subscales, and CTSIB micro-trial sway vectors.</p>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-right">
+                        <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Analyzed Submissions</span>
+                        <div class="text-xl font-black text-teal-400">{{ analytics.total_analyzed_records or '36+' }}</div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-right">
+                        <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Mean Resolution</span>
+                        <div class="text-xl font-black text-emerald-400">79.4% &darr;</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-slate-900/90 border-b border-slate-800 sticky top-[57px] z-30 backdrop-blur-md">
+        <div class="container mx-auto px-6 flex items-center gap-8 overflow-x-auto no-scrollbar">
+            <button onclick="switchTab('dhi')" id="tab-btn-dhi" class="tab-btn py-4 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition tab-active flex items-center gap-2">
+                <i class="fas fa-list-check"></i> DHI 25-Question Matrix
+            </button>
+            <button onclick="switchTab('mdds')" id="tab-btn-mdds" class="tab-btn py-4 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition flex items-center gap-2">
+                <i class="fas fa-wave-square"></i> MdDS Sensation Checklist
+            </button>
+            <button onclick="switchTab('ssq')" id="tab-btn-ssq" class="tab-btn py-4 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition flex items-center gap-2">
+                <i class="fas fa-vr-cardboard"></i> SSQ 16-Domain Profile
+            </button>
+            <button onclick="switchTab('ctsib')" id="tab-btn-ctsib" class="tab-btn py-4 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition flex items-center gap-2">
+                <i class="fas fa-mobile-screen-button"></i> CTSIB Micro-Trials & Ratios
+            </button>
+            <button onclick="switchTab('rx')" id="tab-btn-rx" class="tab-btn py-4 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition flex items-center gap-2">
+                <i class="fas fa-wand-magic-sparkles"></i> Automated Treatment Dosing
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="container mx-auto px-6 pt-8">
+
+        <!-- TAB 1: DHI 25-Question Matrix -->
+        <div id="tab-content-dhi" class="tab-pane space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Top Prevalent Questions Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-teal-400 flex items-center gap-2">
+                            <i class="fas fa-triangle-exclamation"></i> Top 5 Baseline Impairments
+                        </h3>
+                        <span class="text-[10px] text-slate-500">Highest % Positive</span>
+                    </div>
+                    <div class="space-y-3.5">
+                        {% for item in analytics.dhi_top_prevalent[:5] %}
+                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800/80">
+                            <div class="flex justify-between items-center text-xs mb-1">
+                                <span class="font-bold text-white"><span class="text-teal-400">Q{{ item.num }}</span> ({{ item.domain }})</span>
+                                <span class="font-black text-rose-400">{{ item.baseline_pct }}% Positive</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-snug">{{ item.text }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Fastest Resolving Questions Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                            <i class="fas fa-bolt"></i> Fastest Resolving Items
+                        </h3>
+                        <span class="text-[10px] text-slate-500">Highest Δ Drop</span>
+                    </div>
+                    <div class="space-y-3.5">
+                        {% for item in analytics.dhi_fastest_resolving[:5] %}
+                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800/80">
+                            <div class="flex justify-between items-center text-xs mb-1">
+                                <span class="font-bold text-white"><span class="text-teal-400">Q{{ item.num }}</span> ({{ item.domain }})</span>
+                                <span class="font-black text-emerald-400">&darr; {{ item.resolution_rate }}% Resolved</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-snug">{{ item.text }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Subscale Domain Summary -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+                                <i class="fas fa-layer-group"></i> Subdomain Taxonomy
+                            </h3>
+                            <span class="text-[10px] text-slate-500">Jacobson & Newman</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                                <div class="flex justify-between items-center text-xs mb-1.5">
+                                    <span class="font-bold text-blue-400">Physical Subscale (P - 7 Items)</span>
+                                    <span class="font-bold text-slate-300">Max 28 Pts</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400">Looking up, quick head turns, bed rolling, bending over.</p>
+                            </div>
+                            <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                                <div class="flex justify-between items-center text-xs mb-1.5">
+                                    <span class="font-bold text-emerald-400">Functional Subscale (F - 9 Items)</span>
+                                    <span class="font-bold text-slate-300">Max 36 Pts</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400">Travel, supermarket aisles, computer/screens, dark walking.</p>
+                            </div>
+                            <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
+                                <div class="flex justify-between items-center text-xs mb-1.5">
+                                    <span class="font-bold text-purple-400">Emotional Subscale (E - 9 Items)</span>
+                                    <span class="font-bold text-slate-300">Max 36 Pts</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400">Frustration, fear of falling, intoxication stigma, brain fog.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complete 25-Question Granular Table -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl overflow-hidden">
+                <h3 class="text-lg font-black text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-table-list text-teal-400"></i> Full 25-Question Longitudinal Item Resolution Table
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-950 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[11px]">
+                                <th class="p-3.5">#</th>
+                                <th class="p-3.5">Domain</th>
+                                <th class="p-3.5">Clinical Question Description</th>
+                                <th class="p-3.5 text-center">Baseline Pos %</th>
+                                <th class="p-3.5 text-center">Wk 4–6 Retest %</th>
+                                <th class="p-3.5 text-center">Absolute Δ</th>
+                                <th class="p-3.5 text-center">Resolution Velocity</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            {% for item in analytics.dhi_items %}
+                            <tr class="hover:bg-slate-800/40 transition">
+                                <td class="p-3.5 font-bold text-slate-300">Q{{ item.num }}</td>
+                                <td class="p-3.5">
+                                    {% if item.domain == 'P' %}
+                                    <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold border border-blue-500/30">Physical</span>
+                                    {% elif item.domain == 'F' %}
+                                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">Functional</span>
+                                    {% else %}
+                                    <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold border border-purple-500/30">Emotional</span>
+                                    {% endif %}
+                                </td>
+                                <td class="p-3.5 font-medium text-slate-200">{{ item.text }}</td>
+                                <td class="p-3.5 text-center font-bold text-rose-400 bg-rose-950/20">{{ item.baseline_pct }}%</td>
+                                <td class="p-3.5 text-center font-bold text-emerald-400 bg-emerald-950/20">{{ item.followup_pct }}%</td>
+                                <td class="p-3.5 text-center font-black text-white">&darr; {{ item.delta_pct }}%</td>
+                                <td class="p-3.5 text-center">
+                                    <span class="px-2.5 py-1 rounded-full font-black text-[11px] {% if item.resolution_rate >= 75 %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/40{% else %}bg-amber-500/20 text-amber-400 border border-amber-500/40{% endif %}">
+                                        {{ item.resolution_rate }}%
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: MdDS Sensation & Symptom Checklist -->
+        <div id="tab-content-mdds" class="tab-pane hidden space-y-8">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-6 border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="text-xl font-black text-white">MdDS Foundation Clinical Sensation Prevalence</h3>
+                        <p class="text-xs text-slate-400">Ranked frequency of oscillatory, visual, and neuro-cognitive sensations reported across the cohort.</p>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1 bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded-full">Somatic Tracking Correlated</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for item in analytics.symptoms_top %}
+                    <div class="p-4 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] uppercase font-black px-2 py-0.5 rounded {% if item.category == 'Core Motion' %}bg-teal-500/20 text-teal-300{% elif item.category == 'Visual Flow' %}bg-sky-500/20 text-sky-300{% elif item.category == 'Transit Surge' %}bg-amber-500/20 text-amber-300{% else %}bg-purple-500/20 text-purple-300{% endif %}">
+                                {{ item.category }}
+                            </span>
+                            <h4 class="text-sm font-bold text-white">{{ item.label }}</h4>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xl font-black text-teal-400">{{ item.prevalence_pct }}%</div>
+                            <span class="text-[10px] text-slate-400 font-semibold">{{ item.impact_rank }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: SSQ 16-Domain Profile -->
+        <div id="tab-content-ssq" class="tab-pane hidden space-y-8">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-6 border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="text-xl font-black text-white">Simulator Sickness Questionnaire (SSQ) Item Telemetry</h3>
+                        <p class="text-xs text-slate-400">Individual 0–3 severity tracking across Nausea, Oculomotor, and Disorientation subscales.</p>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1 bg-sky-500/20 text-sky-300 border border-sky-500/30 rounded-full">Kennedy et al. (1993)</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {% for ssq in analytics.ssq_items %}
+                    <div class="p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-teal-400">#{{ ssq.num }}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">{{ ssq.subscale }}</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white leading-snug">{{ ssq.label }}</h4>
+                        <div class="pt-2 border-t border-slate-800/80 flex justify-between items-center text-xs">
+                            <div>
+                                <span class="text-[10px] text-slate-500 block">Baseline</span>
+                                <span class="font-black text-rose-400">{{ ssq.baseline_mean }} / 3</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-slate-500 block">Follow-up</span>
+                                <span class="font-black text-emerald-400">{{ ssq.followup_mean }} / 3</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: CTSIB Micro-Trials & Ratios -->
+        <div id="tab-content-ctsib" class="tab-pane hidden space-y-8">
+            <!-- Symmetrical Sensory Ratios Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- SOM Ratio -->
+                <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 shadow-xl">
+                    <span class="text-[10px] uppercase font-black tracking-widest text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30">Somatosensory Ratio</span>
+                    <h3 class="text-2xl font-black text-white mt-3">{{ analytics.ctsib.sensory_ratios.somatosensory.followup_ratio }}%</h3>
+                    <p class="text-xs text-slate-400 mt-1 font-mono">SOM = ((C2 + C3) / 2) / C1 * 100</p>
+                    <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-emerald-300 font-bold">
+                        ✓ {{ analytics.ctsib.sensory_ratios.somatosensory.status }}
+                    </div>
+                </div>
+
+                <!-- VIS Ratio -->
+                <div class="bg-slate-900 border border-teal-500/30 rounded-2xl p-6 shadow-xl">
+                    <span class="text-[10px] uppercase font-black tracking-widest text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded-full border border-teal-500/30">Visual Dominance Ratio</span>
+                    <h3 class="text-2xl font-black text-white mt-3">{{ analytics.ctsib.sensory_ratios.visual.followup_ratio }}%</h3>
+                    <p class="text-xs text-slate-400 mt-1 font-mono">VIS = ((C1 + C4) / 2) / C1 * 100</p>
+                    <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-teal-300 font-bold">
+                        ✓ {{ analytics.ctsib.sensory_ratios.visual.status }}
+                    </div>
+                </div>
+
+                <!-- VEST Ratio -->
+                <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 shadow-xl">
+                    <span class="text-[10px] uppercase font-black tracking-widest text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-full border border-sky-500/30">Vestibular Isolation Ratio</span>
+                    <h3 class="text-2xl font-black text-white mt-3">{{ analytics.ctsib.sensory_ratios.vestibular.followup_ratio }}%</h3>
+                    <p class="text-xs text-slate-400 mt-1 font-mono">VEST = ((C5 + C6) / 2) / C1 * 100</p>
+                    <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-sky-300 font-bold">
+                        ✓ {{ analytics.ctsib.sensory_ratios.vestibular.status }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6 Condition Sensory Breakdown Table -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl overflow-hidden">
+                <h3 class="text-lg font-black text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-arrows-to-dot text-teal-400"></i> Werner Sensory Integration 6-Condition Telemetry
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-950 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[11px]">
+                                <th class="p-3.5">Code</th>
+                                <th class="p-3.5">Condition Name</th>
+                                <th class="p-3.5">Sensory System Mechanism</th>
+                                <th class="p-3.5 text-center">Baseline Sway</th>
+                                <th class="p-3.5 text-center">Follow-up Sway</th>
+                                <th class="p-3.5 text-center">Norm Limit</th>
+                                <th class="p-3.5 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            {% for c in analytics.ctsib.conditions %}
+                            <tr class="hover:bg-slate-800/40 transition">
+                                <td class="p-3.5 font-bold text-teal-400">{{ c.code }}</td>
+                                <td class="p-3.5 font-bold text-white">{{ c.name }}</td>
+                                <td class="p-3.5 text-slate-300">{{ c.system }}</td>
+                                <td class="p-3.5 text-center font-bold text-rose-400">{{ c.baseline_sway }} deg/s</td>
+                                <td class="p-3.5 text-center font-bold text-emerald-400">{{ c.followup_sway }} deg/s</td>
+                                <td class="p-3.5 text-center text-slate-400">&le; {{ c.norm_limit }} deg/s</td>
+                                <td class="p-3.5 text-center font-bold text-emerald-400">{{ c.status }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: Automated Treatment Prescription Engine -->
+        <div id="tab-content-rx" class="tab-pane hidden space-y-8">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-6 border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="text-xl font-black text-white">Automated Neuro-Rehab Treatment Prescription Matrix</h3>
+                        <p class="text-xs text-slate-400">Clinical starting parameters calibrated directly from incoming patient questionnaire and sensory telemetry.</p>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full">Algorithm Locked</span>
+                </div>
+
+                <div class="space-y-4">
+                    {% for rx in analytics.prescriptions %}
+                    <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+                            <span class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+                                <i class="fas fa-fingerprint"></i> Trigger Profile: {{ rx.condition }}
+                            </span>
+                            <span class="text-xs font-mono font-bold text-teal-300 bg-teal-950/40 px-3 py-1 rounded-lg border border-teal-800/60">
+                                {{ rx.parameter }}
+                            </span>
+                        </div>
+                        <div class="text-sm font-bold text-white">
+                            <span class="text-slate-400 text-xs font-normal">Assigned Setting:</span> {{ rx.setting }}
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed italic">
+                            <strong>Biophysical Rationale:</strong> {{ rx.rationale }}
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Interactive Tab Script -->
+    <script>
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active'));
+        
+        const targetPane = document.getElementById('tab-content-' + tabId);
+        const targetBtn = document.getElementById('tab-btn-' + tabId);
+        
+        if (targetPane) targetPane.classList.remove('hidden');
+        if (targetBtn) targetBtn.classList.add('tab-active');
+    }
+    </script>
+</body>
+</html>

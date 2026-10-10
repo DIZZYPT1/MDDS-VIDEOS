@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dizziness Handicap Inventory (DHI) - Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .radio-option-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #334155;
+            user-select: none;
+            width: 100%;
+        }
+        .radio-option-btn:hover {
+            border-color: #0d9488;
+            background-color: #f0fdfa;
+        }
+        input[type="radio"]:checked + .radio-option-btn {
+            background-color: #ccfbf1;
+            border-color: #0d9488;
+            color: #0f766e;
+            box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Missing Question Red Glowing Haze */
+        .missing-question-card {
+            border: 2px solid #ef4444 !important;
+            background-color: #fff1f2 !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2) !important;
+            animation: pulse-red-glow 2s infinite ease-in-out;
+        }
+        @keyframes pulse-red-glow {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2); }
+            50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.4), 0 8px 30px rgba(239, 68, 68, 0.35); }
+        }
+    </style>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-slate-100 min-h-screen py-8 px-4 font-sans pb-16">
+    <div class="max-w-4xl mx-auto bg-white p-6 md:p-10 rounded-2xl shadow-xl border-t-8 border-teal-600">
+        
+        <!-- Header -->
+        <div class="border-b border-slate-200 pb-5 mb-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">Dizziness Handicap Inventory (DHI)</h1>
+                <p class="text-sm text-slate-500 mt-1">25-item standardized self-assessment of perceived disability across Physical, Functional, and Emotional domains.</p>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1 bg-teal-50 text-teal-700 border border-teal-200 rounded-full">25 Questions</span>
+        </div>
+        
+        <div class="bg-teal-50/70 border border-teal-200 text-teal-900 p-4 rounded-xl mb-6 text-sm flex justify-between items-center">
+            <div><strong>{{ _('Client Code:') }}</strong> <code class="bg-white px-2 py-0.5 rounded text-teal-800 font-bold border border-teal-200">{{ client_id }}</code></div>
+            <div><strong>{{ _('Condition / Focus:') }}</strong> <span class="font-semibold">{{ diagnosis }}</span></div>
+        </div>
+
+        <!-- CLINICAL GUIDANCE BANNER: WHAT "DIZZINESS" MEANS -->
+        <div class="bg-amber-50/80 border-l-4 border-amber-500 p-5 rounded-r-xl shadow-sm mb-8 text-slate-800">
+            <div class="flex items-start">
+                <div class="flex-shrink-0 text-amber-600 text-xl mr-3 mt-0.5">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-amber-950 text-sm md:text-base">
+                        Important Clinical Note: What "Dizziness" & "Your Problem" Means
+                    </h3>
+                    <p class="text-xs md:text-sm text-amber-900 mt-1 leading-relaxed">
+                        In this assessment, <strong>"dizziness"</strong> and <strong>"your problem"</strong> refers to any and all of your neuro-vestibular sensations, not just true spinning vertigo. This includes:
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mt-3 text-xs text-amber-950">
+                        <div class="bg-white/80 p-2 rounded border border-amber-200/80 flex items-center">
+                            <i class="fa-solid fa-brain text-amber-600 mr-2"></i> <strong>Brain Fog & Mental Fatigue</strong>
+                        </div>
+                        <div class="bg-white/80 p-2 rounded border border-amber-200/80 flex items-center">
+                            <i class="fa-solid fa-cloud text-amber-600 mr-2"></i> <strong>Lightheadedness / Wooziness</strong>
+                        </div>
+                        <div class="bg-white/80 p-2 rounded border border-amber-200/80 flex items-center">
+                            <i class="fa-solid fa-water text-amber-600 mr-2"></i> <strong>Rocking / Bobbing / Swaying</strong>
+                        </div>
+                        <div class="bg-white/80 p-2 rounded border border-amber-200/80 flex items-center">
+                            <i class="fa-solid fa-eye text-amber-600 mr-2"></i> <strong>Visual Motion Sensitivity</strong>
+                        </div>
+                        <div class="bg-white/80 p-2 rounded border border-amber-200/80 flex items-center">
+                            <i class="fa-solid fa-person-walking text-amber-600 mr-2"></i> <strong>Unsteadiness / Disequilibrium</strong>
+                        </div>
+                        <div class="bg-white/80 p-2 rounded border border-amber-200/80 flex items-center">
+                            <i class="fa-solid fa-heart-pulse text-amber-600 mr-2"></i> <strong>Feeling Faint / Pass Out Sensation</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form action="/form/dhi" method="POST" id="dhiForm" class="space-y-5" novalidate>
+            <input type="hidden" name="client_id" value="{{ client_id }}">
+            <input type="hidden" name="diagnosis" value="{{ diagnosis }}">
+            <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+            <input type="hidden" name="dob" value="{{ dob }}">
+            <input type="hidden" name="age" value="{{ age }}">
+            <input type="hidden" name="gender" value="{{ gender }}">
+
+            <div class="space-y-5">
+                {% set questions = [
+                    {"q": "Does looking up increase your problem?", "domain": "Physical", "badge": "bg-teal-50 text-teal-700 border-teal-200"},
+                    {"q": "Because of your problem, do you feel frustrated?", "domain": "Emotional / Behavioral", "badge": "bg-purple-50 text-purple-700 border-purple-200"},
+                    {"q": "Because of your problem, do you restrict your travel for business or recreation?", "domain": "Functional", "badge": "bg-indigo-50 text-indigo-700 border-indigo-200"},
+                    {"q": "Does walking down the aisle of a supermarket increase your problem?", "domain": "Physical (Visual Flow)", "badge": "bg-teal-50 text-teal-700 border-teal-200"},
+                    {"q": "Because of your problem, do you have difficulty getting into or out of bed?", "domain": "Functional", "badge": "bg-indigo-50 text-indigo-700 border-indigo-200"},
+                    {"q": "Does your problem significantly restrict your participation in social activities?", "domain": "Functional", "badge": "bg-indigo-50 text-indigo-700 border-indigo-200"},
+                    {"q": "Because of your problem, do you have difficulty reading?", "domain": "Functional", "badge": "bg-indigo-50 text-indigo-700 border-indigo-200"},
+                    {"q": "Does performing more ambitious activities like sports, dancing, household chores such as sweeping or putting dishes away increase your problem?", "domain": "Functional", "badge": "bg-indigo-50 text-indigo-700 border-indigo-200"},
+                    {"q": "Because of your problem, are you afraid to leave your home without having someone accompany you?", "domain": "Emotional / Behavioral", "badge": "bg-purple-50 text-purple-700 border-purple-200"},
+                    {"q": "Because of your problem, have you been embarrassed in front of others?", "domain": "Emotional / Behavioral", "badge": "bg-purple-50 text-purple-700 border-purple-200"},
+                    {"q": "Do quick movements of your head increase your problem?", "domain": "Physical", "badge": "bg-teal-50 text-teal-700 border-teal-200"},
+                    {"q": "Because of your problem, do you avoid heights?", "domain": "Physical", "badge": "bg-teal-50 text-teal-700 border-teal-200"},
+                    {"q": "Does turning over in bed increase your problem?", "domain": "Physical", "badge": "bg-teal-50 text-teal-700 border-teal-200"},
+                    {"q": "Because of your problem, is it difficult for you to do strenuous housework or yardwork?", "domain": "Functional", "badge": "bg-indigo-50 text-indigo-700 border-indigo-200"},
+                    {"q": "Because of your problem, are you afraid people may think you are intoxicated?", "domain": "Emotional / Behavioral", "badge": "bg-purple-50 text-purple-700 border-purple-200"},
+                    {"q": "Because of your problem, is it difficult for you to go for a walk by yourself?", "domain": "Functional", "badge": "bg-indigo-50 text-indigo-700 border-indigo-200"},
+                    {"q": "Does walking down a sidewalk increase your problem?", "domain": "Physical", "badge": "bg-teal-50 text-teal-700 border-teal-200"},
+                    {"q": "Because of your problem, is it difficult for you to concentrate?", "domain": "Emotional / Behavioral", "badge": "bg-purple-50 text-purple-700 border-purple-200"},
+                    {"q": "Because of your problem, is it difficult for you to walk around your house in the dark?", "domain": "Functional", "badge": "bg-indigo-50 text-indigo-700 border-indigo-200"},
+                    {"q": "Because of your problem, are you afraid to stay home alone?", "domain": "Emotional / Behavioral", "badge": "bg-purple-50 text-purple-700 border-purple-200"},
+                    {"q": "Because of your problem, do you feel handicapped?", "domain": "Emotional / Behavioral", "badge": "bg-purple-50 text-purple-700 border-purple-200"},
+                    {"q": "Has your problem placed stress on your relationships with members of your family or friends?", "domain": "Emotional / Behavioral", "badge": "bg-purple-50 text-purple-700 border-purple-200"},
+                    {"q": "Because of your problem, are you depressed?", "domain": "Emotional / Behavioral", "badge": "bg-purple-50 text-purple-700 border-purple-200"},
+                    {"q": "Does your problem interfere with your job or household responsibilities?", "domain": "Functional", "badge": "bg-indigo-50 text-indigo-700 border-indigo-200"},
+                    {"q": "Does bending over increase your problem?", "domain": "Physical", "badge": "bg-teal-50 text-teal-700 border-teal-200"}
+                ] %}
+                
+                {% for item in questions %}
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 transition-all duration-300 question-card" id="q_card_{{ loop.index }}">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-teal-600 font-bold text-base md:text-lg">{{ loop.index }}.</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded border {{ item.badge }} uppercase tracking-wider">{{ item.domain }}</span>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-400 status-pill" id="status_pill_{{ loop.index }}">Required</span>
+                    </div>
+                    
+                    <p class="font-bold text-slate-800 text-base md:text-lg mb-4">
+                        {{ item.q }} <span class="text-rose-500 text-sm">*</span>
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="flex">
+                            <input type="radio" name="q{{ loop.index }}" value="4" class="hidden" onchange="clearDhiError({{ loop.index }}, 'Yes')">
+                            <div class="radio-option-btn"><span class="font-bold mr-2 text-teal-600">Yes</span> (4 pts)</div>
+                        </label>
+                        <label class="flex">
+                            <input type="radio" name="q{{ loop.index }}" value="2" class="hidden" onchange="clearDhiError({{ loop.index }}, 'Sometimes')">
+                            <div class="radio-option-btn"><span class="font-bold mr-2 text-amber-600">Sometimes</span> (2 pts)</div>
+                        </label>
+                        <label class="flex">
+                            <input type="radio" name="q{{ loop.index }}" value="0" class="hidden" onchange="clearDhiError({{ loop.index }}, 'No')">
+                            <div class="radio-option-btn"><span class="font-bold mr-2 text-slate-500">No</span> (0 pts)</div>
+                        </label>
+                    </div>
+                    <div id="error_msg_{{ loop.index }}"></div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-200">
+                <p class="text-xs text-slate-400 text-center italic">
+                    Citation: Jacobson GP, Newman CW. The development of the Dizziness Handicap Inventory. Arch Otolaryngol Head Neck Surg. 1990;116(4):424-427. Subscales: Physical (28 max), Functional (36 max), Emotional/Behavioral (36 max).
+                </p>
+            </div>
+
+            <div class="mt-8 pt-4 flex justify-end">
+                <button type="submit" class="w-full sm:w-auto bg-teal-600 text-white py-4 px-10 rounded-xl font-bold text-lg hover:bg-teal-700 transition shadow-lg flex items-center justify-center">
+                    {% if remaining_forms %} {{ _('Next Questionnaire →') }} {% else %} {{ _('Submit Questionnaire') }} {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Persistent Brand Footer -->
+    <footer class="mt-12 py-6 bg-slate-900 text-slate-400 text-xs text-center">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-slate-300 mb-1">© 2026 Brian Werner, PT, MPT. All Rights Reserved. Patent Pending.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Glowing Red Haze Validator -->
+    <script>
+    function clearDhiError(qIndex, label) {
+        const card = document.getElementById('q_card_' + qIndex);
+        if (card) {
+            card.classList.remove('missing-question-card');
+        }
+        const errMsg = document.getElementById('error_banner_' + qIndex);
+        if (errMsg) errMsg.remove();
+        
+        const pill = document.getElementById('status_pill_' + qIndex);
+        if (pill) {
+            pill.textContent = '✓ ' + label;
+            pill.className = 'text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded border border-teal-200 status-pill';
+        }
+    }
+
+    document.getElementById('dhiForm').addEventListener('submit', function(e) {
+        let firstMissingCard = null;
+        let missingCount = 0;
+
+        for (let i = 1; i <= 25; i++) {
+            const checked = document.querySelector(`input[name="q${i}"]:checked`);
+            const card = document.getElementById('q_card_' + i);
+            
+            if (!checked) {
+                missingCount++;
+                if (card) {
+                    card.classList.add('missing-question-card');
+                    
+                    if (!document.getElementById('error_banner_' + i)) {
+                        const err = document.createElement('div');
+                        err.id = 'error_banner_' + i;
+                        err.className = 'mt-3 p-2.5 bg-red-100 border border-red-300 text-red-700 text-xs font-bold rounded-lg flex items-center';
+                        err.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-red-500 mr-2"></i> Question ${i} is required — please select Yes, Sometimes, or No.`;
+                        document.getElementById('error_msg_' + i).appendChild(err);
+                    }
+                    
+                    const pill = document.getElementById('status_pill_' + i);
+                    if (pill) {
+                        pill.textContent = 'Missing';
+                        pill.className = 'text-xs font-bold text-red-700 bg-red-100 px-2.5 py-0.5 rounded border border-red-300 status-pill';
+                    }
+
+                    if (!firstMissingCard) {
+                        firstMissingCard = card;
+                    }
+                }
+            }
+        }
+
+        if (missingCount > 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (firstMissingCard) {
+                firstMissingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+    </script>
+</body>
+</html>

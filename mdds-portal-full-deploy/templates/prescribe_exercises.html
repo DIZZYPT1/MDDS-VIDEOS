@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescribe Clinical Home Exercises (HEP) | Zero Øut Method™</title>
+    
+    <!-- Tailwind & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+        .exercise-card.selected {
+            border-color: #0d9488;
+            background-color: #f0fdfa;
+            box-shadow: 0 0 0 1px #0d9488;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 p-4 md:p-8">
+
+    <!-- Top Navigation -->
+    <nav class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 mb-8">
+        <div class="flex items-center space-x-3">
+            <div class="bg-teal-600 p-2.5 rounded-xl text-white shadow-md">
+                <i class="fas fa-prescription-bottle-alt text-xl"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-2xl font-black tracking-tight text-slate-900">Clinical Home Exercise Prescriber</h1>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-teal-100 text-teal-800 border border-teal-200">
+                        {{ portal_version }}
+                    </span>
+                </div>
+                <p class="text-teal-700 font-semibold text-xs tracking-widest uppercase">The Zero Øut Method™ · Brian Werner, PT, MPT</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <a href="{{ url_for('provider_protocol', client_id=client_id) }}" class="text-xs font-semibold px-3 py-2 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 transition flex items-center gap-1.5">
+                <i class="fas fa-sliders-h"></i> VR Generator Settings
+            </a>
+            <a href="{{ url_for('client_dashboard', client_id=client_id) }}" class="text-xs font-semibold px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition flex items-center gap-1.5">
+                <i class="fas fa-chart-pie"></i> Client 3D Dashboard
+            </a>
+            <a href="{{ url_for('provider_dashboard') }}" class="text-xs font-semibold px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 transition flex items-center gap-1.5">
+                <i class="fas fa-arrow-left"></i> Provider Portal
+            </a>
+        </div>
+    </nav>
+
+    <!-- Success / Flash Messages -->
+    {% if success %}
+    <div class="max-w-6xl mx-auto mb-6 bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-r-xl text-emerald-800 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2">
+            <i class="fas fa-check-circle text-emerald-600 text-lg"></i>
+            <span class="text-sm font-bold">{{ success }}</span>
+        </div>
+        <a href="{{ url_for('client_dashboard', client_id=client_id) }}" class="text-xs font-bold text-emerald-900 underline">View on Client Dashboard &rarr;</a>
+    </div>
+    {% endif %}
+
+    <!-- Client Header Card -->
+    <div class="max-w-6xl mx-auto glass-card rounded-2xl p-6 mb-8 border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Patient Profile</span>
+                    <span class="bg-teal-100 text-teal-800 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full">{{ diagnosis }}</span>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-900">{{ client_name }} <span class="text-sm font-normal text-slate-500">(ID: {{ client_id }})</span></h2>
+            </div>
+
+            <!-- 1-Click Clinical Preset Loader -->
+            <div class="flex items-center gap-3 bg-teal-50 border border-teal-200 rounded-xl p-3">
+                <div>
+                    <label class="block text-[11px] font-bold text-teal-900 uppercase tracking-wide">1-Click Protocol Preset:</label>
+                    <span class="text-[11px] text-teal-700">Instantly populate evidence-based exercises</span>
+                </div>
+                <select id="preset-selector" class="bg-white border border-teal-300 text-slate-800 text-xs font-bold rounded-lg p-2 focus:ring-2 focus:ring-teal-500 shadow-sm" onchange="applyPreset()">
+                    <option value="">-- Select Clinical Preset --</option>
+                    <option value="PPPD">PPPD Tier 1 Desensitization & Grounding</option>
+                    <option value="MdDS">MdDS 6DoF State-Space Degaussing</option>
+                    <option value="Vestibular Hypofunction">Vestibular Hypofunction Gaze Compensation</option>
+                    <option value="Post-Concussion">Post-Concussion Neuro-Metabolic Pacing</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Master Prescribing Form -->
+    <form method="POST" id="prescription-form" class="max-w-6xl mx-auto space-y-8">
+        <input type="hidden" name="client_id" value="{{ client_id }}">
+
+        <!-- Prescription Metadata -->
+        <div class="glass-card rounded-2xl p-6 border border-slate-200">
+            <h3 class="text-base font-bold text-slate-900 mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
+                <i class="fas fa-file-signature text-teal-600"></i>
+                Prescription Header & Clinical Directives
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Prescription Title</label>
+                    <input type="text" name="prescription_title" id="prescription_title" value="{{ active_presc.prescription_title | default(diagnosis + ' Home Exercise Program') }}" class="w-full text-sm font-semibold border-slate-300 rounded-lg p-2.5 border focus:ring-teal-500 focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Prescribed By</label>
+                    <input type="text" name="prescribed_by" id="prescribed_by" value="{{ active_presc.prescribed_by | default('Brian Werner, PT, MPT') }}" class="w-full text-sm font-semibold border-slate-300 rounded-lg p-2.5 border focus:ring-teal-500 focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Prescription Date</label>
+                    <input type="date" name="prescribed_date" id="prescribed_date" value="{{ active_presc.prescribed_date }}" class="w-full text-sm font-semibold border-slate-300 rounded-lg p-2.5 border focus:ring-teal-500 focus:border-teal-500">
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Overall Client Notes & Precautions</label>
+                <textarea name="notes" id="overall_notes" rows="2" placeholder="e.g., Maintain daily grounding after VR sessions. Rest if dizziness exceeds 5/10." class="w-full text-xs border-slate-300 rounded-lg p-2.5 border focus:ring-teal-500 focus:border-teal-500">{{ active_presc.notes | default('') }}</textarea>
+            </div>
+        </div>
+
+        <!-- Master Exercise Library by Category -->
+        <div class="space-y-6">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fas fa-layer-group text-teal-600"></i>
+                    Master Exercise Library & Prescription Builder
+                </h3>
+                <span class="text-xs font-bold text-slate-500" id="selected-counter">0 exercises selected</span>
+            </div>
+
+            {% set active_exercise_ids = [] %}
+            {% for ex in active_presc.exercises %}
+                {% set _ = active_exercise_ids.append(ex.exercise_id) %}
+            {% endfor %}
+
+            <!-- Category Groups -->
+            {% for cat_key, cat_meta in exercise_categories.items() %}
+            <div class="glass-card rounded-2xl overflow-hidden border border-slate-200">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-teal-600/10 text-teal-700 border border-teal-600/20 flex items-center justify-center text-sm">
+                            <i class="fas {{ cat_meta.icon }}"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">{{ cat_meta.title }}</h4>
+                            <span class="text-[11px] text-slate-500">Select exercises to prescribe in this category</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 space-y-4">
+                    {% for ex in exercise_master if ex.category == cat_key %}
+                    {% set is_active = ex.id in active_exercise_ids %}
+                    {% set current_custom = namespace(dosage=ex.default_dosage, freq=ex.frequency, pos=ex.position, surf=ex.surface, notes='') %}
+                    {% for act in active_presc.exercises if act.exercise_id == ex.id %}
+                        {% set current_custom.dosage = act.custom_dosage %}
+                        {% set current_custom.freq = act.frequency %}
+                        {% set current_custom.pos = act.position %}
+                        {% set current_custom.surf = act.surface %}
+                        {% set current_custom.notes = act.notes %}
+                    {% endfor %}
+
+                    <div class="exercise-card rounded-xl border border-slate-200 p-4 transition-all duration-200 {% if is_active %}selected{% endif %}" id="card-{{ ex.id }}">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" name="selected_exercises" value="{{ ex.id }}" id="chk-{{ ex.id }}" class="exercise-checkbox mt-1 w-5 h-5 text-teal-600 rounded border-slate-300 focus:ring-teal-500 cursor-pointer" onchange="toggleExercise('{{ ex.id }}')" {% if is_active %}checked{% endif %}>
+                                <div>
+                                    <label for="chk-{{ ex.id }}" class="text-sm font-bold text-slate-900 cursor-pointer hover:text-teal-700 block">
+                                        {{ ex.name }}
+                                    </label>
+                                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">{{ ex.description }}</p>
+                                    
+                                    <div class="flex items-center gap-3 mt-2">
+                                        <a href="{{ ex.video_url }}" target="_blank" class="text-[11px] text-teal-600 hover:text-teal-800 font-semibold flex items-center gap-1">
+                                            <i class="fas fa-external-link-alt text-[9px]"></i> View Technique Video / Protocol
+                                        </a>
+                                        <span class="text-[11px] text-slate-400">·</span>
+                                        <span class="text-[11px] text-slate-500">Target: {{ ex.target_condition | join(', ') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dosage Inputs (Revealed when selected or configured) -->
+                        <div class="mt-4 pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs" id="inputs-{{ ex.id }}">
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Prescribed Dosage / Reps:</label>
+                                <input type="text" name="dosage_{{ ex.id }}" id="dosage-{{ ex.id }}" value="{{ current_custom.dosage }}" class="w-full border-slate-300 rounded-md p-1.5 border font-medium focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Frequency:</label>
+                                <input type="text" name="freq_{{ ex.id }}" id="freq-{{ ex.id }}" value="{{ current_custom.freq }}" class="w-full border-slate-300 rounded-md p-1.5 border font-medium focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Body Position & Surface:</label>
+                                <input type="text" name="position_{{ ex.id }}" id="pos-{{ ex.id }}" value="{{ current_custom.pos }} ({{ current_custom.surf }})" class="w-full border-slate-300 rounded-md p-1.5 border font-medium focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Special Cues & Precautions:</label>
+                                <input type="text" name="notes_{{ ex.id }}" id="notes-{{ ex.id }}" value="{{ current_custom.notes }}" placeholder="e.g. Stop if headache occurs" class="w-full border-slate-300 rounded-md p-1.5 border font-medium focus:ring-teal-500">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Submission Bar -->
+        <div class="sticky bottom-4 bg-slate-900 text-white p-4 rounded-2xl shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-slate-700 z-30">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></div>
+                <div>
+                    <span class="text-xs font-bold text-slate-200 block">Ready to assign to client?</span>
+                    <span class="text-[11px] text-slate-400">Prescription updates client portal & syncs to OneDrive cloud ledger</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <button type="submit" class="w-full sm:w-auto bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-slate-950 font-black px-6 py-2.5 rounded-xl shadow-lg transition transform hover:scale-105 text-sm flex items-center justify-center gap-2">
+                    <i class="fas fa-save"></i>
+                    <span>Save & Assign to Client</span>
+                </button>
+            </div>
+        </div>
+
+    </form>
+
+    <!-- Master Presets JSON for client-side instant selection -->
+    <script>
+        const PRESETS = {{ exercise_presets | tojson | safe }};
+        const MASTER_EXERCISES = {{ exercise_master | tojson | safe }};
+
+        function updateCounter() {
+            const checked = document.querySelectorAll('.exercise-checkbox:checked').length;
+            document.getElementById('selected-counter').innerText = `${checked} exercise${checked === 1 ? '' : 's'} selected`;
+        }
+
+        function toggleExercise(exId) {
+            const chk = document.getElementById(`chk-${exId}`);
+            const card = document.getElementById(`card-${exId}`);
+            if (chk.checked) {
+                card.classList.add('selected');
+            } else {
+                card.classList.remove('selected');
+            }
+            updateCounter();
+        }
+
+        function applyPreset() {
+            const selector = document.getElementById('preset-selector');
+            const key = selector.value;
+            if (!key || !PRESETS[key]) return;
+
+            const preset = PRESETS[key];
+            document.getElementById('prescription_title').value = preset.title;
+            document.getElementById('overall_notes').value = preset.description;
+
+            // Uncheck all first
+            document.querySelectorAll('.exercise-checkbox').forEach(cb => {
+                cb.checked = false;
+                const card = document.getElementById(`card-${cb.value}`);
+                if (card) card.classList.remove('selected');
+            });
+
+            // Check preset items and apply dosages
+            preset.exercises.forEach(item => {
+                const cb = document.getElementById(`chk-${item.exercise_id}`);
+                const card = document.getElementById(`card-${item.exercise_id}`);
+                const dosageInput = document.getElementById(`dosage-${item.exercise_id}`);
+                const notesInput = document.getElementById(`notes-${item.exercise_id}`);
+
+                if (cb) {
+                    cb.checked = true;
+                    if (card) card.classList.add('selected');
+                }
+                if (dosageInput && item.custom_dosage) {
+                    dosageInput.value = item.custom_dosage;
+                }
+                if (notesInput && item.notes) {
+                    notesInput.value = item.notes;
+                }
+            });
+
+            updateCounter();
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!document.getElementById('prescribed_date').value) {
+                document.getElementById('prescribed_date').value = new Date().toISOString().split('T')[0];
+            }
+            updateCounter();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frequently Asked Questions (FAQ) & Patient Help Guide — The Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .faq-accordion[open] summary svg {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+    <!-- Navigation Header -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-md">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <a href="/" class="flex items-center space-x-3 hover:opacity-90 transition">
+                    <div class="bg-teal-600 text-white rounded-xl p-2.5 shadow-md flex items-center justify-center">
+                        <i class="fas fa-brain text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                            The Zero Øut Method™
+                            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">Help & Knowledgebase</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">Brian Werner, PT, MPT · Patient & Clinical FAQ</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <a href="/client/login" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white shadow transition flex items-center gap-1.5">
+                    <i class="fas fa-folder-open"></i> Patient Portal Login
+                </a>
+                <a href="/" class="text-xs font-semibold px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Search Section -->
+    <header class="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-b border-slate-800 py-12 px-6 text-center">
+        <div class="max-w-3xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-400 text-xs font-bold uppercase tracking-wider mb-4">
+                <i class="fas fa-circle-question"></i> Help Center & FAQ
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight mb-3">
+                How can we help you today?
+            </h2>
+            <p class="text-slate-400 text-sm sm:text-base mb-8 max-w-xl mx-auto">
+                Find answers to common questions about your digital questionnaires, uploading medical records, consultations, and The Zero Øut Method™.
+            </p>
+
+            <!-- Search Bar -->
+            <div class="relative max-w-xl mx-auto">
+                <i class="fas fa-search absolute left-4 top-3.5 text-slate-400 text-base"></i>
+                <input type="text" id="faqSearchInput" onkeyup="filterFAQ()" placeholder="Search questions (e.g., upload letters, login, CTSIB, Outlook)..."
+                       class="w-full bg-slate-900 border border-slate-700 rounded-2xl pl-12 pr-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/30 shadow-lg transition">
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap items-center justify-center gap-2 mt-6">
+                <button type="button" onclick="setCategoryFilter('all', this)" class="category-pill active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white shadow transition">
+                    All Topics
+                </button>
+                <button type="button" onclick="setCategoryFilter('mdds', this)" class="category-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    MdDS Symptoms & Coping Tips
+                </button>
+                <button type="button" onclick="setCategoryFilter('portal', this)" class="category-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    Portal & Uploads
+                </button>
+                <button type="button" onclick="setCategoryFilter('mobile', this)" class="category-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    <i class="fab fa-apple mr-1"></i> iPhone & Mobile Setup
+                </button>
+                <button type="button" onclick="setCategoryFilter('clinical', this)" class="category-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    The Zero Øut Method™
+                </button>
+                <button type="button" onclick="setCategoryFilter('balance', this)" class="category-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    Balance & CTSIB Testing
+                </button>
+                <button type="button" onclick="setCategoryFilter('consultations', this)" class="category-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    Consultations & Privacy
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main FAQ Content Container -->
+    <main class="container max-w-4xl mx-auto p-6 my-8">
+
+        <div id="noResultsMsg" class="hidden text-center py-12 text-slate-400">
+            <i class="fas fa-magnifying-glass text-4xl mb-3 opacity-40"></i>
+            <p class="font-semibold text-lg">No matching questions found.</p>
+            <p class="text-xs text-slate-500 mt-1">Try searching for different keywords or browse the categories above.</p>
+        </div>
+
+        <div class="space-y-4" id="faqList">
+
+            <!-- 0. MDDS SYMPTOMS & COPING TIPS (CITED FROM MDDS FOUNDATION) -->
+            <div class="faq-item" data-category="mdds" data-keywords="mdds symptoms rocking swaying bobbing motion paradox car ride trampoline floating gravitational pull foundation">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group" open>
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-water text-cyan-400"></i>
+                            What are the specific symptoms of Mal de Débarquement Syndrome (MdDS)?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-3">
+                        <p><strong>Mal de Débarquement Syndrome (MdDS)</strong> is a neurological disorder characterized by a persistent phantom perception of motion. According to the diagnostic criteria published by the <strong>MdDS Foundation</strong>, core symptoms include:</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs my-3">
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700 space-y-1.5">
+                                <strong class="text-cyan-400 block text-sm"><i class="fas fa-arrows-up-down-left-right mr-1.5"></i> Core Oscillatory Sensations</strong>
+                                <ul class="list-disc list-inside text-slate-300 space-y-1">
+                                    <li>Persistent <strong>rocking</strong>, <strong>swaying</strong>, or <strong>bobbing</strong> (often described as feeling "on a boat" or "walking on a mattress/trampoline").</li>
+                                    <li>A constant gravitational pull or feeling of heaviness.</li>
+                                    <li>Imbalance, unsteadiness, or a staggering gait when standing still or walking.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700 space-y-1.5">
+                                <strong class="text-teal-400 block text-sm"><i class="fas fa-car mr-1.5"></i> The "Motion Paradox" Indicator</strong>
+                                <p class="text-slate-300">A key diagnostic hallmark of MdDS is that oscillatory sensations <strong>temporarily improve or completely vanish while in passive motion</strong> (such as riding as a passenger in a car or train).</p>
+                            </div>
+                        </div>
+
+                        <p><strong>Secondary & Associated Symptoms:</strong></p>
+                        <ul class="list-disc list-inside text-slate-300 space-y-1 pl-2 text-xs">
+                            <li><strong>Visual Motion Intolerance:</strong> Extreme sensitivity to screen scrolling, busy patterns, fluorescent lighting, or fast-moving visual environments.</li>
+                            <li><strong>Cognitive Fatigue ("Brain Fog"):</strong> Difficulty concentrating, multitasking, or recalling words.</li>
+                            <li><strong>Secondary Anxiety & Sensory Overload:</strong> Nervous system hyper-arousal triggered by crowded or visually chaotic spaces.</li>
+                            <li><strong>Headaches & Neck Tension:</strong> Chronic cervicogenic stiffness from subconscious postural guarding.</li>
+                        </ul>
+
+                        <div class="bg-cyan-950/30 border border-cyan-800/40 p-3 rounded-xl text-xs text-cyan-300 flex items-center justify-between flex-wrap gap-2">
+                            <span><i class="fas fa-book-medical mr-1.5"></i> <strong>Clinical Citation:</strong> Information curated from the <em>MdDS Foundation Diagnostic & Symptom Guidelines</em>.</span>
+                            <a href="https://mddsfoundation.org/symptoms/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-200 underline font-semibold flex items-center gap-1">
+                                View Official Symptoms on MdDS Foundation &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <div class="faq-item" data-category="mdds" data-keywords="mdds coping tips living with mdds travel car ride screens fatigue pacing support foundation">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-hand-holding-heart text-teal-400"></i>
+                            What are practical coping tips for living with MdDS?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-3">
+                        <p>Living with MdDS requires proactive lifestyle modifications and sensory pacing. The <strong>MdDS Foundation</strong> and clinical vestibular specialists recommend the following coping strategies:</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs my-2">
+                            <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                <strong class="text-teal-400 block mb-1"><i class="fas fa-car-side mr-1"></i> Travel & Motion Management</strong>
+                                <ul class="list-disc list-inside text-slate-300 space-y-1">
+                                    <li>When traveling by car, sit in the front passenger seat and keep your eyes on the horizon.</li>
+                                    <li>Take regular breaks every 1–2 hours during long drives to stretch and re-ground your proprioception.</li>
+                                    <li>Avoid reading or looking at smartphones while in moving vehicles.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                <strong class="text-cyan-400 block mb-1"><i class="fas fa-display mr-1"></i> Screen & Visual Comfort</strong>
+                                <ul class="list-disc list-inside text-slate-300 space-y-1">
+                                    <li>Enable "Dark Mode", reduce screen refresh flashing, and limit fast vertical scrolling.</li>
+                                    <li>Wear FL-41 tinted or polarized lenses when exposed to harsh fluorescent lighting or supermarket aisles.</li>
+                                    <li>Take 20-second visual rest breaks every 20 minutes (the 20-20-20 rule).</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                <strong class="text-amber-400 block mb-1"><i class="fas fa-battery-half mr-1"></i> Energy Pacing & Sleep</strong>
+                                <ul class="list-disc list-inside text-slate-300 space-y-1">
+                                    <li>Prioritize consistent sleep hygiene, as sleep deprivation directly amplifies vestibular rocking.</li>
+                                    <li>Pace cognitive tasks and schedule quiet rest intervals before fatigue sets in.</li>
+                                    <li>Incorporate gentle somatic tracking and calm diaphragmatic breathing to regulate autonomic tone.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                <strong class="text-emerald-400 block mb-1"><i class="fas fa-user-doctor mr-1"></i> Doctor Communication</strong>
+                                <ul class="list-disc list-inside text-slate-300 space-y-1">
+                                    <li>Use descriptive language (e.g., <em>"constant internal bobbing/swaying"</em>) rather than the generic term "dizzy".</li>
+                                    <li>Share the international MdDS Diagnostic Criteria with your medical team.</li>
+                                    <li>Track your daily trajectory in your Patient Portal to provide objective data.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-teal-950/30 border border-teal-800/40 p-3 rounded-xl text-xs text-teal-300 flex items-center justify-between flex-wrap gap-2">
+                            <span><i class="fas fa-lightbulb mr-1.5"></i> <strong>Source Reference:</strong> Coping recommendations adapted from the <em>MdDS Foundation Living & Coping Resource Library</em>.</span>
+                            <a href="https://mddsfoundation.org/coping-tips/" target="_blank" rel="noopener noreferrer" class="text-teal-400 hover:text-teal-200 underline font-semibold flex items-center gap-1">
+                                View Official Coping Tips on MdDS Foundation &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- 1. PORTAL & UPLOADS -->
+            <div class="faq-item" data-category="portal" data-keywords="upload documents letters doctor neurologist mri records scans attachments pdf">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group" open>
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-file-arrow-up text-teal-400"></i>
+                            How do I upload letters from my Consultant Neurologist, MRI scans, or medical reports?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-3">
+                        <p>You can securely upload your medical documents at any time through your <strong>Patient Portal Vault</strong>:</p>
+                        <ol class="list-decimal list-inside space-y-2 text-slate-300 pl-2">
+                            <li>Go to <a href="/client/login" class="text-teal-400 underline font-semibold hover:text-teal-300">Patient Portal Login</a>.</li>
+                            <li>Enter your <strong>Client ID</strong> (provided in your welcome email) and your <strong>Date of Birth (DOB)</strong>.</li>
+                            <li>Inside your dashboard, scroll to the <strong>Medical Document Vault</strong> section.</li>
+                            <li>Select your PDF files or pictures (letters from neurologists, vestibular reports, MRI results, medication lists) and click <strong>"Upload to File"</strong>.</li>
+                        </ol>
+                        <div class="bg-teal-950/40 border border-teal-800/50 p-3 rounded-xl text-xs text-teal-300">
+                            <strong>Note:</strong> All uploaded files stream directly into your private OneDrive clinical folder using enterprise-grade encryption. Your provider is automatically notified the moment your files are attached.
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <div class="faq-item" data-category="portal" data-keywords="finish questionnaires complete intake add information more forms after">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-clipboard-check text-teal-400"></i>
+                            I finished all my questionnaires, but I want to add more information. How do I get back in?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-3">
+                        <p>If you have already submitted your assigned questionnaires, your responses are safely locked into your clinical file. You can still access your file anytime:</p>
+                        <ul class="list-disc list-inside space-y-1.5 text-slate-300 pl-2">
+                            <li><strong>Re-click your original link:</strong> Simply click the link in your original welcome email. The system will recognize that your forms are complete and automatically take you to your <strong>Results & Document Vault</strong> screen.</li>
+                            <li><strong>Direct Login:</strong> Visit <a href="/client/login" class="text-teal-400 underline font-semibold">/client/login</a> and enter your Client ID and Date of Birth to access your results, daily check-in logs, and document uploader.</li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+            <div class="faq-item" data-category="portal" data-keywords="outlook btinternet email account microsoft gmail yahoo booking">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-envelope-open-text text-teal-400"></i>
+                            Do I need a Microsoft or Outlook account to use this portal or book an evaluation?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-2">
+                        <p><strong>No, absolutely not.</strong> You do not need an Outlook, Microsoft, or special software account.</p>
+                        <p>You can use any email address (such as <code>@btinternet.com</code>, <code>@gmail.com</code>, <code>@yahoo.com</code>, <code>@icloud.com</code>, etc.). The portal runs entirely inside your standard web browser (Chrome, Safari, Edge, Firefox) on your computer, iPad, tablet, or smartphone.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="faq-item" data-category="portal" data-keywords="save resume interrupted progress fast track token">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-floppy-disk text-teal-400"></i>
+                            What happens if I get fatigued or interrupted while completing my forms?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-2">
+                        <p>We recognize that reading screens and rating symptoms can cause visual and cognitive fatigue for vestibular patients. For this reason, our system includes <strong>Automated Fast-Track Progress Saving</strong>:</p>
+                        <p>Every time you submit an individual form, your progress is permanently recorded. If you need to rest, simply close your browser. When you are ready to resume, click your email link again and you will immediately pick up on the very next form without repeating any questions.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MOBILE & APP SETUP: IPHONE / SAFARI ADD TO HOME SCREEN -->
+            <div class="faq-item" data-category="mobile" data-keywords="iphone safari add to home screen missing icon shortcut apple phone in-app browser gmail mail share sheet edit actions screen time">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fab fa-apple text-teal-400"></i>
+                            iPhone Setup: How do I add the Portal or Optokinetic Generator to my Home Screen (Missing "Add to Home Screen" fix)?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-4">
+                        <p>Adding the <strong>Patient Portal</strong> or <strong>Optokinetic Flow Generator</strong> to your iPhone Home Screen allows it to launch instantly just like a native mobile app without typing URLs each day.</p>
+
+                        <div class="bg-amber-950/30 border border-amber-800/40 p-3.5 rounded-xl text-xs text-amber-200 flex items-start gap-2.5">
+                            <i class="fas fa-circle-exclamation text-amber-400 text-base mt-0.5"></i>
+                            <div>
+                                <strong>Why is "Add to Home Screen" missing?</strong><br>
+                                If you cannot find the "Add to Home Screen" button, it is almost always because the link was opened inside an <em>in-app browser</em> (such as the Gmail, Mail, Facebook, or WhatsApp app) rather than standalone <strong>Safari</strong>, or the action is tucked under "Edit Actions...".
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 mt-2">
+                            <!-- Step 1 -->
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <div class="flex items-center gap-2 text-teal-400 font-bold text-sm mb-1.5">
+                                    <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-xs border border-teal-500/40">1</span>
+                                    Step 1: Ensure the Link is Open in Standalone Safari
+                                </div>
+                                <p class="text-xs text-slate-300 mb-2">Third-party email apps and in-app web viewers do not permit adding icons directly to the iOS Home Screen.</p>
+                                <ul class="list-disc list-inside text-xs text-slate-300 space-y-1 pl-1">
+                                    <li>Look at the top or bottom of your screen. If you see a small <strong>Safari icon (a compass)</strong> or an <em>"Open in Browser"</em> option, tap it to move the page into Safari.</li>
+                                    <li><strong>Alternative:</strong> Tap the address bar, copy the URL, open the standalone <strong>Safari app</strong>, paste the link into the address field, and hit <em>Go</em>.</li>
+                                </ul>
+                                <div class="mt-2 text-[11px] text-teal-300/90 font-mono bg-slate-900/60 p-2 rounded border border-slate-700/60">
+                                    <i class="fas fa-check-circle text-teal-400 mr-1"></i> <strong>Verification:</strong> Confirm that the standard Safari bottom toolbar appears (with back/forward arrows and the open book icon).
+                                </div>
+                            </div>
+
+                            <!-- Step 2 -->
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <div class="flex items-center gap-2 text-teal-400 font-bold text-sm mb-1.5">
+                                    <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-xs border border-teal-500/40">2</span>
+                                    Step 2: Open the Safari Share Menu
+                                </div>
+                                <p class="text-xs text-slate-300 mb-2">Tap the <strong>Share button</strong> (the square with an arrow pointing upward <i class="fas fa-arrow-up-from-bracket mx-0.5 text-teal-400"></i>) located in the center of the bottom toolbar.</p>
+                                <div class="text-[11px] text-teal-300/90 font-mono bg-slate-900/60 p-2 rounded border border-slate-700/60">
+                                    <i class="fas fa-check-circle text-teal-400 mr-1"></i> <strong>Verification:</strong> The iOS Share Sheet will slide up from the bottom showing contact suggestions and app icons.
+                                </div>
+                            </div>
+
+                            <!-- Step 3 -->
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <div class="flex items-center gap-2 text-teal-400 font-bold text-sm mb-1.5">
+                                    <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-xs border border-teal-500/40">3</span>
+                                    Step 3: Reveal "Add to Home Screen"
+                                </div>
+                                <p class="text-xs text-slate-300 mb-2">Scroll down past the row of contact suggestions and app icons into the vertical list of text actions (such as Copy, Add to Reading List, etc.).</p>
+                                <ul class="list-disc list-inside text-xs text-slate-300 space-y-1 pl-1">
+                                    <li>If you see <strong>"Add to Home Screen"</strong>, tap it.</li>
+                                    <li><strong>If not visible:</strong> Scroll to the very bottom and tap <span class="text-white font-semibold">"Edit Actions..."</span>. Look under the <em>"Other Actions"</em> section for "Add to Home Screen", tap the green plus sign (<span class="text-emerald-400 font-bold">+</span>) or switch its toggle to On, and tap <strong>Done</strong>.</li>
+                                </ul>
+                                <div class="mt-2 text-[11px] text-teal-300/90 font-mono bg-slate-900/60 p-2 rounded border border-slate-700/60">
+                                    <i class="fas fa-check-circle text-teal-400 mr-1"></i> <strong>Verification:</strong> "Add to Home Screen" now permanently appears in your active Share Sheet menu.
+                                </div>
+                            </div>
+
+                            <!-- Step 4 -->
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <div class="flex items-center gap-2 text-teal-400 font-bold text-sm mb-1.5">
+                                    <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-xs border border-teal-500/40">4</span>
+                                    Step 4: Name and Save the Shortcut
+                                </div>
+                                <p class="text-xs text-slate-300 mb-2">Tap <strong>"Add to Home Screen"</strong>. A preview screen will appear displaying the app icon and default title (e.g. <em>Zero Out Portal</em> or <em>OPK Flow</em>). Edit the name if desired, then tap <strong>Add</strong> in the top-right corner.</p>
+                                <div class="text-[11px] text-teal-300/90 font-mono bg-slate-900/60 p-2 rounded border border-slate-700/60">
+                                    <i class="fas fa-check-circle text-teal-400 mr-1"></i> <strong>Verification:</strong> Safari will minimize and take you to your iPhone Home Screen with your new shortcut icon ready for 1-tap launch.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Screen Time Restriction Troubleshooting -->
+                        <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-xl text-xs text-slate-400 space-y-1">
+                            <strong class="text-slate-200 block"><i class="fas fa-lock text-teal-400 mr-1"></i> Still Missing? Check Screen Time Content Restrictions:</strong>
+                            <p>If "Add to Home Screen" remains missing even inside Safari and under "Edit Actions", open your iPhone <strong>Settings &rarr; Screen Time &rarr; Content & Privacy Restrictions</strong> and ensure Safari modifications and Web Content restrictions are allowed.</p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- 2. THE ZERO OUT METHOD & CLINICAL PROTOCOLS -->
+            <div class="faq-item" data-category="clinical" data-keywords="what is zero out method brian werner vestibular mdds pppd migraine">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-dna text-cyan-400"></i>
+                            What is The Zero Øut Method™?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-3">
+                        <p><strong>The Zero Øut Method™</strong> is an advanced clinical and neuro-sensory optimization framework developed by <strong>Brian Werner, PT, MPT</strong>, one of the world's leading vestibular rehabilitation authorities.</p>
+                        <p>It is specifically engineered to address persistent, complex motion sensitivity and neuro-sensory mismatch conditions, including:</p>
+                        <ul class="list-disc list-inside space-y-1 text-slate-300 pl-2">
+                            <li><strong>Mal de Débarquement Syndrome (MdDS)</strong></li>
+                            <li><strong>Persistent Postural-Perceptual Dizziness (PPPD)</strong></li>
+                            <li><strong>Vestibular Migraine (VM)</strong></li>
+                            <li><strong>Visual Vertigo / Optokinetic Motion Sensitivity</strong></li>
+                            <li><strong>Post-Concussion Dizziness & Cervicogenic Imbalance</strong></li>
+                            <li><strong>Vestibular Omission & Fall Risk</strong></li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+            <div class="faq-item" data-category="clinical" data-keywords="opk optokinetic flow generator stimulation visual motion">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-arrows-spin text-cyan-400"></i>
+                            How does Optokinetic (OPK) Flow and visual stimulation help my recovery?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-2">
+                        <p>In conditions like MdDS, PPPD, and visual vertigo, the brain's vestibular-ocular reflexes (VOR) and sensory integration centers develop a maladaptive rhythm or an over-reliance on visual cues.</p>
+                        <p>By delivering mathematically calibrated optokinetic flow patterns (e.g., vertical stripes, rotational deep space starfields, and 3D spherical flows) synchronized with specific head movements, The Zero Øut Method™ "re-zeros" the central vestibular clock and recalibrates how the brain processes full-field motion.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="faq-item" data-category="clinical" data-keywords="retest 4 6 weeks why repeat questionnaires longitudinal tracking">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-chart-line-up text-cyan-400"></i>
+                            Why will I be asked to repeat these same questionnaires in 4 to 6 weeks?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-2">
+                        <p>Tracking your progress over time is one of the most vital components of your program. Retesting your standardized scores (such as the Dizziness Handicap Inventory, MdDS Severity Scale, and Balance Confidence) after 4 to 6 weeks enables us to:</p>
+                        <ul class="list-disc list-inside space-y-1 text-slate-300 pl-2">
+                            <li>Objectively measure the reduction in your symptom severity and physical handicap.</li>
+                            <li>Quantify your neurological adaptation and recovery delta ($\Delta$).</li>
+                            <li>Fine-tune your protocol speeds, frequencies, and exercise progressions based on measurable clinical data.</li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+            <!-- 3. BALANCE & CTSIB TESTING -->
+            <div class="faq-item" data-category="balance" data-keywords="ctsib balance test 6 condition iphone som vis vest sensory score vr goggles darkness eyes open">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-person-walking text-amber-400"></i>
+                            What is the CTSIB 6-Condition Balance Test and what do the scores mean?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-3">
+                        <p>The <strong>Clinical Test of Sensory Interaction on Balance (CTSIB)</strong> evaluates the three primary sensory systems your body uses to stay upright: your <strong>Somatosensory</strong> system (surface/feet), your <strong>Visual</strong> system (eyes), and your <strong>Vestibular</strong> system (inner ear otoliths and canals).</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                            <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                <strong class="text-teal-400 block mb-1">Somatosensory (SOM)</strong>
+                                Measures your ability to maintain balance relying on foot mechanoreceptors when vision is removed in VR darkness (C2) or challenged with OPK flow (C3).
+                            </div>
+                            <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                <strong class="text-cyan-400 block mb-1">Visual Dominance (VIS)</strong>
+                                Measures your dependence on visual references when foot proprioception is compromised on foam (C4).
+                            </div>
+                            <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                <strong class="text-amber-400 block mb-1">Vestibular Isolation (VEST)</strong>
+                                Isolates your inner ear balance system by eliminating surface cues on foam and removing vision via VR goggles darkness with eyes open (C5 & C6).
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400">All three sensory scores are calculated symmetrically relative to your baseline Condition 1 stability: <code>Score = ((Pre + Post)/2) / C1 * 100</code>.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="faq-item" data-category="balance" data-keywords="vr goggles eyes open darkness balance testing bell phenomenon eyelids somatosensory crutch otolith canal isolation ctsib c2 c5">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-vr-cardboard text-teal-400"></i>
+                            Why do we test in pitch-black VR goggles with eyes OPEN instead of closing our eyes?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-3">
+                        <p>In The Zero Øut Method™ balance protocol, during darkness trials (<strong>Condition 2</strong> and <strong>Condition 5</strong>), patients wear VR goggles and keep their <strong>eyes OPEN in total pitch-black darkness</strong> rather than closing their eyelids. This is a crucial neurobiological distinction:</p>
+
+                        <div class="space-y-2.5 text-xs">
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <strong class="text-teal-400 block mb-1"><i class="fas fa-eye mr-1.5"></i> 1. Prevention of Bell's Phenomenon</strong>
+                                <p class="text-slate-300">When human eyelids close, the eyeballs reflexively and involuntarily rotate upward and inward (Bell's phenomenon). This alters extraocular muscle tension and modulates resting brainstem vestibular nucleus activity. Keeping the eyes <strong>OPEN in total darkness</strong> preserves natural, unconstrained primary gaze alignment.</p>
+                            </div>
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <strong class="text-cyan-400 block mb-1"><i class="fas fa-hand-dots mr-1.5"></i> 2. Elimination of Eyelid Somatosensory Anchors</strong>
+                                <p class="text-slate-300">Closing your eyelids generates mechanical skin-on-skin tactile contact that activates trigeminal mechanoreceptors. The central nervous system can subconsciously use this tactile pressure as a sensory "anchor" to stabilize posture. VR goggle darkness with open eyes strips away this somatosensory crutch.</p>
+                            </div>
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <strong class="text-amber-400 block mb-1"><i class="fas fa-moon mr-1.5"></i> 3. True 0-Lux Scotopic Zero (No Light Leakage or Phosphenes)</strong>
+                                <p class="text-slate-300">Human eyelids are translucent and allow ambient room light and shadows to reach the retina. Pitch-black VR goggles enclose the visual field in absolute 0-lux darkness, delivering pure zero retinal slip without eyelid pressure phosphenes.</p>
+                            </div>
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <strong class="text-emerald-400 block mb-1"><i class="fas fa-ear-listen mr-1.5"></i> 4. Pure Otolithic & Canal Isolation (Condition 5)</strong>
+                                <p class="text-slate-300">On foam in complete darkness with eyes open, surface proprioception is compromised and visual input is absolute zero. This forces 100% of balance control onto the inner ear otoliths and semicircular canals, providing the clinician with an uncontaminated measure of pure vestibular hardware function.</p>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- 4. CONSULTATIONS, PRIVACY & LEGAL -->
+            <div class="faq-item" data-category="consultations" data-keywords="wellness coaching hipaa medicare physical therapy clinical difference">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-shield-heart text-emerald-400"></i>
+                            What is the nature of the consultation (Wellness Coaching vs. Medical Treatment)?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-2">
+                        <p>Our online consultations provide specialized <strong>Sensory Integration & Wellness Coaching</strong> for educational and performance optimization purposes.</p>
+                        <p>Because these remote sessions take place globally without a physician's prescription or certified medical plan of care, they are classified as non-clinical educational wellness coaching. Clients remain under the care of their primary medical physicians and specialists for all medical diagnoses and treatments.</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="faq-item" data-category="consultations" data-keywords="equipment technology computer camera zoom consultation needs">
+                <details class="faq-accordion bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition group">
+                    <summary class="flex justify-between items-center cursor-pointer font-bold text-white text-base list-none">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fas fa-video text-emerald-400"></i>
+                            What equipment do I need for my video consultation?
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-800 text-sm text-slate-300 leading-relaxed space-y-2">
+                        <p>You only need a standard device with an internet connection and a camera:</p>
+                        <ul class="list-disc list-inside space-y-1 text-slate-300 pl-2">
+                            <li>A computer (laptop/desktop) with a webcam, or an iPad / tablet / smartphone.</li>
+                            <li>A quiet, well-lit room where you have a small amount of floor space if balance testing is demonstrated.</li>
+                            <li>Any family member, partner, or caregiver is always welcome to sit with you during the session.</li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+
+        <!-- Contact Support Footer Card -->
+        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/50 border border-slate-800 rounded-2xl p-8 mt-12 text-center shadow-xl">
+            <h3 class="text-xl font-bold text-white mb-2">Still have questions?</h3>
+            <p class="text-xs text-slate-400 mb-6 max-w-md mx-auto">
+                Our clinical coordinator and support team are here to assist you with any questions prior to your session.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <a href="/client/login" class="bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 px-5 rounded-xl shadow transition text-xs flex items-center gap-1.5">
+                    <i class="fas fa-folder-open"></i> Open Patient Portal
+                </a>
+                <a href="https://calendly.com/werner-institute/new-consultation" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold py-2.5 px-5 rounded-xl transition text-xs flex items-center gap-1.5">
+                    <i class="far fa-calendar-alt"></i> Initial Evaluation
+                </a>
+                <a href="https://calendly.com/werner-institute/60min" target="_blank" rel="noopener noreferrer" class="bg-sky-900/60 hover:bg-sky-800/80 text-sky-200 border border-sky-700/60 font-bold py-2.5 px-5 rounded-xl transition text-xs flex items-center gap-1.5">
+                    <i class="fas fa-calendar-check text-sky-400"></i> Weekly Consult
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Copyright Footer -->
+    <footer class="text-center text-xs text-slate-500 py-8 border-t border-slate-900">
+        <p>The Zero Øut Method™ Clinical Intake & Patient Knowledgebase</p>
+        <p class="mt-1 font-mono text-[11px] text-slate-600">Copyright &copy; 2026 Brian Werner, PT, MPT. All Rights Reserved. Patent Pending.</p>
+    </footer>
+
+    <!-- Interactive Search and Filter Script -->
+    <script>
+        let currentCategory = 'all';
+
+        function setCategoryFilter(category, btn) {
+            currentCategory = category;
+            
+            document.querySelectorAll('.category-pill').forEach(b => {
+                b.className = 'category-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition';
+            });
+            btn.className = 'category-pill active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white shadow transition';
+
+            filterFAQ();
+        }
+
+        function filterFAQ() {
+            const query = (document.getElementById('faqSearchInput').value || '').toLowerCase().trim();
+            const items = document.querySelectorAll('.faq-item');
+            let visibleCount = 0;
+
+            items.forEach(item => {
+                const category = item.getAttribute('data-category');
+                const keywords = (item.getAttribute('data-keywords') || '').toLowerCase();
+                const text = item.innerText.toLowerCase();
+
+                const matchesCategory = (currentCategory === 'all') || (category === currentCategory);
+                const matchesQuery = !query || text.includes(query) || keywords.includes(query);
+
+                if (matchesCategory && matchesQuery) {
+                    item.style.display = '';
+                    visibleCount++;
+                    // If user is actively searching, auto-expand matching accordion
+                    if (query.length > 2) {
+                        item.querySelector('details').setAttribute('open', 'true');
+                    }
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            const noResults = document.getElementById('noResultsMsg');
+            if (visibleCount === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

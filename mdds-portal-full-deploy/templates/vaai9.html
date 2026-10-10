@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vestibular Activities Avoidance Instrument (VAAI-9) - Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .radio-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 8px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: 600;
+            background-color: white;
+            color: #334155;
+            user-select: none;
+            width: 100%;
+        }
+        .radio-label:hover {
+            border-color: #0d9488;
+            background-color: #f0fdfa;
+        }
+        input[type="radio"]:checked + .radio-label {
+            background-color: #ccfbf1;
+            border-color: #0d9488;
+            color: #0f766e;
+            box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Missing Question Red Glowing Haze */
+        .missing-question-card {
+            border: 2px solid #ef4444 !important;
+            background-color: #fff1f2 !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2) !important;
+            animation: pulse-red-glow 2s infinite ease-in-out;
+        }
+        @keyframes pulse-red-glow {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 8px 25px rgba(239, 68, 68, 0.2); }
+            50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.4), 0 8px 30px rgba(239, 68, 68, 0.35); }
+        }
+    </style>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-slate-100 min-h-screen py-8 px-4 font-sans pb-16">
+    <div class="max-w-4xl mx-auto bg-white p-6 md:p-10 rounded-2xl shadow-xl border-t-8 border-teal-600">
+        <div class="border-b border-slate-200 pb-4 mb-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">Vestibular Activities Avoidance Instrument (VAAI-9)</h1>
+                <p class="text-sm text-slate-500 mt-1">9-item validated psychometric index measuring fear-avoidance beliefs and activity limitation.</p>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1 bg-teal-50 text-teal-700 border border-teal-200 rounded-full">9 Questions</span>
+        </div>
+        
+        <div class="bg-teal-50/70 border border-teal-200 text-teal-900 p-4 rounded-xl mb-6 text-sm flex justify-between items-center">
+            <div><strong>{{ _('Client Code:') }}</strong> <code class="bg-white px-2 py-0.5 rounded text-teal-800 font-bold border border-teal-200">{{ client_id }}</code></div>
+            <div><strong>{{ _('Condition / Focus:') }}</strong> <span class="font-semibold">{{ diagnosis }}</span></div>
+        </div>
+
+        <p class="text-slate-600 mb-8 border-b border-slate-200 pb-5 text-sm leading-relaxed">
+            <strong>Instructions:</strong> Please rate each statement below based on your experience over the past month from <strong>0 (Completely Disagree)</strong> to <strong>5 (Completely Agree)</strong>.
+        </p>
+
+        <form action="/form/vaai9" method="POST" id="vaaiForm" class="space-y-6" novalidate>
+            <input type="hidden" name="client_id" value="{{ client_id }}">
+            <input type="hidden" name="diagnosis" value="{{ diagnosis }}">
+            <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+            <input type="hidden" name="dob" value="{{ dob }}">
+            <input type="hidden" name="age" value="{{ age }}">
+            <input type="hidden" name="gender" value="{{ gender }}">
+
+            <div class="space-y-5">
+                {% set questions = [
+                    "I avoid physical activity because it might make my dizziness worse.",
+                    "My dizziness prevents me from doing things that require physical exertion.",
+                    "I am afraid that I might injure myself if I do physical activities when dizzy.",
+                    "I restrict my daily activities because I cannot predict when my symptoms will flare up.",
+                    "I avoid places with lots of motion or visual stimulation (e.g., shopping centers, busy streets).",
+                    "I feel that I should not do anything that causes my symptoms to increase.",
+                    "I avoid driving or using public transportation because of my dizziness.",
+                    "My balance problems keep me from doing social activities with friends and family.",
+                    "I worry that my dizziness will never get better if I keep pushing myself."
+                ] %}
+
+                {% for q in questions %}
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 transition-all duration-300 question-card" id="q_card_{{ loop.index }}">
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="font-bold text-slate-800 text-base md:text-lg">
+                            <span class="text-teal-600 mr-1">{{ loop.index }}.</span> {{ q }} <span class="text-rose-500 text-sm">*</span>
+                        </p>
+                        <span class="text-xs font-semibold text-slate-400 status-pill" id="status_pill_{{ loop.index }}">Required</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                        {% set scale_labels = [
+                            ("0", "0 (Disagree)"),
+                            ("1", "1"),
+                            ("2", "2 (Somewhat)"),
+                            ("3", "3"),
+                            ("4", "4"),
+                            ("5", "5 (Agree)")
+                        ] %}
+                        {% for val, lbl in scale_labels %}
+                        <label class="flex">
+                            <input type="radio" name="q{{ loop.index }}" value="{{ val }}" class="hidden" onchange="clearVaaiError({{ loop.index }}, '{{ lbl }}')">
+                            <div class="radio-label"><span class="font-bold">{{ val }}</span></div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div id="error_msg_{{ loop.index }}"></div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-8 pt-4 flex justify-end">
+                <button type="submit" class="w-full sm:w-auto bg-teal-600 text-white py-4 px-10 rounded-xl font-bold text-lg hover:bg-teal-700 transition shadow-lg flex items-center justify-center">
+                    {% if remaining_forms %} {{ _('Next Questionnaire →') }} {% else %} {{ _('Submit Questionnaire') }} {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Persistent Brand Footer -->
+    <footer class="mt-12 py-6 bg-slate-900 text-slate-400 text-xs text-center">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-slate-300 mb-1">© 2026 Brian Werner, PT, MPT. All Rights Reserved. Patent Pending.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Glowing Red Haze Validator -->
+    <script>
+    function clearVaaiError(qIndex, label) {
+        const card = document.getElementById('q_card_' + qIndex);
+        if (card) {
+            card.classList.remove('missing-question-card');
+        }
+        const errMsg = document.getElementById('error_banner_' + qIndex);
+        if (errMsg) errMsg.remove();
+        
+        const pill = document.getElementById('status_pill_' + qIndex);
+        if (pill) {
+            pill.textContent = '✓ ' + label;
+            pill.className = 'text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded border border-teal-200 status-pill';
+        }
+    }
+
+    document.getElementById('vaaiForm').addEventListener('submit', function(e) {
+        let firstMissingCard = null;
+        let missingCount = 0;
+
+        for (let i = 1; i <= 9; i++) {
+            const checked = document.querySelector(`input[name="q${i}"]:checked`);
+            const card = document.getElementById('q_card_' + i);
+            
+            if (!checked) {
+                missingCount++;
+                if (card) {
+                    card.classList.add('missing-question-card');
+                    
+                    if (!document.getElementById('error_banner_' + i)) {
+                        const err = document.createElement('div');
+                        err.id = 'error_banner_' + i;
+                        err.className = 'mt-3 p-2.5 bg-red-100 border border-red-300 text-red-700 text-xs font-bold rounded-lg flex items-center';
+                        err.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-red-500 mr-2"></i> Question ${i} is required — please select a rating (0 to 5).`;
+                        document.getElementById('error_msg_' + i).appendChild(err);
+                    }
+                    
+                    const pill = document.getElementById('status_pill_' + i);
+                    if (pill) {
+                        pill.textContent = 'Missing';
+                        pill.className = 'text-xs font-bold text-red-700 bg-red-100 px-2.5 py-0.5 rounded border border-red-300 status-pill';
+                    }
+
+                    if (!firstMissingCard) {
+                        firstMissingCard = card;
+                    }
+                }
+            }
+        }
+
+        if (missingCount > 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (firstMissingCard) {
+                firstMissingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+    </script>
+</body>
+</html>

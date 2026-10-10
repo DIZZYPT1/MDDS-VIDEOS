@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Form - The Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800">
+    <nav class="bg-teal-700 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <img src="{{ url_for('static', filename='zero_out_logo.png') }}" alt="Logo" class="h-10 w-auto rounded bg-white p-1" onerror="this.style.display='none';">
+                <div>
+                    <h1 class="text-xl font-bold tracking-wide">THE ZERO <span class="text-amber-300 font-extrabold">Ø</span>UT METHOD™</h1>
+                    <p class="text-xs text-teal-100">Clinical Intake & Assessment Dispatcher</p>
+                </div>
+            </div>
+            <a href="/" class="text-sm bg-teal-800 hover:bg-teal-900 text-white font-medium px-4 py-2 rounded-lg transition shadow-sm border border-teal-600">Back to Dashboard</a>
+        </div>
+    </nav>
+    
+    <main class="container mx-auto p-4 md:p-6 mt-4 max-w-3xl">
+        <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6 md:p-8">
+            <div class="border-b border-slate-200 pb-4 mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Assign Questionnaires</h2>
+                    <p class="text-sm text-slate-500">Dispatch diagnosis-tailored clinical assessment batteries to clients.</p>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                    <i class="fa-solid fa-shield-halved mr-1.5 text-teal-600"></i> HIPAA Compliant
+                </span>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- Client Metadata Inputs -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Client Code / Full Name <span class="text-rose-500">*</span></label>
+                        <input type="text" id="clientId" class="w-full border-slate-300 rounded-lg shadow-sm border p-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500" placeholder="e.g. Mary Delillo or BW-118">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Client Email (Auto-Send Direct Link)</label>
+                        <input type="email" id="clientEmail" class="w-full border-slate-300 rounded-lg shadow-sm border p-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500" placeholder="patient@example.com">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Personalized Welcome Note (Included in Email)</label>
+                    <textarea id="personalNote" rows="2" class="w-full border-slate-300 rounded-lg shadow-sm border p-2.5 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500" placeholder="e.g. Welcome! Please complete this clinical intake battery prior to our initial evaluation consultation."></textarea>
+                </div>
+
+                <!-- 1-CLICK PROTOCOL PRESETS -->
+                <div class="bg-slate-100 p-4 rounded-xl border border-slate-200">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5 flex items-center">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2 text-teal-600"></i> 1-Click Diagnosis Protocol Presets
+                    </label>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+                        <button type="button" onclick="selectProtocol('mdds')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-2 rounded-lg text-xs shadow-sm transition flex flex-col items-center justify-center text-center">
+                            <span class="font-bold flex items-center"><i class="fa-solid fa-water mr-1"></i> MdDS Battery</span>
+                            <span class="text-[10px] text-indigo-100 font-normal mt-0.5">Motion Memory / Rocking</span>
+                        </button>
+                        <button type="button" onclick="selectProtocol('pppd')" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 px-2 rounded-lg text-xs shadow-sm transition flex flex-col items-center justify-center text-center">
+                            <span class="font-bold flex items-center"><i class="fa-solid fa-arrows-spin mr-1"></i> PPPD Battery</span>
+                            <span class="text-[10px] text-teal-100 font-normal mt-0.5">Visual Flow / NPQ / VVAS</span>
+                        </button>
+                        <button type="button" onclick="selectProtocol('vestibular')" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 px-2 rounded-lg text-xs shadow-sm transition flex flex-col items-center justify-center text-center">
+                            <span class="font-bold flex items-center"><i class="fa-solid fa-bolt mr-1"></i> Vestibular Battery</span>
+                            <span class="text-[10px] text-amber-100 font-normal mt-0.5">Hypofunction / DHI / VSS</span>
+                        </button>
+                        <button type="button" onclick="selectProtocol('full')" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 px-2 rounded-lg text-xs shadow-sm transition flex flex-col items-center justify-center text-center">
+                            <span class="font-bold flex items-center"><i class="fa-solid fa-layer-group mr-1"></i> Complete</span>
+                            <span class="text-[10px] text-slate-300 font-normal mt-0.5">All Instruments</span>
+                        </button>
+                        <button type="button" onclick="selectProtocol('clear')" class="bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold py-2.5 px-2 rounded-lg text-xs shadow-sm transition flex flex-col items-center justify-center text-center">
+                            <span class="font-bold flex items-center"><i class="fa-solid fa-arrow-rotate-left mr-1"></i> Clear All</span>
+                            <span class="text-[10px] text-slate-500 font-normal mt-0.5">Reset Selection</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CATEGORIZED QUESTIONNAIRE SELECTION -->
+                <div class="space-y-4">
+                    <!-- SECTION 1: LEGAL & CONSENT -->
+                    <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center">
+                            <i class="fa-solid fa-file-contract text-teal-600 mr-2"></i> 1. Legal Agreements & Informed Consent
+                        </div>
+                        <div class="space-y-2.5 text-sm">
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="hold_harmless" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Hold Harmless and Release of Liability Agreement</span>
+                                <span class="ml-auto text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Mandatory</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="consent_private" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Private Pay Wellness Agreement (Consent)</span>
+                                <span class="ml-auto text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Standard</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="consent_medicare" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Medicare Wellness Agreement (Consent)</span>
+                                <span class="ml-auto text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Medicare</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: MdDS SPECIFIC BATTERY -->
+                    <div class="border border-indigo-200 rounded-xl p-4 bg-indigo-50/40 shadow-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-900 mb-3 flex items-center justify-between">
+                            <span class="flex items-center"><i class="fa-solid fa-water text-indigo-600 mr-2"></i> 2. MdDS Specific Instruments</span>
+                            <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded border border-indigo-200">MdDS Cohort</span>
+                        </div>
+                        <div class="space-y-2.5 text-sm">
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-indigo-100/50 transition cursor-pointer">
+                                <input type="checkbox" value="mdds_severity" class="form-checkbox h-4 w-4 text-indigo-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-indigo-950">MdDS Foundation Severity Tracker (Official 0–10 Scale)</span>
+                                    <p class="text-xs text-indigo-700">Measures bobbing, rocking, swaying, and motion memory intensity.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-indigo-100/50 transition cursor-pointer">
+                                <input type="checkbox" value="ssq" class="form-checkbox h-4 w-4 text-indigo-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-indigo-950">Simulator Sickness Questionnaire (SSQ)</span>
+                                    <p class="text-xs text-indigo-700">Quantifies oculomotor strain, nausea, and vection / visual motion intolerance.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-indigo-100/50 transition cursor-pointer">
+                                <input type="checkbox" value="mdds_daily_log" class="form-checkbox h-4 w-4 text-indigo-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-indigo-950">MdDS 4-Week Daily Log</span>
+                                    <p class="text-xs text-indigo-700">Longitudinal somatic check-ins across rehab phases.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: PPPD SPECIFIC BATTERY -->
+                    <div class="border border-teal-200 rounded-xl p-4 bg-teal-50/40 shadow-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-teal-900 mb-3 flex items-center justify-between">
+                            <span class="flex items-center"><i class="fa-solid fa-arrows-spin text-teal-600 mr-2"></i> 3. PPPD Specific Instruments</span>
+                            <span class="text-[11px] font-semibold text-teal-700 bg-teal-100 px-2 py-0.5 rounded border border-teal-200">PPPD Cohort</span>
+                        </div>
+                        <div class="space-y-2.5 text-sm">
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-teal-100/50 transition cursor-pointer">
+                                <input type="checkbox" value="npq" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-teal-950">Niigata PPPD Questionnaire (NPQ)</span>
+                                    <p class="text-xs text-teal-700">Gold standard: Upright posture, active movement, and visual stimulation subscores.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-teal-100/50 transition cursor-pointer">
+                                <input type="checkbox" value="vvas" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-teal-950">Visual Vertigo Analog Scale (VVAS)</span>
+                                    <p class="text-xs text-teal-700">Supermarkets, fluorescent lighting, digital scrolling, and open visual flow triggers.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-teal-100/50 transition cursor-pointer">
+                                <input type="checkbox" value="vaai9" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-teal-950">Vestibular Activities Avoidance Instrument (VAAI-9)</span>
+                                    <p class="text-xs text-teal-700">Measures fear-driven behavioral avoidance and spatial movement restriction.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-teal-100/50 transition cursor-pointer">
+                                <input type="checkbox" value="psfs" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <div>
+                                    <span class="font-semibold text-teal-950">Patient-Specific Functional Scale 2.0 (PSFS)</span>
+                                    <p class="text-xs text-teal-700">Client-selected priority activities limited by chronic postural dizziness.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4: CORE VESTIBULAR & PSYCHOMETRIC (SHARED) -->
+                    <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center justify-between">
+                            <span class="flex items-center"><i class="fa-solid fa-heart-pulse text-rose-500 mr-2"></i> 4. Core Vestibular, Autonomic & Functional Scales (Shared)</span>
+                            <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">All Patients</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm">
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="intake" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Zero Øut Clinical Intake</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="dhi" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Dizziness Handicap Inventory (DHI)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="abc" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Balance Confidence (ABC Scale)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="tsk_d" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Kinesiophobia (TSK-D Scale)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="hads" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Anxiety & Depression (HADS)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="vss" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Vertigo Symptom Scale (VSS)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="phq_gad" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">PHQ-9 & GAD-7 Dual Scale</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="severity" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Zero Øut Severity Index (0–10)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" value="stimulus_log" class="form-checkbox h-4 w-4 text-teal-600 rounded">
+                                <span class="font-medium text-slate-800">Universal Stimulus Log</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fast-Track Option -->
+                <div class="pt-2">
+                    <label class="flex items-center space-x-3 cursor-pointer bg-blue-50/70 p-3.5 rounded-xl border border-blue-200 hover:bg-blue-100/70 transition">
+                        <input type="checkbox" id="fastTrack" class="form-checkbox h-5 w-5 text-blue-600 rounded">
+                        <div>
+                            <span class="text-blue-950 font-bold text-sm block">Fast-Track Mode (Bypass Demographics Form)</span>
+                            <span class="text-blue-700 text-xs">For returning active clients completing ongoing re-tests or daily check-ins.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div id="errorMessage" class="hidden text-rose-600 font-bold text-sm bg-rose-50 p-3 rounded-lg border border-rose-200"></div>
+
+                <button onclick="generateLink()" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3.5 px-4 rounded-xl font-bold text-base transition shadow-md flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Generate Secure Link & Send Email</span>
+                </button>
+            </div>
+            
+            <!-- Result Output Box -->
+            <div id="result" class="mt-8 hidden bg-teal-50/80 p-5 border border-teal-200 rounded-xl">
+                <p class="text-sm text-teal-900 mb-3 font-semibold"></p>
+                <input type="text" id="generatedLink" readonly class="w-full border-teal-300 rounded-lg shadow-sm border p-3 bg-white text-slate-800 font-mono text-sm mb-3 focus:outline-none" onclick="this.select()">
+                <div class="flex space-x-3">
+                    <a id="testLink" href="#" target="_blank" class="flex-1 text-center bg-white border border-teal-600 text-teal-700 py-2.5 rounded-lg hover:bg-teal-50 transition text-sm font-bold shadow-sm">
+                        <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Test Link (Open as Client)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function selectProtocol(type) {
+            // Uncheck all first
+            document.querySelectorAll('.form-checkbox:not(#fastTrack)').forEach(cb => cb.checked = false);
+
+            if (type === 'mdds') {
+                const mddsForms = ['hold_harmless', 'consent_private', 'intake', 'mdds_severity', 'ssq', 'dhi', 'vss', 'hads'];
+                mddsForms.forEach(val => {
+                    const cb = document.querySelector(`.form-checkbox[value="${val}"]`);
+                    if (cb) cb.checked = true;
+                });
+            } else if (type === 'pppd') {
+                const pppdForms = ['hold_harmless', 'consent_private', 'intake', 'npq', 'vvas', 'vaai9', 'psfs', 'dhi', 'hads'];
+                pppdForms.forEach(val => {
+                    const cb = document.querySelector(`.form-checkbox[value="${val}"]`);
+                    if (cb) cb.checked = true;
+                });
+            } else if (type === 'vestibular') {
+                const vestForms = ['hold_harmless', 'consent_private', 'intake', 'dhi', 'vss', 'vvas', 'abc', 'psfs', 'tsk_d'];
+                vestForms.forEach(val => {
+                    const cb = document.querySelector(`.form-checkbox[value="${val}"]`);
+                    if (cb) cb.checked = true;
+                });
+            } else if (type === 'full') {
+                document.querySelectorAll('.form-checkbox:not(#fastTrack)').forEach(cb => cb.checked = true);
+            }
+        }
+
+        async function generateLink() {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.classList.add('hidden');
+            
+            const btn = document.querySelector('button[onclick="generateLink()"]');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Processing & Sending Email...';
+            
+            const clientId = document.getElementById('clientId').value.trim();
+            const clientEmail = document.getElementById('clientEmail').value.trim();
+            const personalNote = document.getElementById('personalNote').value.trim();
+            
+            const checkboxes = document.querySelectorAll('.form-checkbox:checked:not(#fastTrack)');
+            const selectedForms = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (!clientId) {
+                errorDiv.innerText = "Please enter a Client Code or Full Name.";
+                errorDiv.classList.remove('hidden');
+                btn.disabled = false; 
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-2"></i> Generate Secure Link & Send Email';
+                return;
+            }
+            if (selectedForms.length === 0) {
+                errorDiv.innerText = "Please select at least one questionnaire or choose a 1-click protocol above.";
+                errorDiv.classList.remove('hidden');
+                btn.disabled = false; 
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-2"></i> Generate Secure Link & Send Email';
+                return;
+            }
+            
+            const baseUrl = window.location.origin;
+            const fastTrack = document.getElementById('fastTrack').checked;
+            if (fastTrack) {
+                selectedForms.unshift('bypass_demo');
+            }
+            
+            const payload = {
+                client_id: clientId,
+                client_email: clientEmail,
+                personal_note: personalNote,
+                forms: selectedForms,
+                base_url: baseUrl
+            };
+            
+            try {
+                const response = await fetch('/api/assign', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    const resultDiv = document.getElementById('result');
+                    const linkInput = document.getElementById('generatedLink');
+                    const testLink = document.getElementById('testLink');
+                    
+                    linkInput.value = result.link;
+                    testLink.href = result.link;
+                    
+                    if (result.email_sent) {
+                        resultDiv.querySelector('p').innerHTML = `<span class="text-teal-700 font-bold"><i class="fa-solid fa-circle-check text-teal-600 mr-1.5"></i> Success!</span> The official intake packet has been emailed directly to <strong>${clientEmail}</strong>.<br><span class="text-xs text-slate-500">Direct link for your records:</span>`;
+                    } else {
+                        resultDiv.querySelector('p').innerHTML = `<span class="font-bold text-teal-900">Secure link generated successfully:</span> Copy and send this link directly to the client:`;
+                    }
+                    
+                    resultDiv.classList.remove('hidden');
+                } else {
+                    errorDiv.innerText = result.error || "Failed to generate assignment.";
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (e) {
+                errorDiv.innerText = "Server communication error. Please check your connection.";
+                errorDiv.classList.remove('hidden');
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-2"></i> Generate Secure Link & Send Email';
+        }
+    </script>
+
+    <footer class="mt-12 py-6 bg-slate-900 text-slate-400 text-xs text-center border-t border-slate-800">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-slate-300 mb-1">Copyright © 2026 Brian Werner, PT, MPT. All Rights Reserved. Patent Pending.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+        </div>
+    </footer>
+</body>
+</html>

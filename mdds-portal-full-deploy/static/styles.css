@@ -1,0 +1,471 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --primary-color: #0b1c3c; /* Deep Navy */
+  --secondary-color: #14b8a6; /* Vibrant Teal */
+  --accent-color: #f0fdfa; /* Light Teal Tint */
+  --text-main: #334155;
+  --text-muted: #64748b;
+  --bg-color: #ffffff;
+  --bg-gradient: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+  --surface-color: rgba(255, 255, 255, 0.85);
+  
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  
+  --border-radius: 16px;
+  --transition-fast: 0.2s ease;
+  --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-color);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Background Blob for aesthetic */
+.bg-shape {
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 60vw;
+  height: 60vw;
+  background: var(--bg-gradient);
+  border-radius: 50%;
+  z-index: -1;
+  filter: blur(80px);
+  opacity: 0.8;
+  animation: float 10s infinite ease-in-out alternate;
+}
+
+@keyframes float {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(30px) scale(1.05); }
+}
+
+/* Common Components */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 28px;
+  border-radius: 30px;
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  text-decoration: none;
+  border: none;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: white;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:hover {
+  background-color: #1a2c4e;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--primary-color);
+  border: 2px solid var(--primary-color);
+}
+
+.btn-outline:hover {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+/* Glassmorphism Surface */
+.glass-panel {
+  background: var(--surface-color);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-lg);
+  padding: 2.5rem;
+}
+
+/* Landing Page Layout (Image 2 Concept) */
+.landing-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.landing-content h1 {
+  font-size: 3rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  line-height: 1.2;
+  margin-bottom: 1.5rem;
+}
+
+.landing-content p.subtitle {
+  font-size: 1.125rem;
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+}
+
+.feature-list {
+  list-style: none;
+  margin-bottom: 2.5rem;
+}
+
+.feature-list li {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  font-size: 1.05rem;
+  color: var(--text-main);
+}
+
+.feature-list li svg {
+  color: var(--secondary-color);
+  margin-right: 12px;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.action-group {
+  display: flex;
+  gap: 1rem;
+}
+
+/* Laptop Mockup Wrapper */
+.mockup-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  perspective: 1000px;
+}
+
+.laptop-frame {
+  background: #f1f5f9;
+  border-radius: 20px;
+  padding: 12px 12px 24px 12px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  border: 1px solid #e2e8f0;
+  transform: rotateY(-5deg) rotateX(5deg);
+  transition: transform var(--transition-smooth);
+}
+
+.laptop-frame:hover {
+  transform: rotateY(0deg) rotateX(0deg);
+}
+
+.laptop-screen {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  aspect-ratio: 16/10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Mockup UI Inner Details (to look like the portal) */
+.mock-ui-header {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 40px;
+  background: var(--primary-color);
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+}
+.mock-ui-sidebar {
+  position: absolute;
+  top: 40px; left: 0; bottom: 0;
+  width: 80px;
+  background: #1e293b;
+}
+.mock-ui-content {
+  position: absolute;
+  top: 40px; left: 80px; right: 0; bottom: 0;
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: #f8fafc;
+}
+.mock-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  padding: 1rem;
+  border-top: 3px solid var(--secondary-color);
+}
+
+/* Navigation (Top Right) */
+.nav-top {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  z-index: 10;
+}
+
+.lang-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--primary-color);
+}
+
+/* Login Portal Layout (Image 1 Concept) */
+.login-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 4rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 10;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.login-header h2 {
+  font-size: 2.5rem;
+  color: var(--primary-color);
+  margin-bottom: 0.5rem;
+}
+
+.login-header p {
+  color: var(--text-muted);
+}
+
+.login-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  gap: 2rem;
+}
+
+.login-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.option-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+}
+
+.option-card.active {
+  background: var(--accent-color);
+  border-color: var(--secondary-color);
+}
+
+.option-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.option-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.option-icon {
+  width: 48px;
+  height: 48px;
+  background: white;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--secondary-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.option-text h4 {
+  color: var(--primary-color);
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.option-text p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.form-section {
+  padding-left: 2rem;
+  border-left: 1px solid #e2e8f0;
+}
+
+.form-title {
+  font-size: 1.25rem;
+  color: var(--primary-color);
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.radio-group {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.radio-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.radio-label input[type="radio"] {
+  accent-color: var(--primary-color);
+}
+
+.input-group {
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.input-group svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  width: 20px;
+}
+
+.input-field {
+  width: 100%;
+  padding: 14px 14px 14px 44px;
+  border: 1px solid #cbd5e1;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: var(--transition-fast);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--secondary-color);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+}
+
+.submit-btn {
+  margin-top: 1rem;
+  width: 100%;
+  max-width: 120px;
+}
+
+/* Footer Section */
+.footer-info {
+  margin-top: 5rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  width: 100%;
+  max-width: 1000px;
+  z-index: 10;
+  position: relative;
+}
+
+.footer-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.footer-icon {
+  width: 50px;
+  height: 50px;
+  background: white;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  color: var(--secondary-color);
+  flex-shrink: 0;
+}
+
+.footer-text h4 {
+  color: var(--primary-color);
+  margin-bottom: 0.25rem;
+  font-size: 1.05rem;
+}
+
+.footer-text p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.footer-text .btn-outline {
+  margin-top: 0.75rem;
+  padding: 6px 16px;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .landing-container {
+    grid-template-columns: 1fr;
+    padding-top: 6rem;
+  }
+  .login-panel {
+    grid-template-columns: 1fr;
+  }
+  .form-section {
+    padding-left: 0;
+    border-left: none;
+    padding-top: 2rem;
+    border-top: 1px solid #e2e8f0;
+  }
+  .footer-info {
+    grid-template-columns: 1fr;
+  }
+}

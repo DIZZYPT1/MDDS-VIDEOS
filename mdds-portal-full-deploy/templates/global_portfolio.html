@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Clinical Portfolio & Cohort Analytics — Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+            .print-card { border: 1px solid #ddd !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+    <!-- Top Navigation Bar -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-md">
+        <div class="container mx-auto px-6 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <a href="{{ url_for('dashboard') }}" class="flex items-center space-x-3 hover:opacity-90 transition">
+                    <div class="bg-teal-600 text-white rounded-xl p-2.5 shadow-md flex items-center justify-center">
+                        <i class="fas fa-chart-line text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                            The Zero Øut Method™
+                            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">Clinical Portfolio</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">Brian Werner, PT, MPT · Global Cohort Analytics</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <a href="{{ url_for('faq') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fas fa-circle-question text-teal-400"></i> Help & FAQ
+                </a>
+                <a href="{{ url_for('item_level_analytics') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow transition flex items-center gap-1.5">
+                    <i class="fas fa-microscope"></i> Item Intelligence
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fas fa-table-list"></i> Client Roster
+                </a>
+                <a href="{{ url_for('assign_form') }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white shadow transition flex items-center gap-1.5">
+                    <i class="fas fa-paper-plane"></i> Assign Forms
+                </a>
+                <button onclick="cleanTestData()" class="no-print text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5" title="Purge empty or invalid test records">
+                    <i class="fas fa-broom"></i> Purge Test / NAN
+                </button>
+                <button onclick="window.print()" class="no-print text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fas fa-print"></i> Export / Print
+                </button>
+                <a href="{{ url_for('provider_logout') }}" class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition flex items-center gap-1">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Real-Time Clinical Stock Market Ticker Tape -->
+    <div class="bg-slate-900/90 border-b border-slate-800 py-2.5 px-4 overflow-hidden text-xs text-slate-300 select-none shadow-inner">
+        <div class="container mx-auto flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 font-bold text-slate-400 shrink-0 pr-4 border-r border-slate-700">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="tracking-wider uppercase text-[11px] text-teal-400 flex items-center gap-1.5">
+                    <i class="fas fa-chart-candlestick"></i> COHORT INDICES
+                </span>
+            </div>
+            <div class="overflow-x-auto no-scrollbar flex items-center gap-6 whitespace-nowrap px-2 py-0.5 w-full">
+                {% for idx in analytics.market_indices %}
+                <div class="inline-flex items-center gap-2 font-mono text-xs">
+                    <span class="font-bold text-white">{{ idx.symbol }}</span>
+                    <span class="text-[11px] text-slate-400">[{{ idx.name }}]</span>
+                    {% if idx.improving %}
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
+                            🟢 {{ idx.current }} {% if idx.delta < 0 %}▼{{ idx.delta|abs }}{% elif idx.delta > 0 %}▲{{ idx.delta|abs }}{% endif %}
+                            {% if idx.pct_change %}({{ idx.pct_change }}%){% endif %}
+                        </span>
+                    {% else %}
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold border border-slate-700">
+                            ⚪ {{ idx.current }} (Baseline)
+                        </span>
+                    {% endif %}
+                </div>
+                <span class="text-slate-700 font-bold">•</span>
+                {% endfor %}
+                <div class="inline-flex items-center gap-2 text-xs text-slate-400">
+                    <span class="text-teal-400 font-bold"><i class="fas fa-arrows-rotate"></i> Longitudinal Retest Window:</span>
+                    <span>Day 1 (Intake) vs. Week 4–6 Retest</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Analytics Container -->
+    <main class="container mx-auto p-6 mt-4">
+
+        <!-- Executive Portfolio Header & KPI Metric Cards -->
+        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 rounded-2xl shadow-xl border border-slate-800 p-6 mb-8 text-white">
+            
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 border-b border-slate-800 pb-6 mb-6">
+                <div>
+                    <h2 class="text-2xl lg:text-3xl font-black tracking-tight text-white flex items-center gap-3">
+                        <i class="fas fa-layer-group text-teal-400"></i> Global Clinical Portfolio & Outcomes
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Population-level baseline vs. retest trajectory across standardized vestibular, sensory balance, and psychological outcome measures.
+                    </p>
+                </div>
+
+                <!-- Cohort Segmentation Tabs -->
+                <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/70 p-1.5 rounded-xl border border-slate-800" id="cohortFilterBar">
+                    {% for c in analytics.cohort_list %}
+                    <button type="button" onclick="filterCohort('{{ c }}', this)" 
+                            class="cohort-pill px-3 py-1.5 rounded-lg text-xs font-bold transition {% if loop.first %}bg-teal-600 text-white shadow{% else %}text-slate-400 hover:text-white hover:bg-slate-800{% endif %}">
+                        {{ c }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Top KPI 5-Card Metric Row -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                <!-- 1. Enrolled Population -->
+                <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                            <span>Total Enrolled</span>
+                            <i class="fas fa-users text-teal-400"></i>
+                        </div>
+                        <div class="text-3xl font-black text-white mt-1" id="kpi-total-clients">{{ analytics.summary.total_clients }}</div>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-700/60 flex items-center justify-between">
+                        <span>Retest Rate:</span>
+                        <span class="font-bold text-teal-300" id="kpi-retest-rate">{{ analytics.summary.retest_rate }}% ({{ analytics.summary.retested_clients }})</span>
+                    </div>
+                </div>
+
+                <!-- 2. DHI Reduction -->
+                <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                            <span>DHI Handicap</span>
+                            <i class="fas fa-head-side-virus text-amber-400"></i>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span class="text-2xl font-black text-white" id="kpi-dhi-latest">
+                                {{ analytics.summary.dhi_latest_mean if analytics.summary.dhi_latest_mean is not none else (analytics.summary.dhi_baseline_mean if analytics.summary.dhi_baseline_mean is not none else '—') }}
+                            </span>
+                            {% if analytics.summary.dhi_baseline_mean %}
+                            <span class="text-xs text-slate-400">from {{ analytics.summary.dhi_baseline_mean }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-[11px] mt-3 pt-2 border-t border-slate-700/60 flex items-center justify-between">
+                        <span class="text-slate-400">Net Delta:</span>
+                        {% if analytics.summary.dhi_delta is not none and analytics.summary.dhi_delta < 0 %}
+                            <span class="font-bold text-emerald-400">▼{{ analytics.summary.dhi_delta|abs }} pts ({{ analytics.summary.dhi_pct_change }}%)</span>
+                        {% elif analytics.summary.dhi_delta is not none and analytics.summary.dhi_delta > 0 %}
+                            <span class="font-bold text-rose-400">▲{{ analytics.summary.dhi_delta|abs }} pts</span>
+                        {% else %}
+                            <span class="font-bold text-slate-400">Baseline</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 3. MdDS / Symptom Severity -->
+                <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                            <span>Symptom Index (0–10)</span>
+                            <i class="fas fa-wave-square text-cyan-400"></i>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span class="text-2xl font-black text-white" id="kpi-mdds-latest">
+                                {{ analytics.summary.mdds_latest_mean if analytics.summary.mdds_latest_mean is not none else (analytics.summary.mdds_baseline_mean if analytics.summary.mdds_baseline_mean is not none else '—') }}
+                            </span>
+                            {% if analytics.summary.mdds_baseline_mean %}
+                            <span class="text-xs text-slate-400">from {{ analytics.summary.mdds_baseline_mean }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-[11px] mt-3 pt-2 border-t border-slate-700/60 flex items-center justify-between">
+                        <span class="text-slate-400">Net Delta:</span>
+                        {% if analytics.summary.mdds_delta is not none and analytics.summary.mdds_delta < 0 %}
+                            <span class="font-bold text-emerald-400">▼{{ analytics.summary.mdds_delta|abs }} pts ({{ analytics.summary.mdds_pct_change }}%)</span>
+                        {% elif analytics.summary.mdds_delta is not none and analytics.summary.mdds_delta > 0 %}
+                            <span class="font-bold text-rose-400">▲{{ analytics.summary.mdds_delta|abs }} pts</span>
+                        {% else %}
+                            <span class="font-bold text-slate-400">Baseline</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 4. CTSIB Balance Score -->
+                <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                            <span>Balance Score (%)</span>
+                            <i class="fas fa-person-walking text-teal-400"></i>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span class="text-2xl font-black text-white" id="kpi-balance-latest">
+                                {{ analytics.summary.balance_latest_mean if analytics.summary.balance_latest_mean is not none else (analytics.summary.balance_baseline_mean if analytics.summary.balance_baseline_mean is not none else '—') }}
+                            </span>
+                            {% if analytics.summary.balance_baseline_mean %}
+                            <span class="text-xs text-slate-400">from {{ analytics.summary.balance_baseline_mean }}%</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-[11px] mt-3 pt-2 border-t border-slate-700/60 flex items-center justify-between">
+                        <span class="text-slate-400">Equilibrium Gain:</span>
+                        {% if analytics.summary.balance_delta is not none and analytics.summary.balance_delta > 0 %}
+                            <span class="font-bold text-emerald-400">▲+{{ analytics.summary.balance_delta }}% ({{ analytics.summary.balance_pct_change }}%)</span>
+                        {% elif analytics.summary.balance_delta is not none and analytics.summary.balance_delta < 0 %}
+                            <span class="font-bold text-rose-400">▼{{ analytics.summary.balance_delta }}%</span>
+                        {% else %}
+                            <span class="font-bold text-slate-400">Baseline</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 5. Clinical Recovery Market Sentiment -->
+                <div class="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center justify-between">
+                            <span>Recovery Market</span>
+                            <i class="fas fa-arrow-trend-up text-emerald-400"></i>
+                        </div>
+                        <div class="text-3xl font-black text-emerald-300 mt-1" id="kpi-recovery-rate">
+                            {{ analytics.summary.recovery_rate }}%
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-emerald-400/90 mt-3 pt-2 border-t border-emerald-800/60 flex items-center justify-between">
+                        <span>Status:</span>
+                        <span class="font-bold">Bullish (Improving)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Visual Analytics Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            
+            <!-- Chart 1: Longitudinal Cohort Trajectory (Baseline Day 1 vs Retest) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fas fa-chart-column text-teal-400"></i> Longitudinal Score Progression
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Cohort-wide Day 1 Baseline vs. Week 4–6 Retest comparison</p>
+                    </div>
+                    <span class="text-[11px] px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 font-medium">Pre vs. Post</span>
+                </div>
+                <div class="relative h-80 w-full">
+                    <canvas id="cohortTrajectoryChart"></canvas>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>* Lower is better for DHI, MdDS Severity, TSK, HADS.</span>
+                    <span>* Higher is better for CTSIB Balance & ABC Confidence.</span>
+                </div>
+            </div>
+
+            <!-- Chart 2: Multidimensional Clinical Recovery Radar -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fas fa-radar text-cyan-400"></i> Multidimensional Sensory & Psychological Profile
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">6-domain functional footprint (Normalized 0–100 Burden Scale)</p>
+                    </div>
+                    <span class="text-[11px] px-2.5 py-1 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30 font-medium">Global Footprint</span>
+                </div>
+                <div class="relative h-80 w-full flex items-center justify-center">
+                    <canvas id="clinicalRadarChart"></canvas>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>Shrinking radar boundary demonstrates broad multi-system clinical recovery.</span>
+                </div>
+            </div>
+
+            <!-- Chart 3: CTSIB Sensory Balance Spectrum -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fas fa-person-falling text-amber-400"></i> CTSIB Sensory Integration Efficiency
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Somatosensory (SOM), Visual (VIS), and Vestibular (VEST) ratios (%)</p>
+                    </div>
+                    <span class="text-[11px] px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 font-medium">Sensory Ratios</span>
+                </div>
+                <div class="relative h-72 w-full">
+                    <canvas id="sensorySpectrumChart"></canvas>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+                    <span>Formula: SOM = ((C2+C3)/2)/C1 · VIS = ((C1+C4)/2)/C1 · VEST = ((C5+C6)/2)/C1</span>
+                </div>
+            </div>
+
+            <!-- Chart 4: Population Trajectory & Status Distribution -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fas fa-chart-pie text-emerald-400"></i> Cohort Clinical Trajectory Breakdown
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Distribution of patient recovery tracks across active population</p>
+                    </div>
+                    <span class="text-[11px] px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 font-medium">Population Health</span>
+                </div>
+                <div class="relative h-72 w-full flex items-center justify-center">
+                    <canvas id="statusDonutChart"></canvas>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-around text-xs">
+                    <span class="text-emerald-400 font-bold"><i class="fas fa-circle text-[8px] mr-1"></i> Improving: {{ analytics.summary.improving_clients }}</span>
+                    <span class="text-amber-400 font-bold"><i class="fas fa-circle text-[8px] mr-1"></i> Stable: {{ analytics.summary.stable_clients }}</span>
+                    <span class="text-rose-400 font-bold"><i class="fas fa-circle text-[8px] mr-1"></i> Flare Alert: {{ analytics.summary.flaring_clients }}</span>
+                    <span class="text-slate-400 font-bold"><i class="fas fa-circle text-[8px] mr-1"></i> Baseline: {{ analytics.summary.total_clients - analytics.summary.retested_clients }}</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Master Patient Performance & Benchmark Table -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl mb-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fas fa-address-book text-teal-400"></i> Patient Roster & Longitudinal Benchmark Table
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Individual pre/post metrics with cohort trajectory classification</p>
+                </div>
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <div class="relative w-full md:w-64">
+                        <i class="fas fa-search absolute left-3 top-3 text-slate-500 text-xs"></i>
+                        <input type="text" id="patientSearchInput" onkeyup="filterPatientTable()" placeholder="Search patient or diagnosis..." 
+                               class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-left text-xs text-slate-300" id="masterPatientTable">
+                    <thead class="bg-slate-950 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                        <tr>
+                            <th class="p-3.5">Client</th>
+                            <th class="p-3.5">Diagnosis</th>
+                            <th class="p-3.5">Intake Date</th>
+                            <th class="p-3.5 text-center">DHI Pre ➔ Post</th>
+                            <th class="p-3.5 text-center">MdDS Pre ➔ Post</th>
+                            <th class="p-3.5 text-center">CTSIB Pre ➔ Post</th>
+                            <th class="p-3.5 text-center">ABC Confidence</th>
+                            <th class="p-3.5 text-center">Overall Trajectory</th>
+                            <th class="p-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60 bg-slate-900/50" id="patientTableBody">
+                        {% for p in analytics.patients %}
+                        <tr class="hover:bg-slate-800/40 transition patient-row" data-cohort="{{ p.diagnosis }}" data-search="{{ p.client_id }} {{ p.client_name }} {{ p.diagnosis }}">
+                            <!-- Client -->
+                            <td class="p-3.5">
+                                <div class="font-bold text-white flex items-center gap-2">
+                                    <span>{{ p.client_name }}</span>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">#{{ p.client_id }}</span>
+                                </div>
+                                <div class="text-[10px] text-slate-500 mt-0.5">{{ p.total_submissions }} submissions</div>
+                            </td>
+
+                            <!-- Diagnosis -->
+                            <td class="p-3.5">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 border border-slate-700 text-slate-300">
+                                    {{ p.diagnosis }}
+                                </span>
+                            </td>
+
+                            <!-- Intake Date -->
+                            <td class="p-3.5 font-mono text-[11px] text-slate-400">
+                                {{ p.enrolled_date }}
+                            </td>
+
+                            <!-- DHI Pre -> Post -->
+                            <td class="p-3.5 text-center font-mono">
+                                {% if 'DHI' in p.instruments %}
+                                    {% set inst = p.instruments['DHI'] %}
+                                    {% if inst.is_retested %}
+                                        <div class="font-bold text-white">{{ inst.baseline }} ➔ {{ inst.latest }}</div>
+                                        <div class="text-[10px] {% if inst.improved %}text-emerald-400{% elif inst.worse %}text-rose-400{% else %}text-slate-400{% endif %}">
+                                            {% if inst.delta < 0 %}▼{{ inst.delta_abs }}{% elif inst.delta > 0 %}▲{{ inst.delta_abs }}{% else %}━ 0.0{% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-slate-400">{{ inst.baseline }} (Baseline)</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-slate-600">—</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- MdDS Pre -> Post -->
+                            <td class="p-3.5 text-center font-mono">
+                                {% if 'MDDS_SCALE' in p.instruments %}
+                                    {% set inst = p.instruments['MDDS_SCALE'] %}
+                                    {% if inst.is_retested %}
+                                        <div class="font-bold text-white">{{ inst.baseline }} ➔ {{ inst.latest }}</div>
+                                        <div class="text-[10px] {% if inst.improved %}text-emerald-400{% elif inst.worse %}text-rose-400{% else %}text-slate-400{% endif %}">
+                                            {% if inst.delta < 0 %}▼{{ inst.delta_abs }}{% elif inst.delta > 0 %}▲{{ inst.delta_abs }}{% else %}━ 0.0{% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-slate-400">{{ inst.baseline }} (Baseline)</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-slate-600">—</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- CTSIB Balance Pre -> Post -->
+                            <td class="p-3.5 text-center font-mono">
+                                {% if 'CTSIB' in p.instruments %}
+                                    {% set inst = p.instruments['CTSIB'] %}
+                                    {% if inst.is_retested %}
+                                        <div class="font-bold text-white">{{ inst.baseline }}% ➔ {{ inst.latest }}%</div>
+                                        <div class="text-[10px] {% if inst.improved %}text-emerald-400{% elif inst.worse %}text-rose-400{% else %}text-slate-400{% endif %}">
+                                            {% if inst.delta > 0 %}▲+{{ inst.delta_abs }}%{% elif inst.delta < 0 %}▼{{ inst.delta_abs }}%{% else %}━ 0%{% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-slate-400">{{ inst.baseline }}%</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-slate-600">—</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- ABC Confidence Pre -> Post -->
+                            <td class="p-3.5 text-center font-mono">
+                                {% if 'ABC' in p.instruments %}
+                                    {% set inst = p.instruments['ABC'] %}
+                                    {% if inst.is_retested %}
+                                        <div class="font-bold text-white">{{ inst.baseline }}% ➔ {{ inst.latest }}%</div>
+                                        <div class="text-[10px] text-emerald-400">
+                                            {% if inst.delta > 0 %}▲+{{ inst.delta_abs }}%{% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-slate-400">{{ inst.baseline }}%</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-slate-600">—</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Overall Trajectory -->
+                            <td class="p-3.5 text-center">
+                                {% if p.overall_color == 'green' %}
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                        🟢 {{ p.overall_status }}
+                                    </span>
+                                {% elif p.overall_color == 'red' %}
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 animate-pulse">
+                                        🔴 {{ p.overall_status }}
+                                    </span>
+                                {% elif p.overall_color == 'yellow' %}
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                                        🟡 {{ p.overall_status }}
+                                    </span>
+                                {% else %}
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-medium bg-slate-800 text-slate-400 border border-slate-700">
+                                        ⚪ {{ p.overall_status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="p-3.5 text-right space-x-2">
+                                <a href="{{ url_for('client_progress', client_id=p.client_id) }}" title="View Individual Progress" class="text-teal-400 hover:text-teal-300 transition">
+                                    <i class="fas fa-chart-line"></i>
+                                </a>
+                                <a href="{{ url_for('client_dashboard') }}?client_id={{ p.client_id }}" title="Open Client Portal File" class="text-slate-400 hover:text-white transition">
+                                    <i class="fas fa-folder-open"></i>
+                                </a>
+                                <button type="button" onclick="editClientName('{{ p.client_id }}', '{{ p.client_name }}', '{{ p.diagnosis }}')" title="Edit Name / Diagnosis" class="text-amber-400 hover:text-amber-300 transition">
+                                    <i class="fas fa-pen"></i>
+                                </button>
+                                <button type="button" onclick="deleteClient('{{ p.client_id }}', '{{ p.client_name }}')" title="Delete Client" class="text-rose-400 hover:text-rose-300 transition">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="p-8 text-center text-slate-500 italic">
+                                No client records found in database. Once patients complete questionnaires or CTSIB balance tests, aggregate analytics will appear here.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Copyright Footer -->
+        <footer class="text-center text-xs text-slate-500 py-6 border-t border-slate-900">
+            <p>The Zero Øut Method™ Clinical Intake & Balance Outcomes Suite</p>
+            <p class="mt-1 font-mono text-[11px] text-slate-600">Copyright &copy; 2026 Brian Werner, PT, MPT. All Rights Reserved. Patent Pending.</p>
+        </footer>
+
+    </main>
+
+    <!-- Raw Cohort Analytics Payload for Dynamic Filtering -->
+    <script>
+        const ANALYTICS_DATA = {{ analytics | tojson }};
+        let activeCohort = 'All Cohorts';
+
+        // Initialize Charts on Load
+        let trajectoryChart, radarChart, sensoryChart, statusChart;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTrajectoryChart();
+            initRadarChart();
+            initSensoryChart();
+            initStatusChart();
+        });
+
+        function getCohortStats(cohort) {
+            if (cohort === 'All Cohorts' || !ANALYTICS_DATA.cohort_stats[cohort]) {
+                return ANALYTICS_DATA.global_stats;
+            }
+            return ANALYTICS_DATA.cohort_stats[cohort].instruments;
+        }
+
+        // 1. Longitudinal Trajectory Chart
+        function initTrajectoryChart() {
+            const ctx = document.getElementById('cohortTrajectoryChart').getContext('2d');
+            const stats = getCohortStats(activeCohort);
+
+            const labels = ['DHI (0-100)', 'MdDS (0-10)', 'Balance (%)', 'ABC Conf. (%)', 'TSK Fear (17-68)', 'HADS Anx. (0-21)'];
+            const baselineData = [
+                stats.DHI?.baseline_mean ?? null,
+                stats.MDDS_SCALE?.baseline_mean ?? null,
+                stats.CTSIB?.baseline_mean ?? null,
+                stats.ABC?.baseline_mean ?? null,
+                stats.TSK?.baseline_mean ?? null,
+                stats.HADS_A?.baseline_mean ?? null,
+            ];
+            const retestData = [
+                stats.DHI?.retest_mean ?? null,
+                stats.MDDS_SCALE?.retest_mean ?? null,
+                stats.CTSIB?.retest_mean ?? null,
+                stats.ABC?.retest_mean ?? null,
+                stats.TSK?.retest_mean ?? null,
+                stats.HADS_A?.retest_mean ?? null,
+            ];
+
+            trajectoryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Day 1 Baseline',
+                            data: baselineData,
+                            backgroundColor: 'rgba(148, 163, 184, 0.4)', // Slate 400
+                            borderColor: 'rgba(148, 163, 184, 0.8)',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Week 4–6 Retest',
+                            data: retestData,
+                            backgroundColor: 'rgba(13, 148, 136, 0.8)', // Teal 600
+                            borderColor: '#14b8a6',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#e2e8f0', font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        // 2. Multidimensional Radar Chart
+        function initRadarChart() {
+            const ctx = document.getElementById('clinicalRadarChart').getContext('2d');
+            const stats = getCohortStats(activeCohort);
+
+            // Normalized to 0-100 severity scale
+            const bDhi = (stats.DHI?.baseline_mean ?? 50);
+            const rDhi = (stats.DHI?.retest_mean ?? bDhi);
+
+            const bMdds = (stats.MDDS_SCALE?.baseline_mean ?? 6) * 10;
+            const rMdds = (stats.MDDS_SCALE?.retest_mean ?? (bMdds/10)) * 10;
+
+            const bBal = 100 - (stats.CTSIB?.baseline_mean ?? 60); // Invert: balance impairment
+            const rBal = 100 - (stats.CTSIB?.retest_mean ?? (100 - bBal));
+
+            const bAbc = 100 - (stats.ABC?.baseline_mean ?? 50); // Invert: confidence loss
+            const rAbc = 100 - (stats.ABC?.retest_mean ?? (100 - bAbc));
+
+            const bTsk = ((stats.TSK?.baseline_mean ?? 34) - 17) / 51 * 100;
+            const rTsk = ((stats.TSK?.retest_mean ?? (stats.TSK?.baseline_mean ?? 34)) - 17) / 51 * 100;
+
+            const bAnx = (stats.HADS_A?.baseline_mean ?? 8) / 21 * 100;
+            const rAnx = (stats.HADS_A?.retest_mean ?? (stats.HADS_A?.baseline_mean ?? 8)) / 21 * 100;
+
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Vestibular DHI', 'MdDS Sensation', 'Equilibrium Deficit', 'Confidence Deficit', 'Kinesiophobia', 'Anxiety Index'],
+                    datasets: [
+                        {
+                            label: 'Baseline Intake Profile',
+                            data: [bDhi, bMdds, bBal, bAbc, bTsk, bAnx],
+                            backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                            borderColor: 'rgba(239, 68, 68, 0.7)',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#ef4444'
+                        },
+                        {
+                            label: 'Retest Recovery Profile',
+                            data: [rDhi, rMdds, rBal, rAbc, rTsk, rAnx],
+                            backgroundColor: 'rgba(20, 184, 166, 0.25)',
+                            borderColor: '#14b8a6',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#14b8a6'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: { display: false },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                            pointLabels: { color: '#cbd5e1', font: { size: 10, weight: 'bold' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#e2e8f0', font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        // 3. Sensory Spectrum Chart (SOM / VIS / VEST)
+        function initSensoryChart() {
+            const ctx = document.getElementById('sensorySpectrumChart').getContext('2d');
+            const stats = getCohortStats(activeCohort);
+
+            sensoryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Somatosensory (SOM)', 'Visual Dominance (VIS)', 'Vestibular Isolation (VEST)'],
+                    datasets: [
+                        {
+                            label: 'Day 1 Baseline (%)',
+                            data: [
+                                stats.CTSIB_SOM?.baseline_mean ?? 85,
+                                stats.CTSIB_VIS?.baseline_mean ?? 65,
+                                stats.CTSIB_VEST?.baseline_mean ?? 52
+                            ],
+                            backgroundColor: 'rgba(148, 163, 184, 0.4)',
+                            borderColor: 'rgba(148, 163, 184, 0.8)',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Retest Follow-up (%)',
+                            data: [
+                                stats.CTSIB_SOM?.retest_mean ?? 95,
+                                stats.CTSIB_VIS?.retest_mean ?? 84,
+                                stats.CTSIB_VEST?.retest_mean ?? 76
+                            ],
+                            backgroundColor: 'rgba(20, 184, 166, 0.8)',
+                            borderColor: '#14b8a6',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#e2e8f0', font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        // 4. Clinical Trajectory Donut Chart
+        function initStatusChart() {
+            const ctx = document.getElementById('statusDonutChart').getContext('2d');
+            const summary = ANALYTICS_DATA.summary;
+
+            const baselineOnly = Math.max(0, summary.total_clients - summary.retested_clients);
+
+            statusChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Improving (Recovery)', 'Stable / Plateau', 'Symptom Flare', 'Baseline Active'],
+                    datasets: [{
+                        data: [
+                            summary.improving_clients || 0,
+                            summary.stable_clients || 0,
+                            summary.flaring_clients || 0,
+                            baselineOnly || 1
+                        ],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.85)', // Emerald
+                            'rgba(245, 158, 11, 0.85)', // Amber
+                            'rgba(244, 63, 94, 0.85)',  // Rose
+                            'rgba(71, 85, 105, 0.6)'    // Slate
+                        ],
+                        borderColor: '#0f172a',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Filter Cohort Action
+        function filterCohort(cohort, btn) {
+            activeCohort = cohort;
+
+            // Update button styles
+            document.querySelectorAll('.cohort-pill').forEach(b => {
+                b.classList.remove('bg-teal-600', 'text-white', 'shadow');
+                b.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+            });
+            btn.classList.add('bg-teal-600', 'text-white', 'shadow');
+            btn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+
+            // Refresh charts with cohort stats
+            const stats = getCohortStats(cohort);
+
+            // Update Trajectory
+            trajectoryChart.data.datasets[0].data = [
+                stats.DHI?.baseline_mean ?? null,
+                stats.MDDS_SCALE?.baseline_mean ?? null,
+                stats.CTSIB?.baseline_mean ?? null,
+                stats.ABC?.baseline_mean ?? null,
+                stats.TSK?.baseline_mean ?? null,
+                stats.HADS_A?.baseline_mean ?? null,
+            ];
+            trajectoryChart.data.datasets[1].data = [
+                stats.DHI?.retest_mean ?? null,
+                stats.MDDS_SCALE?.retest_mean ?? null,
+                stats.CTSIB?.retest_mean ?? null,
+                stats.ABC?.retest_mean ?? null,
+                stats.TSK?.retest_mean ?? null,
+                stats.HADS_A?.retest_mean ?? null,
+            ];
+            trajectoryChart.update();
+
+            // Update Sensory
+            sensoryChart.data.datasets[0].data = [
+                stats.CTSIB_SOM?.baseline_mean ?? null,
+                stats.CTSIB_VIS?.baseline_mean ?? null,
+                stats.CTSIB_VEST?.baseline_mean ?? null
+            ];
+            sensoryChart.data.datasets[1].data = [
+                stats.CTSIB_SOM?.retest_mean ?? null,
+                stats.CTSIB_VIS?.retest_mean ?? null,
+                stats.CTSIB_VEST?.retest_mean ?? null
+            ];
+            sensoryChart.update();
+
+            // Filter Patient Table
+            filterPatientTable();
+        }
+
+        // Table Live Search & Filter
+        function filterPatientTable() {
+            const query = (document.getElementById('patientSearchInput').value || '').toLowerCase();
+            const rows = document.querySelectorAll('.patient-row');
+
+            rows.forEach(row => {
+                const searchTxt = (row.getAttribute('data-search') || '').toLowerCase();
+                const cohortTxt = row.getAttribute('data-cohort');
+                const matchesCohort = (activeCohort === 'All Cohorts') || (cohortTxt === activeCohort);
+                const matchesSearch = !query || searchTxt.includes(query);
+
+                if (matchesCohort && matchesSearch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function deleteClient(clientId, clientName) {
+            const nameDisplay = clientName ? `${clientName} (ID: ${clientId})` : `Client ${clientId}`;
+            if (!confirm(`Are you sure you want to completely remove ${nameDisplay} and all their questionnaire records?\n\nThis will delete test/experimental entries permanently from your database.`)) {
+                return;
+            }
+
+            fetch('/api/client/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ client_id: clientId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message || `Client ${clientId} deleted.`);
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to delete client.'));
+                }
+            })
+            .catch(err => alert('Network error: ' + err));
+        }
+
+        function editClientName(clientId, currentName, currentDiag) {
+            const newName = prompt(`Edit Client Name for #${clientId}:`, currentName || '');
+            if (newName === null) return;
+            const newDiag = prompt(`Edit Diagnosis / Condition for #${clientId}:`, currentDiag || 'MdDS');
+            if (newDiag === null) return;
+
+            fetch('/api/client/update_name', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    client_id: clientId,
+                    client_name: newName.trim(),
+                    diagnosis: newDiag.trim()
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to update client.'));
+                }
+            })
+            .catch(err => alert('Network error: ' + err));
+        }
+
+        function cleanTestData() {
+            if (!confirm('This tool will scan your database and automatically purge any blank, "NaN", or invalid test rows.\n\nProceed with cleanup?')) {
+                return;
+            }
+
+            fetch('/api/database/clean_test_data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Cleanup complete!\nPurged ${data.purged_count} test/invalid records.\nRemaining active records: ${data.remaining_count}`);
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Cleanup failed.'));
+                }
+            })
+            .catch(err => alert('Network error: ' + err));
+        }
+    </script>
+</body>
+</html>

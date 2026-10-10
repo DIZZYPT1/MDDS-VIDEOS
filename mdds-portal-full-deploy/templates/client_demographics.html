@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness & Human Performance Intake - Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans flex items-center justify-center p-4">
+    <main class="w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden">
+        <div class="bg-teal-600 text-white p-6 text-center flex flex-col items-center">
+            <img src="{{ url_for('static', filename='zero_out_logo.png') }}" alt="Zero Øut Method™" class="w-48 h-auto mb-3 rounded-lg shadow-sm" onerror="this.style.display='none';">
+            <h1 class="text-2xl font-bold">Welcome</h1>
+            <p class="text-teal-100 text-sm mt-1">Please confirm your details before starting.</p>
+        </div>
+        <form action="/form/demographics" method="POST" enctype="multipart/form-data" onsubmit="calculateAge()" class="p-8 space-y-6">
+            
+            <!-- Security Notice -->
+            <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-r-md shadow-sm mb-6">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 pt-0.5">
+                        <svg class="h-5 w-5 text-green-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-bold text-green-900">Secure Digital Forms & Statutory Acknowledgment</h3>
+                        <p class="text-xs text-green-800 mt-1 leading-relaxed">
+                            This platform employs encryption to ensure your data remains secure and strictly confidential. Please be advised that the services provided by The Werner Institute and the <strong>Zero Øut Method™</strong> are strictly categorized as non-clinical wellness coaching, holistic health consulting, and performance optimization. These services do not constitute medically necessary physical therapy, clinical rehabilitation, or medical treatment, and do not require a physician's prescription. Because no clinical provider-client relationship is established and no medical claims are filed, these sessions do not fall under the statutory regulatory framework of the Health Insurance Portability and Accountability Act (HIPAA). This program provides general wellness, strength, and mobility coaching. It is not physical therapy, medical treatment, or diagnostic care. By proceeding, you acknowledge this is a wellness service exempt from clinical HIPAA constraints. All information submitted is maintained in strict confidence by The Werner Institute.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" name="client_id" value="{{ client_id }}">
+            <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">First Name:</label>
+                    <input type="text" name="first_name" required placeholder="Legal First Name" class="w-full border-gray-300 rounded-md shadow-sm border p-3 focus:ring-teal-500 focus:border-teal-500 bg-gray-50">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Last Name:</label>
+                    <input type="text" name="last_name" required placeholder="Legal Last Name" class="w-full border-gray-300 rounded-md shadow-sm border p-3 focus:ring-teal-500 focus:border-teal-500 bg-gray-50">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Date of Birth:</label>
+                    <input type="date" id="dob" name="dob" required class="w-full border-gray-300 rounded-md shadow-sm border p-3 focus:ring-teal-500 focus:border-teal-500 bg-gray-50" oninput="calculateAge()" onchange="calculateAge()">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Current Age:</label>
+                    <input type="number" id="age" name="age" class="w-full border-gray-300 rounded-md shadow-sm border p-3 bg-gray-50 focus:ring-teal-500 focus:border-teal-500 text-gray-800 font-bold">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Email Address</label>
+                    <input type="email" name="client_email" required placeholder="your.email@example.com" class="w-full border-gray-300 rounded-md shadow-sm border p-3 focus:ring-teal-500 focus:border-teal-500 bg-gray-50">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Personal Cell Phone</label>
+                    <input type="tel" name="client_phone" required placeholder="(123) 456-7890" class="w-full border-gray-300 rounded-md shadow-sm border p-3 focus:ring-teal-500 focus:border-teal-500 bg-gray-50">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Gender</label>
+                <select name="gender" required class="w-full border-gray-300 rounded-md shadow-sm border p-3 focus:ring-teal-500 bg-gray-50">
+                    <option value="">Select Gender...</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Primary Condition / Wellness Focus</label>
+                <select id="diagnosis" name="diagnosis" required class="w-full border-gray-300 rounded-md shadow-sm border p-3 focus:ring-teal-500 bg-gray-50" onchange="handleDiagnosisChange()">
+                    <option value="">Select Condition...</option>
+                    <option value="MDDS">MDDS (Mal de Debarquement Syndrome)</option>
+                    <option value="PPPD">PPPD (Persistent Postural-Perceptual Dizziness)</option>
+                    <option value="Vestibular Migraine">Vestibular Migraine</option>
+                    <option value="Bilateral Vestibular Weakness">Bilateral Vestibular Weakness</option>
+                    <option value="Unilateral Vestibular Weakness">Unilateral Vestibular Weakness</option>
+                    <option value="Vestibular Omission">Vestibular Omission</option>
+                    <option value="Post Concussion Dizziness">Post Concussion Dizziness</option>
+                    <option value="BPPV">BPPV (Benign Paroxysmal Positional Vertigo)</option>
+                    <option value="Fall Risk">General Fall Risk</option>
+                    <option value="Other">Other Vestibular Dysfunction</option>
+                </select>
+            </div>
+            
+            <!-- MDDS Specific Questions -->
+            <div id="mdds_section" class="hidden bg-blue-50 p-4 rounded-lg border border-teal-100 space-y-4">
+                <h3 class="font-bold text-teal-800 text-sm">MDDS History</h3>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">How did your MDDS begin?</label>
+                    <select id="onset" name="onset" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" onchange="handleMddsOnsetChange()">
+                        <option value="">Select Onset Type...</option>
+                        <option value="Triggered">Motion-Triggered</option>
+                        <option value="Non-Triggering">Non-Motion Triggered</option>
+                    </select>
+                </div>
+                <div id="mdds_trigger_section" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">What was the trigger?</label>
+                    <select id="trigger" name="trigger" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white">
+                        <option value="">Select Trigger...</option>
+                        <option value="Boat">Boat / Cruise</option>
+                        <option value="Plane">Airplane</option>
+                        <option value="Train">Train</option>
+                        <option value="Car">Car</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div id="mdds_non_motion_section" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Please describe how you believe it started:</label>
+                    <input type="text" id="non_motion_start" name="non_motion_start" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white">
+                </div>
+            </div>
+
+            <!-- PPPD Specific Questions -->
+            <div id="pppd_section" class="hidden bg-purple-50 p-4 rounded-lg border border-purple-100 space-y-4">
+                <h3 class="font-bold text-purple-800 text-sm">PPPD History</h3>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Did you have a pre-existing condition before PPPD?</label>
+                    <select id="pre_existing" name="pre_existing" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white">
+                        <option value="">Select...</option>
+                        <option value="Vestibular Injury">Pre-existing Vestibular Injury</option>
+                        <option value="Vestibular Migraine">Pre-existing Vestibular Migraine</option>
+                        <option value="Vestibular Disorder">Other Pre-existing Vestibular Disorder</option>
+                        <option value="Out of the blue">Out of the blue (Spontaneous)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Story / Description Section (Shown for MDDS and PPPD) -->
+            <div id="story_section" class="hidden space-y-2 pt-2">
+                <label class="block text-sm font-bold text-gray-700">In your own words, briefly describe how your condition began (What happened?)</label>
+                <textarea id="story" name="story" rows="4" maxlength="1000" placeholder="Type your story here... (Max 1,000 characters)" class="w-full border-gray-300 rounded-md shadow-sm border p-3 focus:ring-teal-500 bg-white"></textarea>
+                <div class="text-xs text-gray-500 text-right"><span id="char_count">0</span> / 1000 characters</div>
+            </div>
+            <!-- Document Upload Section -->
+            <div class="bg-gray-100 p-5 rounded-lg border border-gray-300 shadow-inner">
+                <h3 class="block text-sm font-bold text-gray-800 mb-2">Upload Supporting Documents (Optional)</h3>
+                <p class="text-xs text-gray-600 mb-3 leading-relaxed">
+                    If you have any relevant notes, imaging reports, or supporting documents you would like the coach to review, please attach them here. 
+                </p>
+                <div class="flex items-center justify-center w-full">
+                    <label for="medical_documents" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-white hover:bg-gray-50 transition">
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <svg class="w-8 h-8 mb-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                            <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">Click to upload</span> or drag and drop</p>
+                            <p class="text-xs text-gray-500">Any file type (PDF, Images, Word, Excel, etc.)</p>
+                        </div>
+                        <input id="medical_documents" name="medical_documents" type="file" class="hidden" multiple onchange="updateFileList()" />
+                    </label>
+                </div>
+                <div id="file_list" class="mt-3 text-xs text-teal-700 font-semibold space-y-1"></div>
+            </div>
+
+            <div class="pt-4">
+                <button type="submit" class="w-full bg-teal-600 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-teal-700 transition transform hover:-translate-y-0.5">
+                    Continue to Forms
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        function calculateAge() {
+            const dobInput = document.getElementById('dob').value;
+            if (dobInput) {
+                const dob = new Date(dobInput);
+                const diff_ms = Date.now() - dob.getTime();
+                const age_dt = new Date(diff_ms); 
+                const calculatedAge = Math.abs(age_dt.getUTCFullYear() - 1970);
+                document.getElementById('age').value = calculatedAge;
+            }
+        }
+
+        function handleDiagnosisChange() {
+            const diag = document.getElementById('diagnosis').value;
+            const mddsSec = document.getElementById('mdds_section');
+            const pppdSec = document.getElementById('pppd_section');
+            const storySec = document.getElementById('story_section');
+            
+            // Hide all by default
+            mddsSec.classList.add('hidden');
+            pppdSec.classList.add('hidden');
+            storySec.classList.add('hidden');
+            
+            // Reset required attributes
+            document.getElementById('onset').required = false;
+            document.getElementById('trigger').required = false;
+            document.getElementById('non_motion_start').required = false;
+            document.getElementById('pre_existing').required = false;
+
+            if (diag === 'MDDS') {
+                mddsSec.classList.remove('hidden');
+                storySec.classList.remove('hidden');
+                document.getElementById('onset').required = true;
+            } else if (diag === 'PPPD') {
+                pppdSec.classList.remove('hidden');
+                storySec.classList.remove('hidden');
+                document.getElementById('pre_existing').required = true;
+            }
+        }
+        
+        function handleMddsOnsetChange() {
+            const onset = document.getElementById('onset').value;
+            const triggerSec = document.getElementById('mdds_trigger_section');
+            const nonMotionSec = document.getElementById('mdds_non_motion_section');
+            
+            if (onset === 'Triggered') {
+                triggerSec.classList.remove('hidden');
+                document.getElementById('trigger').required = true;
+                nonMotionSec.classList.add('hidden');
+                document.getElementById('non_motion_start').required = false;
+            } else if (onset === 'Non-Triggering') {
+                triggerSec.classList.add('hidden');
+                document.getElementById('trigger').required = false;
+                nonMotionSec.classList.remove('hidden');
+                document.getElementById('non_motion_start').required = true;
+            } else {
+                triggerSec.classList.add('hidden');
+                document.getElementById('trigger').required = false;
+                nonMotionSec.classList.add('hidden');
+                document.getElementById('non_motion_start').required = false;
+            }
+        }
+
+        // Character counter for the story textarea
+        document.getElementById('story').addEventListener('input', function() {
+            document.getElementById('char_count').textContent = this.value.length;
+        });
+
+        // DataTransfer object to maintain a global list of files across multiple drops/selections
+        const dt = new DataTransfer();
+
+        // File upload list display
+        function updateFileList(newFiles) {
+            const input = document.getElementById('medical_documents');
+            const fileList = document.getElementById('file_list');
+            
+            // If new files were passed in from onchange or drop event, add them to our global list
+            if (newFiles && newFiles.length > 0) {
+                for (let i = 0; i < newFiles.length; i++) {
+                    dt.items.add(newFiles[i]);
+                }
+                // Overwrite the input's files with our stacked list so they all submit properly
+                input.files = dt.files;
+            }
+
+            fileList.innerHTML = '';
+            
+            if (input.files && input.files.length > 0) {
+                fileList.innerHTML = `<p class="text-gray-800 font-bold mb-1">Files attached:</p><ul class="list-disc pl-5 space-y-1"></ul>`;
+                const ul = fileList.querySelector('ul');
+                for (let i = 0; i < input.files.length; i++) {
+                    const file = input.files[i];
+                    const li = document.createElement('li');
+                    li.innerHTML = `<i class="text-teal-500 mr-1">📎</i> ${file.name} <span class="text-gray-500 text-xs">(${(file.size / 1024 / 1024).toFixed(2)} MB)</span>`;
+                    ul.appendChild(li);
+                }
+            }
+        }
+
+        // Handle Drag and Drop
+        const dropZone = document.querySelector('label[for="medical_documents"]');
+        const fileInput = document.getElementById('medical_documents');
+
+        // Overwrite the default onchange so we can pass the new files
+        fileInput.onchange = function() {
+            // Need to pass this.files, but doing so directly might have issues if we reassigned it,
+            // but actually we just pass the newly selected files. Wait, if the user selects files via browse,
+            // input.files ONLY contains the newly selected ones until we overwrite it below.
+            const newlySelectedFiles = fileInput.files;
+            updateFileList(newlySelectedFiles);
+        };
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-teal-500', 'bg-teal-50');
+            dropZone.classList.remove('border-gray-300', 'bg-white');
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-teal-500', 'bg-teal-50');
+            dropZone.classList.add('border-gray-300', 'bg-white');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-teal-500', 'bg-teal-50');
+            dropZone.classList.add('border-gray-300', 'bg-white');
+            if (e.dataTransfer.files.length > 0) {
+                updateFileList(e.dataTransfer.files);
+            }
+        });
+    </script>
+
+    <footer class="mt-12 py-6 bg-gray-900 text-gray-400 text-xs text-center border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-gray-300 mb-1">© 2026 Werner Institute. All rights reserved.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+            <p>Any unauthorized reproduction, copying, redistribution, or derivative use of this digital content is strictly prohibited and constitutes a direct violation of federal and international copyright law.</p>
+        </div>
+    </footer>
+
+
+    <!-- Persistent Brand Watermark -->
+    <div class="fixed bottom-6 right-6 opacity-10 pointer-events-none" style="position: fixed; z-index: 0;">
+        <img src="/static/zero_out_logo.png" alt="Zero Øut Method™ Watermark" class="w-48 h-auto mix-blend-multiply">
+    </div>
+
+</body>
+</html>

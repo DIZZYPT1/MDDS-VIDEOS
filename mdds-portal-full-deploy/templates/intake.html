@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Zero Øut Method™ - Clinical Intake</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .radio-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            height: 100%;
+        }
+        .radio-label:hover {
+            background-color: #f9fafb;
+        }
+        input[type="radio"]:checked + .radio-label {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-sm">
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>🇺🇸 English</option>
+        <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+        <option value="fr" {% if lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="it" {% if lang == 'it' %}selected{% endif %}>🇮🇹 Italiano</option>
+        <option value="pt" {% if lang == 'pt' %}selected{% endif %}>🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-gray-100 min-h-screen py-10 px-4 font-sans">
+    <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-lg border-t-4 border-teal-600">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">The Zero Øut Method™: Clinical Intake Questionnaire</h1>
+        
+        <div class="bg-blue-50 text-teal-800 p-4 rounded-lg mb-6 text-sm flex justify-between">
+            <div><strong>{{ _('Client Code:') }}</strong> {{ client_id }}</div>
+            <div><strong>{{ _('Condition / Focus:') }}</strong> {{ diagnosis }}</div>
+        </div>
+
+        <form action="/form/intake" method="POST" enctype="multipart/form-data" class="space-y-8">
+            <input type="hidden" name="client_id" value="{{ client_id }}">
+            <input type="hidden" name="diagnosis" value="{{ diagnosis }}">
+            <input type="hidden" name="remaining_forms" value="{{ remaining_forms }}">
+            
+            {% if not dob %}
+            <!-- Demographics Section -->
+            <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 shadow-sm mb-8">
+                <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">{{ _('Client Information') }}</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ _('Date of Birth') }}</label>
+                        <input type="date" name="dob" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ _('Age') }}</label>
+                        <input type="number" name="age" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">{{ _('Gender') }}</label>
+                        <select name="gender" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" required>
+                            <option value="">{{ _("Select...") }}</option>
+                            <option value="Male">{{ _("Male") }}</option>
+                            <option value="Female">{{ _("Female") }}</option>
+                            <option value="Other">{{ _("Other") }}</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-800 mb-2">Vehicle / Motion Triggers of Onset <span class="text-xs text-gray-500 font-normal">(Select all that apply)</span></label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm bg-white p-4 rounded-lg border border-gray-200">
+                            <label class="flex items-center space-x-2 cursor-pointer p-1 hover:bg-teal-50 rounded">
+                                <input type="checkbox" name="onset_vehicle" value="Cruise Ship / Cruise Line" class="rounded text-teal-600 focus:ring-teal-500">
+                                <span>Cruise Ship / Cruise Line</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-1 hover:bg-teal-50 rounded">
+                                <input type="checkbox" name="onset_vehicle" value="Boat / Ferry" class="rounded text-teal-600 focus:ring-teal-500">
+                                <span>Boat / Ferry (Small Boat)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-1 hover:bg-teal-50 rounded">
+                                <input type="checkbox" name="onset_vehicle" value="Airplane" class="rounded text-teal-600 focus:ring-teal-500">
+                                <span>Airplane</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-1 hover:bg-teal-50 rounded">
+                                <input type="checkbox" name="onset_vehicle" value="Train / Subway" class="rounded text-teal-600 focus:ring-teal-500">
+                                <span>Train / Subway</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-1 hover:bg-teal-50 rounded">
+                                <input type="checkbox" name="onset_vehicle" value="Bus / Coach Ride" class="rounded text-teal-600 focus:ring-teal-500">
+                                <span>Bus / Coach Ride</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-1 hover:bg-teal-50 rounded">
+                                <input type="checkbox" name="onset_vehicle" value="Car / Road Trip" class="rounded text-teal-600 focus:ring-teal-500">
+                                <span>Car / Road Trip</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-1 hover:bg-teal-50 rounded">
+                                <input type="checkbox" name="onset_vehicle" value="Elevator" class="rounded text-teal-600 focus:ring-teal-500">
+                                <span>Elevator</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-1 hover:bg-teal-50 rounded">
+                                <input type="checkbox" name="onset_vehicle" value="Virtual Reality / Simulator" class="rounded text-teal-600 focus:ring-teal-500">
+                                <span>VR / Simulator</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-1 hover:bg-teal-50 rounded">
+                                <input type="checkbox" name="onset_vehicle" value="Spontaneous / Non-Motion" class="rounded text-teal-600 focus:ring-teal-500">
+                                <span>Spontaneous (No Motion)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer p-1 hover:bg-teal-50 rounded">
+                                <input type="checkbox" name="onset_vehicle" value="Other" id="onset_other_cb" onchange="document.getElementById('onset_other_container').classList.toggle('hidden', !this.checked)" class="rounded text-teal-600 focus:ring-teal-500">
+                                <span>Other Trigger...</span>
+                            </label>
+                        </div>
+                        <div id="onset_other_container" class="hidden mt-3">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Please specify the other vehicle or motion trigger:</label>
+                            <input type="text" name="onset_other_text" placeholder="Describe the trigger in detail..." class="w-full border border-gray-300 rounded-md p-2 text-sm bg-white focus:ring-teal-500 focus:border-teal-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Duration of Symptoms</label>
+                        <select name="duration" class="w-full border-gray-300 rounded-md shadow-sm border p-2 bg-white" required>
+                            <option value="">{{ _("Select...") }}</option>
+                            <option value="< 6 months">less than 6 months</option>
+                            <option value="6-12 months">6–12 months</option>
+                            <option value="1-2 years">1–2 years</option>
+                            <option value="> 2 years">greater than 2 years</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Hidden Demographics to pass along -->
+            <input type="hidden" name="dob" value="{{ dob }}">
+            <input type="hidden" name="age" value="{{ age }}">
+            <input type="hidden" name="gender" value="{{ gender }}">
+            <!-- Intake specific hidden if they came from another form (but usually intake is first) -->
+            <input type="hidden" name="onset" value="Prior Form">
+            <input type="hidden" name="duration" value="Prior Form">
+            {% endif %}
+
+            <!-- Medical History -->
+            <div class="space-y-6 pt-2 pb-4">
+                <h2 class="text-xl font-bold text-gray-800 border-b pb-2">Medical History: Medications & Supplements</h2>
+                <p class="text-sm text-gray-600 mb-4">Please provide detailed information about your current medications and supplements.</p>
+
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <label class="block text-lg font-medium text-gray-800 mb-2">General Medications</label>
+                    <p class="text-sm text-gray-500 mb-3">List all prescription and over-the-counter medications you are currently taking in general (excluding those specifically for your disorder).</p>
+                    <textarea name="meds_general" class="w-full border border-gray-300 rounded-md p-3 focus:ring-teal-500 focus:border-teal-500" rows="3" placeholder="e.g., Lisinopril 10mg daily, Synthroid 50mcg... (Optional: leave blank if none)"></textarea>
+                </div>
+
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <label class="block text-lg font-medium text-gray-800 mb-2">Disorder-Specific Medications</label>
+                    <p class="text-sm text-gray-500 mb-3">List any medications you are taking specifically for your primary disorder/condition (e.g., MDDS, vestibular migraine, etc.).</p>
+                    <textarea name="meds_disorder" class="w-full border border-gray-300 rounded-md p-3 focus:ring-teal-500 focus:border-teal-500" rows="3" placeholder="e.g., Clonazepam 0.5mg as needed... (or type 'None')" required></textarea>
+                </div>
+
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <label class="block text-lg font-medium text-gray-800 mb-2">Supplements & Stacking</label>
+                    <p class="text-sm text-gray-500 mb-3">List all supplements you are taking. If you are "stacking" supplements (taking specific combinations together), please explain exactly how you are doing it.</p>
+                    <textarea name="supplements" class="w-full border border-gray-300 rounded-md p-3 focus:ring-teal-500 focus:border-teal-500" rows="4" placeholder="e.g., Magnesium Glycinate 400mg at night stacked with... (or type 'None')" required></textarea>
+                </div>
+            </div>
+
+            <!-- SECTION 1 -->
+            <div class="space-y-6">
+                <h2 class="text-xl font-bold text-gray-800 border-b pb-2">Section 1: Cortical Hyperexcitability Profile</h2>
+                <p class="text-sm text-gray-600 mb-4">This section identifies if the client has a hyper-plastic brain that deeply encodes motion patterns and is prone to autonomic flares.</p>
+                
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="font-medium text-gray-800 text-lg mb-4">1. Do you have a personal or immediate family history of migraines (vestibular or classic)?</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label><input type="radio" name="q1" value="0" class="hidden" required><div class="radio-label">No</div></label>
+                        <label><input type="radio" name="q1" value="1" class="hidden"><div class="radio-label">Yes, family history only</div></label>
+                        <label><input type="radio" name="q1" value="3" class="hidden"><div class="radio-label">Yes, personal history of active or past migraines</div></label>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="font-medium text-gray-800 text-lg mb-4">2. How does your nervous system respond to highly stimulating visual environments (e.g., grocery store aisles, flashing lights, scrolling on a phone, or crowded spaces)?</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label><input type="radio" name="q2" value="0" class="hidden" required><div class="radio-label">No noticeable change or mild distraction</div></label>
+                        <label><input type="radio" name="q2" value="1" class="hidden"><div class="radio-label">Causes mild disorientation, brain fog, or eye strain</div></label>
+                        <label><input type="radio" name="q2" value="3" class="hidden"><div class="radio-label">Triggers an immediate increase in rocking sensation, nausea, or intense panic/anxiety</div></label>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="font-medium text-gray-800 text-lg mb-4">3. Historically, before your symptoms started, how susceptible were you to motion sickness (car, sea, or air sickness)?</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label><input type="radio" name="q3" value="0" class="hidden" required><div class="radio-label">Never or rarely experienced motion sickness</div></label>
+                        <label><input type="radio" name="q3" value="1" class="hidden"><div class="radio-label">Occasional mild nausea, easily managed</div></label>
+                        <label><input type="radio" name="q3" value="2" class="hidden"><div class="radio-label">Highly susceptible; frequently experienced severe motion sickness</div></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2 -->
+            <div class="space-y-6 pt-6">
+                <h2 class="text-xl font-bold text-gray-800 border-b pb-2">Section 2: Sensory Reference Frame Profile</h2>
+                <p class="text-sm text-gray-600 mb-4">This section measures whether the nervous system prioritizes internal predictive models over real-time, physical ground-truth data.</p>
+                
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="font-medium text-gray-800 text-lg mb-4">4. When you are standing perfectly still on a solid floor with your eyes closed, what happens to your internal sensation of rocking or swaying?</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label><input type="radio" name="q4" value="0" class="hidden" required><div class="radio-label">It stays the same or reduces slightly</div></label>
+                        <label><input type="radio" name="q4" value="1" class="hidden"><div class="radio-label">It increases mildly, but I still feel the solid ground beneath my feet</div></label>
+                        <label><input type="radio" name="q4" value="3" class="hidden"><div class="radio-label">It increases dramatically; I completely lose the sensation of a solid floor and feel like I am floating or on open water</div></label>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="font-medium text-gray-800 text-lg mb-4">5. When your symptoms are active, does touching a solid surface (like a wall, heavy counter, or firm railing) reduce the intensity of your internal movement?</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label><input type="radio" name="q5" value="0" class="hidden" required><div class="radio-label">Yes, it immediately reduces or stops the sensation of rocking</div></label>
+                        <label><input type="radio" name="q5" value="1" class="hidden"><div class="radio-label">It helps a little bit for stability, but the internal rocking keeps going anyway</div></label>
+                        <label><input type="radio" name="q5" value="2" class="hidden"><div class="radio-label">No, touching a solid object does not change the internal rocking sensation at all</div></label>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="font-medium text-gray-800 text-lg mb-4">6. Which statement best describes your daily relationship with the floor or ground?</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label><input type="radio" name="q6" value="0" class="hidden" required><div class="radio-label">I am highly aware of the ground and can feel exactly how my weight shifts through my feet</div></label>
+                        <label><input type="radio" name="q6" value="1" class="hidden"><div class="radio-label">I feel somewhat disconnected from my legs and feet, as if walking on pillows or foam</div></label>
+                        <label><input type="radio" name="q6" value="3" class="hidden"><div class="radio-label">I feel completely detached from the floor; my brain ignores the ground entirely and runs the rocking motion automatically</div></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3 -->
+            <div class="space-y-6 pt-6">
+                <h2 class="text-xl font-bold text-gray-800 border-b pb-2">Section 3: Chronicity & Loop Durability Profile</h2>
+                <p class="text-sm text-gray-600 mb-4">This section determines how deeply etched the cross-axis coupling loop has become and checks for past failures with eye-movement tracking protocols.</p>
+                
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="font-medium text-gray-800 text-lg mb-4">7. How long has your central nervous system been running this continuous internal rocking or swaying sensation?</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label><input type="radio" name="q7" value="0" class="hidden" required><div class="radio-label">Less than 12 months</div></label>
+                        <label><input type="radio" name="q7" value="1" class="hidden"><div class="radio-label">12–24 months</div></label>
+                        <label><input type="radio" name="q7" value="3" class="hidden"><div class="radio-label">Greater than 2 years</div></label>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <p class="font-medium text-gray-800 text-lg mb-4">8. Have you previously tried traditional optokinetic (OKN) treatments (e.g., watching moving stripes on a screen or wall while a clinician tilts your head)?</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label><input type="radio" name="q8" value="0" class="hidden" required><div class="radio-label">No, I have never tried this type of treatment</div></label>
+                        <label><input type="radio" name="q8" value="1" class="hidden"><div class="radio-label">Yes, and it gave me temporary relief, but my symptoms returned completely</div></label>
+                        <label><input type="radio" name="q8" value="3" class="hidden"><div class="radio-label">Yes, and it made my symptoms significantly worse or had absolutely no effect</div></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-gray-200">
+                <p class="text-xs text-gray-500 text-center italic">
+                    Citation: © 2026 Zero Øut Method™
+                </p>
+            </div>
+
+            <div class="mt-6 pt-6 flex justify-end">
+                <button type="submit" class="bg-teal-600 text-white py-3 px-8 rounded-lg font-bold text-lg hover:bg-teal-700 transition shadow-md">
+                    {% if remaining_forms %} {{ _('Next Questionnaire') }} {% else %} Submit Intake Questionnaire {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <footer class="mt-12 py-6 bg-gray-900 text-gray-400 text-xs text-center border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <p class="font-bold text-gray-300 mb-1">© 2026 Werner Institute. All rights reserved.</p>
+            <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+            <p>Any unauthorized reproduction, copying, redistribution, or derivative use of this digital content is strictly prohibited and constitutes a direct violation of federal and international copyright law.</p>
+        </div>
+    </footer>
+
+
+    <!-- Persistent Brand Watermark -->
+    <div class="fixed bottom-6 right-6 opacity-10 pointer-events-none" style="position: fixed; z-index: 0;">
+        <img src="/static/zero_out_logo.png" alt="Zero Øut Method™ Watermark" class="w-48 h-auto mix-blend-multiply">
+    </div>
+
+</body>
+</html>

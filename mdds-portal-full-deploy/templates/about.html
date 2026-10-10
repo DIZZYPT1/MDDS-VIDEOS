@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Brian Werner, PT, MPT & The Werner Institute — The Zero Øut Method™</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+
+<div class="fixed top-4 right-4 z-50">
+    <select onchange="const url = new URL(window.location.href); url.searchParams.set('lang', this.value); window.location.href = url.href;" class="bg-white/90 backdrop-blur border border-slate-700 text-slate-200 text-xs rounded-lg focus:ring-teal-500 focus:border-teal-500 block p-2 shadow-lg bg-slate-900">
+        <option value="en" selected>🇺🇸 English</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="pt">🇵🇹 Português</option>
+    </select>
+</div>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-teal-500 selection:text-white pb-20">
+
+    <!-- Top Navigation -->
+    <nav class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 shadow-xl">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="/" class="flex items-center space-x-3 group">
+                <div class="bg-teal-600 text-white rounded-xl p-2.5 shadow-lg group-hover:scale-105 transition">
+                    <i class="fas fa-brain text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+                        The Werner Institute
+                        <span class="text-[10px] uppercase font-black tracking-widest px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">Clinical Excellence</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">The Zero Øut Method™ · Brian Werner, PT, MPT</p>
+                </div>
+            </a>
+
+            <div class="flex items-center space-x-4">
+                <a href="/faq" class="text-xs font-semibold px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fas fa-circle-question text-teal-400"></i> Q&A Help
+                </a>
+                <a href="/client/login" class="text-xs font-bold px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white shadow-lg transition flex items-center gap-1.5">
+                    <i class="fas fa-folder-open"></i> Client Portal
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <header class="relative overflow-hidden bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 border-b border-slate-800 py-16 px-6">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-10">
+            <!-- Profile Avatar / Brand Shield -->
+            <div class="relative flex-shrink-0">
+                <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-3xl bg-gradient-to-tr from-teal-600 via-emerald-500 to-sky-500 p-1.5 shadow-2xl shadow-teal-500/20">
+                    <div class="w-full h-full bg-slate-950 rounded-[22px] flex flex-col items-center justify-center p-6 text-center overflow-hidden relative">
+                        <img src="{{ url_for('static', filename='zero_out_logo.png') }}" alt="Brian Werner, PT, MPT" class="w-28 h-auto mb-2 mix-blend-lighten" onerror="this.style.display='none';">
+                        <div class="w-16 h-16 rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center text-3xl font-black mb-2 border border-teal-500/40">
+                            BW
+                        </div>
+                        <span class="text-xs font-black uppercase tracking-widest text-teal-300">Brian Werner</span>
+                        <span class="text-[11px] text-slate-400 font-semibold">PT, MPT</span>
+                    </div>
+                </div>
+                <div class="absolute -bottom-3 -right-3 bg-teal-500 text-slate-950 font-black text-[11px] uppercase tracking-wider px-3.5 py-1 rounded-full shadow-lg border-2 border-slate-900 flex items-center gap-1">
+                    <i class="fas fa-certificate text-slate-950"></i> Founder
+                </div>
+            </div>
+
+            <!-- Header Info -->
+            <div class="text-left flex-1">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-400 text-xs font-bold uppercase tracking-wider mb-4">
+                    <i class="fas fa-shield-halved"></i> Institutional Leadership & Founder Profile
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight mb-3">
+                    Brian Werner, PT, MPT
+                </h1>
+                <p class="text-xl text-teal-300 font-bold mb-4">
+                    Founder & Clinical Director · The Werner Institute
+                </p>
+                <p class="text-slate-300 text-base leading-relaxed max-w-2xl">
+                    Creator of <strong>The Zero Øut Method™</strong>, dedicated to neuro-vestibular rehabilitation, Mal de Débarquement Syndrome (MdDS), Persistent Postural-Perceptual Dizziness (PPPD), and complex sensory mismatch recalibration.
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-6 pt-12 space-y-16">
+
+        <!-- Mission & Vision Grid -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Mission Statement -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-900/60 rounded-3xl p-8 border border-teal-500/30 shadow-2xl relative overflow-hidden group hover:border-teal-500/60 transition">
+                <div class="absolute -right-8 -top-8 w-32 h-32 bg-teal-500/10 rounded-full blur-2xl group-hover:bg-teal-500/20 transition"></div>
+                <div class="w-14 h-14 rounded-2xl bg-teal-500/20 text-teal-400 border border-teal-500/40 flex items-center justify-center text-2xl font-black mb-6 shadow-inner">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h2 class="text-xs font-extrabold uppercase tracking-widest text-teal-400 mb-2">Our Mission</h2>
+                <h3 class="text-2xl font-black text-white mb-4">Driving Vestibular Burden to Zero</h3>
+                <p class="text-slate-300 text-base leading-relaxed">
+                    To eliminate the debilitating isolation and uncertainty of chronic neuro-vestibular, autonomic, and visual-motion disorders by delivering rigorous, objective, patient-centric neuromodulation protocols—systematically driving patient symptom burden down to <strong>Zero (Ø)</strong>.
+                </p>
+            </div>
+
+            <!-- Vision Statement -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-900/60 rounded-3xl p-8 border border-sky-500/30 shadow-2xl relative overflow-hidden group hover:border-sky-500/60 transition">
+                <div class="absolute -right-8 -top-8 w-32 h-32 bg-sky-500/10 rounded-full blur-2xl group-hover:bg-sky-500/20 transition"></div>
+                <div class="w-14 h-14 rounded-2xl bg-sky-500/20 text-sky-400 border border-sky-500/40 flex items-center justify-center text-2xl font-black mb-6 shadow-inner">
+                    <i class="fas fa-compass"></i>
+                </div>
+                <h2 class="text-xs font-extrabold uppercase tracking-widest text-sky-400 mb-2">Our Vision</h2>
+                <h3 class="text-2xl font-black text-white mb-4">The Global Benchmark in Neuromodulation</h3>
+                <p class="text-slate-300 text-base leading-relaxed">
+                    To establish the world's most trusted and scientifically validated framework for neuro-sensory recalibration, bridging clinical neuroscience, cutting-edge cloud diagnostics, and compassionate direct-to-patient care so that no patient is ever told to <em>"just live with it."</em>
+                </p>
+            </div>
+        </section>
+
+        <!-- Core Values -->
+        <section class="bg-slate-900/60 rounded-3xl p-8 sm:p-10 border border-slate-800 shadow-xl space-y-8">
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="text-xs font-black uppercase tracking-widest text-teal-400 bg-teal-500/10 px-3 py-1 rounded-full border border-teal-500/30">Foundational Principles</span>
+                <h2 class="text-3xl font-black text-white mt-3">Core Values of The Werner Institute</h2>
+                <p class="text-slate-400 text-sm mt-2">The ethical, scientific, and human commitments that govern every clinical decision.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Value 1 -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 hover:border-teal-500/40 transition group">
+                    <div class="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center text-lg mb-4 group-hover:scale-110 transition">
+                        <i class="fas fa-microscope"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white mb-2">1. Objective Clinical Rigor</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        We reject guesswork. Every patient is monitored through standardized ordinal scales, longitudinal subscale tracking, and quantified sensory weighting.
+                    </p>
+                </div>
+
+                <!-- Value 2 -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 hover:border-teal-500/40 transition group">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-lg mb-4 group-hover:scale-110 transition">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white mb-2">2. Patient Dignity & Validation</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        We believe our patients. We listen deeply to the reality of invisible illness, designing low-contrast, brain-fog-friendly environments free from cognitive strain.
+                    </p>
+                </div>
+
+                <!-- Value 3 -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 hover:border-teal-500/40 transition group">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg mb-4 group-hover:scale-110 transition">
+                        <i class="fas fa-crosshairs"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white mb-2">3. Sensory Precision</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        We isolate the exact mismatched sensory pathway (visual, vestibular, or cervical-proprioceptive) using rock-solid foveal anchors and precise motion velocity gates.
+                    </p>
+                </div>
+
+                <!-- Value 4 -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 hover:border-teal-500/40 transition group">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-lg mb-4 group-hover:scale-110 transition">
+                        <i class="fas fa-person-walking"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white mb-2">4. Somatic Sovereignty</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        We empower patients to understand their nervous systems through somatic tracking, giving them the daily agency and confidence to regulate dizziness triggers.
+                    </p>
+                </div>
+
+                <!-- Value 5 -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 hover:border-teal-500/40 transition group">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-lg mb-4 group-hover:scale-110 transition">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white mb-2">5. Privacy & Cloud Security</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Client records and diagnostic metrics are protected via 256-bit encrypted Microsoft Graph cloud pipelines, ensuring clinical data remains strictly confidential.
+                    </p>
+                </div>
+
+                <!-- Value 6 -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 hover:border-teal-500/40 transition group">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-lg mb-4 group-hover:scale-110 transition">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white mb-2">6. Open Education & Sharing</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        We actively publish recovery literature, clinical dispatches on Substack, and mentor clinicians worldwide to elevate vestibular care standards globally.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Strategic Objectives -->
+        <section class="space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <span class="text-xs font-black uppercase tracking-widest text-teal-400">Institutional Roadmap</span>
+                <h2 class="text-3xl font-black text-white mt-1">Strategic Objectives</h2>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex items-start gap-4 p-5 bg-slate-900 rounded-2xl border border-slate-800">
+                    <div class="w-8 h-8 rounded-lg bg-teal-600 text-white font-black text-sm flex items-center justify-center flex-shrink-0">1</div>
+                    <div>
+                        <h4 class="text-base font-bold text-white">Full Recalibration to Baseline Zero (The Zero Øut Objective)</h4>
+                        <p class="text-xs text-slate-400 mt-1">Systematically drive DHI, VSS, SSQ, and MdDS severity ratings to absolute minimal impairment through tailored 4-to-6 week longitudinal intervention cycles.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4 p-5 bg-slate-900 rounded-2xl border border-slate-800">
+                    <div class="w-8 h-8 rounded-lg bg-teal-600 text-white font-black text-sm flex items-center justify-center flex-shrink-0">2</div>
+                    <div>
+                        <h4 class="text-base font-bold text-white">Global Tele-Rehabilitation & Asynchronous Care</h4>
+                        <p class="text-xs text-slate-400 mt-1">Deliver real-time clinical consultations paired with cloud-synced daily somatic logs so patients worldwide receive high-tier vestibular therapy regardless of geography.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4 p-5 bg-slate-900 rounded-2xl border border-slate-800">
+                    <div class="w-8 h-8 rounded-lg bg-teal-600 text-white font-black text-sm flex items-center justify-center flex-shrink-0">3</div>
+                    <div>
+                        <h4 class="text-base font-bold text-white">Next-Generation 9-Module Neuro-Rehab Architecture</h4>
+                        <p class="text-xs text-slate-400 mt-1">Standardize clinical exercise protocols across Anti-Saccades, Smooth Pursuit, Rod & Frame, CPI, JPE, Square Wave, Brock String, and VOR across 2D desktop, mobile, and Meta Quest VR headsets.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4 p-5 bg-slate-900 rounded-2xl border border-slate-800">
+                    <div class="w-8 h-8 rounded-lg bg-teal-600 text-white font-black text-sm flex items-center justify-center flex-shrink-0">4</div>
+                    <div>
+                        <h4 class="text-base font-bold text-white">Longitudinal Evidence Generation</h4>
+                        <p class="text-xs text-slate-400 mt-1">Compile comprehensive outcome registries for Mal de Débarquement Syndrome (MdDS) and Persistent Postural-Perceptual Dizziness (PPPD) to advance global vestibular literature.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Substack & Direct Connection Card -->
+        <section class="bg-gradient-to-br from-teal-950/60 to-slate-900 rounded-3xl p-8 sm:p-10 border border-teal-500/30 text-center space-y-6 shadow-2xl">
+            <h3 class="text-2xl sm:text-3xl font-black text-white">Connect with Brian Werner, PT, MPT</h3>
+            <p class="text-slate-300 text-sm max-w-xl mx-auto leading-relaxed">
+                Explore in-depth articles, neuro-otology research, and practical recovery guides published weekly across our official Substack platforms:
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+                <a href="https://dizzypt.substack.com/" target="_blank" rel="noopener noreferrer"
+                   class="w-full sm:w-auto bg-amber-600 hover:bg-amber-500 text-slate-950 font-black py-4 px-8 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fas fa-newspaper text-slate-950"></i> The Dizzy PT (Patient Edition)
+                </a>
+                <a href="https://brianwerner.substack.com/" target="_blank" rel="noopener noreferrer"
+                   class="w-full sm:w-auto bg-teal-500 hover:bg-teal-400 text-slate-950 font-black py-4 px-8 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fas fa-microscope text-slate-950"></i> Brian Werner on Substack (Clinical)
+                </a>
+            </div>
+
+            <div class="pt-6 border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
+                <span class="flex items-center gap-1.5"><i class="fas fa-phone text-teal-400"></i> Clinical Inquiries: 239-603-9806</span>
+                <span class="flex items-center gap-1.5"><i class="fas fa-envelope text-teal-400"></i> info@zero-out-method.com</span>
+                <span class="flex items-center gap-1.5"><i class="fas fa-location-dot text-teal-400"></i> The Werner Institute</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-20 py-8 bg-slate-950 border-t border-slate-900 text-center text-xs text-slate-500 space-y-2">
+        <p class="font-bold text-slate-400">Copyright © 2026 Brian Werner, PT, MPT. All Rights Reserved. Patent Pending.</p>
+        <p>The Zero Øut Method™ and all associated clinical metrics, questionnaires, and materials are proprietary.</p>
+    </footer>
+
+    <!-- Persistent Brand Watermark -->
+    <div class="fixed bottom-6 right-6 opacity-10 pointer-events-none" style="position: fixed; z-index: 0;">
+        <img src="/static/zero_out_logo.png" alt="Zero Øut Method™ Watermark" class="w-48 h-auto mix-blend-multiply">
+    </div>
+
+</body>
+</html>

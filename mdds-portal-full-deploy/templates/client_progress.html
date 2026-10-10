@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Progress Chart - {{ client_id }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <a href="/" class="text-gray-500 hover:text-teal-600 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </a>
+                <h1 class="text-2xl font-bold text-gray-800">Client Analytics: <span class="text-teal-600">{{ client_id }}</span></h1>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container mx-auto p-6 mt-4">
+        
+        <div class="bg-white rounded-xl shadow-md border border-gray-200 p-6 mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800">Simulator Sickness Questionnaire (SSQ) Progress</h2>
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Lower is Better</span>
+            </div>
+            <p class="text-sm text-gray-500 mb-6">Tracking symptom severity over time.</p>
+            
+            {% if has_ssq %}
+            <div class="relative h-96 w-full">
+                <canvas id="ssqChart"></canvas>
+            </div>
+            {% else %}
+            <div class="text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+                <p class="text-gray-500 font-medium">No SSQ data available for this client yet.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800">Hospital Anxiety and Depression Scale (HADS)</h2>
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Lower is Better</span>
+            </div>
+            <p class="text-sm text-gray-500 mb-6">Scores > 10 indicate clinically significant symptoms.</p>
+            
+            {% if has_hads %}
+            <div class="relative h-96 w-full">
+                <canvas id="hadsChart"></canvas>
+            </div>
+            {% else %}
+            <div class="text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+                <p class="text-gray-500 font-medium">No HADS data available for this client yet.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </main>
+
+    <script>
+        {% if has_ssq %}
+        const ssqCtx = document.getElementById('ssqChart').getContext('2d');
+        new Chart(ssqCtx, {
+            type: 'line',
+            data: {
+                labels: {{ ssq_labels | tojson }},
+                datasets: [
+                    {
+                        label: 'Total Severity',
+                        data: {{ ssq_total | tojson }},
+                        borderColor: '#0f766e', // Teal 700
+                        backgroundColor: 'rgba(15, 118, 110, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Nausea',
+                        data: {{ ssq_nausea | tojson }},
+                        borderColor: '#eab308', // Yellow 500
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Oculomotor',
+                        data: {{ ssq_oculomotor | tojson }},
+                        borderColor: '#3b82f6', // Blue 500
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Disorientation',
+                        data: {{ ssq_disorientation | tojson }},
+                        borderColor: '#ef4444', // Red 500
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: { mode: 'index', intersect: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Score' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Date' }
+                    }
+                }
+            }
+        });
+        {% endif %}
+
+        {% if has_hads %}
+        const hadsCtx = document.getElementById('hadsChart').getContext('2d');
+        new Chart(hadsCtx, {
+            type: 'line',
+            data: {
+                labels: {{ hads_labels | tojson }},
+                datasets: [
+                    {
+                        label: 'Anxiety Score',
+                        data: {{ hads_anxiety | tojson }},
+                        borderColor: '#8b5cf6', // Violet 500
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Depression Score',
+                        data: {{ hads_depression | tojson }},
+                        borderColor: '#64748b', // Slate 500
+                        backgroundColor: 'rgba(100, 116, 139, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: { mode: 'index', intersect: false },
+                    annotation: {
+                        annotations: {
+                            line1: {
+                                type: 'line',
+                                yMin: 10.5,
+                                yMax: 10.5,
+                                borderColor: 'rgba(239, 68, 68, 0.5)',
+                                borderWidth: 2,
+                                borderDash: [6, 6],
+                                label: {
+                                    content: 'Abnormal Cutoff (>10)',
+                                    enabled: true,
+                                    position: 'end'
+                                }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 21,
+                        title: { display: true, text: 'Score (Max 21)' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Date' }
+                    }
+                }
+            }
+        });
+        {% endif %}
+    </script>
+</body>
+</html>
