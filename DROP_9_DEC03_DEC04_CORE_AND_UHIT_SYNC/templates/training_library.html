@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Zero Øut Method™ — Master Clinical Training &amp; Exercise Picture Library • 🛡️ BUILD {{ portal_version }} • {{ portal_build_date }}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#111827', 950: '#030712' }
+                    }
+                }
+            }
+        }
+        function filterZomImages(q) {
+            const term = (q || '').toLowerCase().trim();
+            document.querySelectorAll('.zom-gallery-item').forEach(card => {
+                const n = card.getAttribute('data-imgname') || '';
+                card.style.display = (!term || n.includes(term)) ? 'flex' : 'none';
+            });
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .tile-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tile-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px -6px rgba(13, 148, 136, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased p-4 md:p-8">
+
+    <!-- Top Navigation Header -->
+    <header class="max-w-7xl mx-auto mb-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-slate-800">
+            <div class="flex items-center space-x-4">
+                <div class="bg-gradient-to-br from-teal-500 to-blue-600 p-3 rounded-2xl shadow-lg shadow-teal-500/20">
+                    <i class="fas fa-cubes text-2xl text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Master Training Library</h1>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                            🛡️ BUILD {{ portal_version }} • {{ portal_build_date }}
+                        </span>
+                    </div>
+                    <p class="text-teal-400 font-semibold text-xs sm:text-sm tracking-wider uppercase">
+                        The Zero Øut Method™ Clinical Activities & Oculomotor Suite
+                    </p>
+                </div>
+            </div>
+
+            <!-- Header Quick Action Links -->
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="/video-library" class="flex items-center space-x-2 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-md transition"><span>🎬 Video, GIF &amp; AI Vault (1,634+)</span></a><a href="/dashboard" class="flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                    <i class="fas fa-chart-line text-teal-400"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/pubmed-library" class="flex items-center space-x-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-md transition">
+                    <i class="fas fa-book-open"></i>
+                    <span>PubMed &amp; Web Reference Library (411+ Free)</span>
+                </a>
+                <a href="/documents-library" class="flex items-center space-x-2 bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-600 hover:to-indigo-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-md transition">
+                    <i class="fas fa-book-medical"></i>
+                    <span>Documents & Media Vault</span>
+                </a>
+                <a href="https://dizzypt.substack.com/" target="_blank" class="flex items-center space-x-2 bg-slate-800/80 hover:bg-slate-700 text-teal-300 border border-teal-500/30 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                    <i class="fas fa-newspaper"></i>
+                    <span>Patient Substack</span>
+                </a>
+                <a href="https://brianwerner.substack.com/" target="_blank" class="flex items-center space-x-2 bg-slate-800/80 hover:bg-slate-700 text-blue-300 border border-blue-500/30 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                    <i class="fas fa-brain"></i>
+                    <span>Treatise Substack</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter Controls & Real-Time Search -->
+        <div class="mt-6 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            <!-- Search Input -->
+            <div class="relative flex-1">
+                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="librarySearch" onkeyup="filterCards()" placeholder="Search activities by name, condition (BVH, PPPD, MdDS), canal, or hardware..." 
+                    class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition shadow-inner">
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1.5" id="categoryPills">
+                <button onclick="setCategory('all')" class="cat-pill active px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white shadow transition" data-cat="all">All Modules</button>
+                <button onclick="setCategory('oculomotor')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-cat="oculomotor">Oculomotor & Substitution</button>
+                <button onclick="setCategory('vestibular')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-cat="vestibular">Vestibular / uHIT / VOR</button>
+                <button onclick="setCategory('cervical')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-cat="cervical">Cervical & JPE/CPI</button>
+                <button onclick="setCategory('vergence')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-cat="vergence">Vergence & Rod-Frame</button>
+                <button onclick="setCategory('optokinetic')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-cat="optokinetic">6DoF & OPK Flow</button>
+                <button onclick="setCategory('diagnostics')" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" data-cat="diagnostics">Telemetry & Diagnostics</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Master Library Grid -->
+    <main class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="trainingGrid">
+
+            <!-- 1. SACCADIC SUBSTITUTION -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-teal-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="oculomotor" data-keywords="saccadic substitution BVH hypofunction eye jumps target flow compensatory saccades">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                            <i class="fas fa-arrows-split-up-and-left text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                            Module 01 • Oculomotor
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Saccadic Substitution Training</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Conditions rapid, anticipatory compensatory saccades (covert & overt) to substitute for lost VOR slow-phase gain in Bilateral Vestibular Hypofunction, locking foveal gaze onto targets.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> BVH, Unilateral Hypofunction, Oscillopsia</div>
+                        <div><strong class="text-slate-300">Environment:</strong> Smartphone / Tablet / Desktop 2D Canvas</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-teal-400">/vest-train/sac-sub-train/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://zero-out-method.com/vest-train/sac-sub-train/index.html" target="_blank" class="flex-1 text-center bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-teal-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch Live
+                    </a>
+                    <a href="http://localhost:8080/01%20-%20SACCADIC%20SUBSTITUTION/Saccadic_Substitution.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition" title="Run on Local Port 8080">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 2. SMOOTH PURSUIT SUBSTITUTION -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-teal-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="oculomotor" data-keywords="smooth pursuit substitution SP tracking foveal cerebellar visual stabilization">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                            <i class="fas fa-eye text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                            Module 02 • Oculomotor
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Smooth Pursuit Substitution</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Optimizes slow-phase foveal tracking and predictive cerebellar oculomotor circuitry to stabilize moving visual environments during low-velocity head motion.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> BVH, Concussion, Visual Lag</div>
+                        <div><strong class="text-slate-300">Environment:</strong> Full-Screen 2D Kinetic Engine</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-teal-400">/vest-train/sp-sub-train/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://zero-out-method.com/vest-train/sp-sub-train/index.html" target="_blank" class="flex-1 text-center bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-teal-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch Live
+                    </a>
+                    <a href="http://localhost:8080/02%20-%20SMOOTH%20PURSUIT%20SUBSTITUTION/Smooth_Pursuit_Substitution.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition" title="Run on Local Port 8080">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 3. ANTI-SACCADE INHIBITORY TESTING -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="oculomotor" data-keywords="anti-saccade antisaccade square wave reflex inhibition frontal lobe latency">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                            <i class="fas fa-crosshairs text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            Module 08A • Square Wave
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Anti-Saccade Reflex Engine</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Trains frontal-eye-field (FEF) inhibitory control by requiring immediate gaze redirection opposite to peripheral flash stimuli. Features millisecond latency logging and 528 Hz haptic feedback.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> Concussion, PPPD, Saccadic Intrusions</div>
+                        <div><strong class="text-slate-300">Environment:</strong> Smart Mobile Touch (`sw_smart`) & Desktop (`sw`)</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-indigo-400">/vest-train/sqw-train/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://zero-out-method.com/vest-train/sqw-train/sw_smart/antisaccade.html" target="_blank" class="flex-1 text-center bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-indigo-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch Smart
+                    </a>
+                    <a href="http://localhost:8080/08%20-%20SQUARE%20WAVE%20TRAINING/01%20-%20ANTI-SACCADE_TRAINING.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 4. STEP-RAMP FOVEAL PURSUIT -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="oculomotor" data-keywords="step-ramp step ramp pursuit rashbass foveal catch up saccade">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                            <i class="fas fa-chart-line text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            Module 08B • Square Wave
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Step-Ramp Pursuit Engine</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Implements Rashbass step-ramp paradigms with calibrated target step displacement and constant velocity ramps, distinguishing early catch-up saccades from pure pursuit gain.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> Central Ataxia, TBI, Vestibular Migraine</div>
+                        <div><strong class="text-slate-300">Environment:</strong> Calibrated Canvas (0–30°/s)</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-indigo-400">/vest-train/sqw-train/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://zero-out-method.com/vest-train/sqw-train/sw_smart/step-ramp-pursuit.html" target="_blank" class="flex-1 text-center bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-indigo-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch Smart
+                    </a>
+                    <a href="http://localhost:8080/08%20-%20SQUARE%20WAVE%20TRAINING/02%20-%20STEP-RAMP_PURSUIT_TRAINING.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 5. UNILATERAL HEAD IMPULSE (uHIT / bHIT / IVA) -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="vestibular" data-keywords="uHIT bHIT head impulse VOR adaptation johns hopkins schubert rinaudo LARP RALP">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <i class="fas fa-head-side-virus text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Module 13 • Johns Hopkins IVA
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Unilateral Head Impulse (uHIT)</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Computerized incremental VOR adaptation (Johns Hopkins / Schubert / NeuRA trials). Multi-canal testing across Horizontal, Vertical Pitch, LARP 45°, and RALP 45° with pitch-black blank returns.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> Unilateral & Bilateral Hypofunction, Acoustic Neuroma</div>
+                        <div><strong class="text-slate-300">Environment:</strong> Stationary 90cm Screen (0.0ms True Latency)</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-emerald-400">/vest-train/uhit/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://zero-out-method.com/vest-train/uhit/index.html" target="_blank" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-emerald-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch uHIT
+                    </a>
+                    <a href="http://localhost:8080/13%20-%20UNILATERAL%20HEAD%20IMPULSE%20TRAINING%20-%20VOR/VOR_Head_Impulse_Training.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 6. VOR CANCELLATION & SUPPRESSION -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="vestibular" data-keywords="vor cancellation vor suppression cerebellar gating flocculus purkinje">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <i class="fas fa-ban text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Module 08C • Cerebellar Gating
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">VOR Cancellation Training</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Trains cerebellar floccular Purkinje inhibition over the vestibulo-ocular reflex arc, testing the patient's capacity to suppress nystagmus during en-bloc head and target tracking.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> Cerebellar Ataxia, Vestibular Migraine, Concussion</div>
+                        <div><strong class="text-slate-300">Environment:</strong> Sync Reticle Canvas with Background Distraction</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-emerald-400">/vest-train/sqw-train/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://zero-out-method.com/vest-train/sqw-train/sw/vor-cancellation.html" target="_blank" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-emerald-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch Live
+                    </a>
+                    <a href="http://localhost:8080/08%20-%20SQUARE%20WAVE%20TRAINING/03%20-%20VOR_CANCELLATION_TRAINING.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 7. CERVICAL JOINT POSITION ERROR (JPE) -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-blue-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="cervical" data-keywords="cervical JPE joint position error laser target proprioception cervicogenic">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                            <i class="fas fa-bullseye text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                            Module 05 • Cervico-Ocular
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Cervical Joint Position Error (JPE)</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Head-mounted laser target calibration at 90cm. Measures cervico-ocular drift, cervical muscle spindle mismatch, and suboccipital alignment across pitch, yaw, and roll planes.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> Cervicogenic Dizziness, Post-Concussion / Whiplash</div>
+                        <div><strong class="text-slate-300">Environment:</strong> Digital Interactive Target Grid at 90cm</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-blue-400">/vest-train/jpe-train/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://zero-out-method.com/vest-train/jpe-train/index.html" target="_blank" class="flex-1 text-center bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-blue-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch Live
+                    </a>
+                    <a href="http://localhost:8080/05%20-%20CERVICAL%20JPE%20TRAINING/index.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 8. CERVICAL PROPRIOCEPTIVE INTEGRATION (CPI) -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-blue-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="cervical" data-keywords="cpi cervical proprioceptive integration suboccipital release somatic bracing">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                            <i class="fas fa-person-shelter text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                            Module 06 • Somatic Reset
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">CPI Proprioceptive Release</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Uncouples defensive cervical co-contraction ("biomechanical static") from vestibular nuclei. Pairs suboccipital chin tucks with diagonal gaze stabilization to disarm protective neck splinting.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> MdDS, PPPD Somatic Bracing, Neck Pain</div>
+                        <div><strong class="text-slate-300">Environment:</strong> Supine p1 or Seated with Visual Target</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-blue-400">/vest-train/cpi-train/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://zero-out-method.com/vest-train/cpi-train/index.html" target="_blank" class="flex-1 text-center bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-blue-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch Live
+                    </a>
+                    <a href="http://localhost:8080/06%20-%20CPI%20PROPRIOCEPTIVE%20TRAINING/index.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 9. BROCK STRING BINOCULAR VERGENCE -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="vergence" data-keywords="brock string vergence convergence divergence binocular diplopia x pattern">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            <i class="fas fa-ellipsis text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            Module 04 • Binocular Vision
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Brock String Vergence Suite</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Calibrates near-point convergence, divergence, and binocular physiological diplopia across 3 virtual bead stations (Near 15cm, Middle 60cm, Far 150cm) verifying 'X' intersection lines.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> Convergence Insufficiency, PPPD, TBI Eye Strain</div>
+                        <div><strong class="text-slate-300">Environment:</strong> Interactive 3D WebGL Virtual String / Physical Companion</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-amber-400">/vest-train/brock-train/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://zero-out-method.com/vest-train/brock-train/index.html" target="_blank" class="flex-1 text-center bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-amber-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch Live
+                    </a>
+                    <a href="http://localhost:8080/04%20-%20BROCK%20STRING%20TRAINING/index.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 10. ROD AND FRAME (SVV) SUITE -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="vergence" data-keywords="rod and frame SVV subjective visual vertical otolith utricle roll tilt vr quest">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            <i class="fas fa-ruler-combined text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            Module 07 • Otolithic Vertical
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">SVV &amp; SVH Digital Bucket + Rod &amp; Frame Suite (v2.6.0)</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Measures Subjective Visual Vertical (SVV) and otolith graviceptive roll tilt bias under frame-tilt visual conflict. Tri-platform execution across Desktop 2D (`rf`), Mobile (`rf_smart`), and Meta Quest VR (`rf_vr`).
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> Utricular Dysfunction, Vestibular Neuritis, Visual Dependency</div>
+                        <div><strong class="text-slate-300">Environment:</strong> PC Desktop, Mobile Phone, Meta Quest VR</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-amber-400">/vest-train/rod-frame/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="/rod-frame/rf_smart.html" target="_blank" class="flex-1 text-center bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-amber-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch Suite
+                    </a>
+                    <a href="/rod-frame/meta_quest_rft.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 11. 6DOF OPTOKINETIC FLOW & RC ROCKING CHAIR -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="optokinetic" data-keywords="mdds optokinetic flow 6DoF rocking chair RC deep field DR vection degaussing">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                            <i class="fas fa-compass text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                            Module 10 • 6DoF Recalibration
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">6DoF OPK Flow & Rocking Chair</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        The Zero Øut Method™ flagship multi-vector optokinetic vection engines (v7–v10) pairing 16-eigenvector sweeps with static 3D foveal clamping reticles and Meta Quest Rocking Chair (RC) & Deep Field (DR) protocols.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> MdDS (0.2 Hz Oscillator), PPPD, Mal de Debarquement</div>
+                        <div><strong class="text-slate-300">Environment:</strong> Meta Quest 2/3/Pro 360° Skybox + Low-Lux Mobile</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-cyan-400">/optokinetic-flow/ & /versions for lori/</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://balance.zero-out-method.com" target="_blank" class="flex-1 text-center bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-cyan-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch Live
+                    </a>
+                    <a href="http://localhost:8080/10%20-%20CENTRAL%20VESTIBULAR%20SUITE/index.html" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition">
+                        <i class="fas fa-laptop-code"></i> Local
+                    </a>
+                </div>
+            </div>
+
+            <!-- 12. CTSIB IPHONE BALANCE DIAGNOSTIC ENGINE -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-purple-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="diagnostics" data-keywords="CTSIB catsip balance iphone accelerometer gyroscope sway velocity sway area">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                            <i class="fas fa-mobile-screen-button text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                            Diagnostic • Biomechanical
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">CTSIB iPhone Balance Engine</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Clinical Test of Sensory Integration in Balance (CTSIB) running on smartphone IMU sensors. Measures postural sway velocity, 95% ellipse area, and somatosensory vs. visual vs. vestibular sensory ratios.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Metric:</strong> Sensory Weighting (Wprop, Wvis, Wvest)</div>
+                        <div><strong class="text-slate-300">Hardware:</strong> iPhone / Android Web Sensor API</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-purple-400">/balance/ & CTSIB Engine</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="/ctsib" class="flex-1 text-center bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-purple-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Launch In Portal
+                    </a>
+                    <a href="https://zero-out-method.com/balance/" target="_blank" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold rounded-xl text-xs transition">
+                        <i class="fas fa-globe"></i> Cloud
+                    </a>
+                </div>
+            </div>
+
+            <!-- 13. BODITRAK PRESSURE SENSOR TELEMETRY -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-purple-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="diagnostics" data-keywords="boditrak center of pressure cop ground reaction force balance mat som-track telemetry">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                            <i class="fas fa-shoe-prints text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                            Telemetry • SOM-Track
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Boditrak Sensor CoP Telemetry</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Real-time Center of Pressure (CoP) displacement, anterior-posterior / medial-lateral weight shift tracking, and somatosensory ground truth verification via Boditrak pressure sensing hardware.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Metric:</strong> Ground Truth Somatosensory Grounding (p1–p11)</div>
+                        <div><strong class="text-slate-300">Hardware:</strong> Boditrak Clinical USB/Bluetooth Pressure Mat</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-purple-400">/som-track/ & Boditrak Suite</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="https://balance.zero-out-method.com/som-track/" target="_blank" class="flex-1 text-center bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-purple-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Open SOM-Track
+                    </a>
+                </div>
+            </div>
+
+            <!-- 14. TINNITUS NEURO-MODULATION SUITE -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-rose-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="diagnostics" data-keywords="tinnitus audiogram hearing stealth notch frequency vagus nerve sennheiser">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                            <i class="fas fa-wave-square text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                            Acoustic • Stealth v1.2
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Tinnitus Neuro-Modulation</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Calibrated acoustic notch therapy, lateralized frequency matching, and vagal nerve sound immersion (Stealth Bluetooth & Sennheiser integration) to desensitize dorsal cochlear nucleus hyperactivity.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> Somatosensory Tinnitus, Vestibular Hyperacusis</div>
+                        <div><strong class="text-slate-300">Hardware:</strong> Calibrated Bluetooth Headphones & Soundcard</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-rose-400">017 - TINNITUS SUITE</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="http://localhost:8080/017%20-%20TINNITUS%20SUITE/" target="_blank" class="flex-1 text-center bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-rose-900/30">
+                        <i class="fas fa-headphones mr-1.5"></i> Open Audio Engine
+                    </a>
+                </div>
+            </div>
+
+            <!-- 15. AUDIOGRAM FREQUENCY CALIBRATION SUITE -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-rose-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="diagnostics" data-keywords="audiogram audiometry hearing loss db pure tone bone conduction">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                            <i class="fas fa-ear-listen text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                            Diagnostic • Pure Tone
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Audiogram Calibration Suite</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Interactive pure-tone audiometric threshold testing (125 Hz – 16 kHz), plotting bone vs. air conduction thresholds, asymmetric sensorineural dips, and Meniere's low-frequency fluctuation indicators.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Metric:</strong> High & Low Frequency dB Hearing Thresholds</div>
+                        <div><strong class="text-slate-300">Hardware:</strong> Audio-Track v2.6.0 Telemetry</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-rose-400">023 - AUDIOGRAM SUITE</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="http://localhost:8080/023%20-%20AUDIOGRAM%20SUITE/" target="_blank" class="flex-1 text-center bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-rose-900/30">
+                        <i class="fas fa-play mr-1.5"></i> Open Audiogram
+                    </a>
+                </div>
+            </div>
+
+            <!-- 16. BENZODIAZEPINE HYPERBOLIC TAPERING PROTOCOL -->
+            <div class="tile-card bg-slate-900/90 border border-slate-800 hover:border-purple-500/50 rounded-2xl p-6 flex flex-col justify-between" data-category="diagnostics" data-keywords="benzodiazepine benzo taper lorazepam clonazepam valium diazepam hyperbolic receptor occupancy">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                            <i class="fas fa-pills text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                            Pharmacological Protocol
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-1.5">Hyperbolic Benzo Taper Suite</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        Calculates hyperbolic reductions aligned with GABA-A receptor occupancy curves. Prevents severe autonomic rebound, receptor up-regulation shock, and withdrawal-induced vestibular instability.
+                    </p>
+                    <div class="space-y-1.5 text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 mb-4">
+                        <div><strong class="text-slate-300">Target Condition:</strong> Long-term Benzodiazepine De-escalation in Vestibular Patients</div>
+                        <div><strong class="text-slate-300">Integration:</strong> Micro-Dose Taper Schedule & Daily Log</div>
+                        <div><strong class="text-slate-300">Taxonomy:</strong> <code class="text-purple-400">015 - TAPERING PROTOCOL</code></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                    <a href="http://localhost:8080/015%20-%20TAPERING%20PROTOCOL/" target="_blank" class="flex-1 text-center bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 rounded-xl text-xs transition shadow-md shadow-purple-900/30">
+                        <i class="fas fa-calendar-check mr-1.5"></i> Open Taper Tracker
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ZOM™ ILLUSTRATED EXERCISE & PICTURE LIBRARY (IMPORTED FROM MASTER ZERO ØUT METHOD VAULT) -->
+        {% if visual_images %}
+        <section class="mt-14 pt-10 border-t border-slate-800">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">ZOM™ Illustrated Exercise &amp; Visual Library ({{ visual_images|length }} Clinical Figures)</span>
+                    <h2 class="text-2xl font-black text-white mt-1">Supine-to-Sit, Sit-to-Stand, Developmental Postures, 7 Head Positions &amp; VVM Gallery</h2>
+                </div>
+                <input type="text" id="zomImgFilter" onkeyup="filterZomImages(this.value)" placeholder="Filter ZOM pictures (sit to stand, supine, quadruped, kneel, 7 head)..." class="w-full md:w-80 rounded-xl bg-slate-900 border border-slate-700 px-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-teal-500">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                {% for img in visual_images %}
+                <div class="zom-gallery-item bg-slate-900/90 border border-slate-800 hover:border-teal-500/50 rounded-2xl overflow-hidden flex flex-col justify-between transition" data-imgname="{{ img.original_name|lower }}">
+                    <a href="{{ img.url }}" target="_blank" class="block bg-black aspect-[4/3] overflow-hidden">
+                        <img src="{{ img.url }}" alt="{{ img.original_name }}" loading="lazy" class="w-full h-full object-contain hover:scale-105 transition duration-300">
+                    </a>
+                    <div class="p-3.5 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-200 truncate" title="{{ img.original_name }}">{{ img.original_name }}</span>
+                        <a href="{{ img.url }}" target="_blank" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-bold shrink-0">Open</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <!-- Footer Legal & IP Notice -->
+    <footer class="max-w-7xl mx-auto mt-16 pt-8 border-t border-slate-800 text-center text-xs text-slate-500">
+        <p class="mb-2 font-medium">
+            🛡️ <strong class="text-slate-400">THE ZERO ØUT METHOD™ CLINICAL TRAINING SUITE</strong> • BUILD {{ portal_version }} • {{ portal_build_date }}
+        </p>
+        <p>
+            Copyright © 2026 Brian Werner, PT, MPT. All Rights Reserved. Patent Pending.<br>
+            Protected under Federal & State Medical Privacy and Proprietary Intellectual Property Protections.
+        </p>
+    </footer>
+
+    <!-- Interactive Filtering Script -->
+    <script>
+        function filterCards() {
+            const query = document.getElementById('librarySearch').value.toLowerCase();
+            const cards = document.querySelectorAll('.tile-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('h3').innerText.toLowerCase();
+                const desc = card.querySelector('p').innerText.toLowerCase();
+                const keywords = card.getAttribute('data-keywords') ? card.getAttribute('data-keywords').toLowerCase() : '';
+                
+                if (title.includes(query) || desc.includes(query) || keywords.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function setCategory(cat) {
+            // Update active pill button
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.classList.remove('active', 'bg-teal-600', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            const activeBtn = document.querySelector(`.cat-pill[data-cat="${cat}"]`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+                activeBtn.classList.add('active', 'bg-teal-600', 'text-white');
+            }
+
+            // Filter cards
+            const cards = document.querySelectorAll('.tile-card');
+            cards.forEach(card => {
+                if (cat === 'all' || card.getAttribute('data-category') === cat) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        function filterZomImages(q) {
+            const term = (q || '').toLowerCase().trim();
+            document.querySelectorAll('.zom-gallery-item').forEach(card => {
+                const n = card.getAttribute('data-imgname') || '';
+                card.style.display = (!term || n.includes(term)) ? 'flex' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
